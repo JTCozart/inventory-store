@@ -76,6 +76,7 @@ public class CheckoutService : ICheckoutService
                 throw new InvalidOperationException(
                     $"Only {reusable.AvailableQuantity} available. Cannot check out {dto.Quantity}.");
 
+            var jobNumber = JobNumberFormat.Normalize(dto.JobNumber);
             var record = new CheckoutRecord
             {
                 InventoryItemId = dto.InventoryItemId,
@@ -83,7 +84,8 @@ public class CheckoutService : ICheckoutService
                 Quantity        = dto.Quantity,
                 Notes           = dto.Notes,
                 CheckedOutAt    = DateTime.UtcNow,
-                ClientId        = dto.ClientId
+                ClientId        = dto.ClientId,
+                JobNumber       = jobNumber
             };
 
             var created = await _checkoutRepo.CreateAsync(record);
@@ -96,7 +98,7 @@ public class CheckoutService : ICheckoutService
             {
                 UserId = userId, Username = username,
                 Action = "CheckOut", EntityType = "InventoryItem", EntityId = item.Id,
-                Details = $"'{dto.CheckedOutBy}' checked out {dto.Quantity}x '{item.Name}'"
+                Details = $"'{dto.CheckedOutBy}' checked out {dto.Quantity}x '{item.Name}'" + JobNumberFormat.Suffix(jobNumber)
             });
 
             _ = _ntfy.NotifyCheckoutAsync(item.Name, dto.CheckedOutBy, null);
@@ -236,6 +238,7 @@ public class CheckoutService : ICheckoutService
             if (consumable.Quantity < dto.Quantity)
                 throw new InsufficientQuantityException(dto.Quantity, consumable.Quantity);
 
+            var jobNumber = JobNumberFormat.Normalize(dto.JobNumber);
             consumable.Quantity  -= dto.Quantity;
             consumable.UpdatedAt  = DateTime.UtcNow;
             await _inventoryRepo.UpdateAsync(consumable);
@@ -244,7 +247,7 @@ public class CheckoutService : ICheckoutService
             {
                 UserId = userId, Username = username,
                 Action = "Consume", EntityType = "InventoryItem", EntityId = item.Id,
-                Details = $"Consumed {dto.Quantity}x '{item.Name}'"
+                Details = $"Consumed {dto.Quantity}x '{item.Name}'" + JobNumberFormat.Suffix(jobNumber)
                           + (dto.Notes is not null ? $": {dto.Notes}" : "")
             });
 
@@ -253,7 +256,8 @@ public class CheckoutService : ICheckoutService
             await _stockMovementRepo.AddAsync(new StockMovement
             {
                 InventoryItemId = item.Id, ChangeType = "Consume", Quantity = dto.Quantity,
-                UserId = userId, Username = username, Notes = dto.Notes, Timestamp = DateTime.UtcNow
+                UserId = userId, Username = username, Notes = dto.Notes, Timestamp = DateTime.UtcNow,
+                JobNumber = jobNumber
             });
 
             _ = _webhooks.DispatchAsync("item.consumed",
@@ -366,7 +370,7 @@ public class CheckoutService : ICheckoutService
             activeKitCheckouts = (await _kitRepo.GetActiveByKitAsync(item.Id))
                 .Select(k => new KitCheckoutDto(
                     k.Id, k.KitItemId, k.CheckedOutBy, k.Quantity,
-                    k.CheckedOutAt, k.CheckedInAt, k.IsLost, k.Notes, k.ClientId))
+                    k.CheckedOutAt, k.CheckedInAt, k.IsLost, k.Notes, k.ClientId, k.JobNumber))
                 .ToList();
         }
 
@@ -393,6 +397,6 @@ public class CheckoutService : ICheckoutService
 
     private static CheckoutRecordDto MapRecord(CheckoutRecord r, string itemName) => new(
         r.Id, r.InventoryItemId, itemName, r.CheckedOutBy,
-        r.Quantity, r.CheckedOutAt, r.CheckedInAt, r.IsLost, r.Notes, r.ClientId
+        r.Quantity, r.CheckedOutAt, r.CheckedInAt, r.IsLost, r.Notes, r.ClientId, r.JobNumber
     );
 }

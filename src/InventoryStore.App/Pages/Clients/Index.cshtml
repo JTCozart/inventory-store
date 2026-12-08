@@ -10,11 +10,61 @@
     <h1 class="h3 mb-0">Clients</h1>
     @if (Model.CanManage)
     {
-        <button class="btn btn-primary btn-sm" onclick="openClientEdit(null)">
-            <i class="bi bi-person-plus me-1"></i> Add Client
-        </button>
+        <div class="d-flex gap-2">
+            <button type="button" class="btn btn-outline-secondary btn-sm" data-bs-toggle="modal" data-bs-target="#clientImportModal">
+                <i class="bi bi-upload me-1"></i> Import
+            </button>
+            <button class="btn btn-primary btn-sm" onclick="openClientEdit(null)">
+                <i class="bi bi-person-plus me-1"></i> Add Client
+            </button>
+        </div>
     }
 </div>
+
+@if (Model.ImportSummary is not null)
+{
+    <div class="alert alert-success alert-dismissible fade show">
+        @Model.ImportSummary
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+}
+@if (Model.ImportProblems is not null)
+{
+    @* Not dismissible on purpose: the app closes dismissible alerts after a few seconds, too soon to note row numbers. *@
+    <div class="alert alert-warning">@Model.ImportProblems</div>
+}
+
+@if (Model.CanManage)
+{
+    <div class="modal fade" id="clientImportModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title"><i class="bi bi-upload me-2"></i>Import clients from CSV</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <form method="post" asp-page-handler="ImportCsv" enctype="multipart/form-data">
+                    <div class="modal-body">
+                        <p class="text-muted small mb-3">
+                            CSV columns (header row required):<br />
+                            <code>FirstName, LastName, Phone, Email, DateOfBirth, Address, Notes</code><br />
+                            Only a name is needed, and a single <code>Name</code> column also works.
+                            Dates look like 1990-04-02 or 4/2/1990. Clients whose name is already on file are skipped.
+                        </p>
+                        <div class="mb-3">
+                            <label class="form-label" for="client-csv">CSV File <span class="text-danger">*</span></label>
+                            <input type="file" id="client-csv" name="csvFile" class="form-control" accept=".csv,text/csv" required />
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" class="btn btn-primary">Import</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+}
 
 <div class="card mb-3">
     <div class="card-body py-2">
@@ -60,9 +110,9 @@ else
                                     <span class="fw-semibold">@c.DisplayName</span>
                                 </div>
                             </td>
-                            <td class="text-muted small d-none d-md-table-cell align-middle">@(c.Phone ?? "—")</td>
-                            <td class="text-muted small d-none d-lg-table-cell align-middle">@(c.DateOfBirth?.ToString("MMM d, yyyy") ?? "—")</td>
-                            <td class="text-muted small d-none d-lg-table-cell align-middle">@(c.Address ?? "—")</td>
+                            <td class="text-muted small d-none d-md-table-cell align-middle">@(c.Phone ?? "-")</td>
+                            <td class="text-muted small d-none d-lg-table-cell align-middle">@(c.DateOfBirth?.ToString("MMM d, yyyy") ?? "-")</td>
+                            <td class="text-muted small d-none d-lg-table-cell align-middle">@(c.Address ?? "-")</td>
                             <td class="text-end align-middle" onclick="event.stopPropagation()">
                                 @if (Model.CanManage)
                                 {

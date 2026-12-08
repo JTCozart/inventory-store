@@ -29,8 +29,8 @@
         var today = new Date(); today.setHours(0, 0, 0, 0);
         var days = Math.round((d - today) / 86400000);
         var pretty = d.toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' });
-        if (days < 0) return { text: 'Maintenance overdue — service was due ' + pretty + '.', cls: 'alert-danger' };
-        if (days <= 14) return { text: 'Maintenance due soon — service is due ' + pretty + '.', cls: 'alert-warning' };
+        if (days < 0) return { text: 'Maintenance overdue - service was due ' + pretty + '.', cls: 'alert-danger' };
+        if (days <= 14) return { text: 'Maintenance due soon - service is due ' + pretty + '.', cls: 'alert-warning' };
         return null;
     };
 
@@ -90,7 +90,7 @@
             .catch(function () {
                 scannerProc.classList.add('d-none');
                 document.getElementById('scanner-error-msg').textContent =
-                    'Could not read barcode — try again with the barcode clearly in frame.';
+                    'Could not read barcode - try again with the barcode clearly in frame.';
                 scannerError.classList.remove('d-none');
                 scannerIdle.classList.remove('d-none');
             });
@@ -218,6 +218,10 @@
     }
 
     function loadItemStatus(item) {
+        if (!currentItem || currentItem.id !== item.id) {
+            clearJobNumber('action-job');
+            clearJobNumber('consume-job');
+        }
         currentItem = item;
         currentScannedSku = item.sku || null;
         document.getElementById('item-name').textContent = item.name;
@@ -529,11 +533,12 @@
         if (!name) { nameErr.classList.remove('d-none'); document.getElementById('checkout-client-input').focus(); return; }
         nameErr.classList.add('d-none');
         setBtn('btn-checkout', true);
-        apiPost('/api/inventory/checkout', { itemId: currentItem.id, checkedOutBy: name, clientId: clientId, quantity: qty, notes: notes })
+        apiPost('/api/inventory/checkout', { itemId: currentItem.id, checkedOutBy: name, clientId: clientId, quantity: qty, notes: notes, jobNumber: jobNumberFrom('action-job') })
             .then(function () {
                 document.getElementById('checkout-client-input').value = '';
                 document.getElementById('checkout-client-id').value = '';
                 document.getElementById('checkout-client-dd').classList.add('d-none');
+                clearJobNumber('action-job');
                 showActionAlert('Checked out successfully.', 'success');
                 _scannerDidAction = true;
                 if (typeof loadAvailableItems === 'function') loadAvailableItems();
@@ -579,7 +584,7 @@
         var qty   = parseInt(document.getElementById('consume-qty').value) || 1;
         var notes = document.getElementById('consume-notes').value.trim() || null;
         setBtn('btn-consume', true);
-        apiPost('/api/inventory/consume', { itemId: currentItem.id, quantity: qty, notes: notes })
+        apiPost('/api/inventory/consume', { itemId: currentItem.id, quantity: qty, notes: notes, jobNumber: jobNumberFrom('consume-job') })
             .then(function () {
                 showActionAlert('Consumed ' + qty + ' unit(s).', 'success');
                 _scannerDidAction = true;
@@ -596,6 +601,7 @@
         var qty   = parseInt(document.getElementById('consume-qty').value) || 1;
         var notes = document.getElementById('consume-notes').value.trim() || null;
         setBtn('btn-restock', true);
+        clearJobNumber('consume-job');
         apiPost('/api/inventory/restock', { itemId: currentItem.id, quantity: qty, notes: notes })
             .then(function () {
                 showActionAlert('Restocked ' + qty + ' unit(s).', 'success');

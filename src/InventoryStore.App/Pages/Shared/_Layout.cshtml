@@ -154,12 +154,13 @@ else
      the single authority that renders UTC timestamps into this zone. -->
 <script>window.APP_TZ = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(AppTimeZone.Id));</script>
 <script src="~/lib/bootstrap/js/bootstrap.bundle.min.js"></script>
-<script src="~/js/site.js"></script>
+<script src="~/js/site.js" asp-append-version="true"></script>
 <script src="~/js/pwa.js"></script>
 @if (User.Identity?.IsAuthenticated == true)
 {
     var _canWrite = User.IsInRole("Admin") || User.IsInRole("Manager");
     var _moduleMap = await Modules.GetEnabledMapAsync();
+    var _jobsOn = _moduleMap["jobs"];
     var _modulesJson = System.Text.Json.JsonSerializer.Serialize(_moduleMap);
     var _costCurrency = (await Settings.GetAsync("module.cost.currency")) ?? "$";
     // One-time, app-wide usage check-in: only the first admin who hasn't resolved it sees this.
@@ -231,6 +232,10 @@ else
                   <button class="nav-link" id="view-tab-maintenance-btn" data-bs-toggle="tab"
                           data-bs-target="#view-pane-maintenance" type="button" role="tab">Maintenance</button>
                 </li>
+                <li class="nav-item d-none" id="view-tab-jobs" role="presentation">
+                  <button class="nav-link" id="view-tab-jobs-btn" data-bs-toggle="tab"
+                          data-bs-target="#view-pane-jobs" type="button" role="tab">Jobs</button>
+                </li>
               </ul>
 
               <div class="tab-content">
@@ -278,6 +283,10 @@ else
                       <div id="co-client-err" class="text-danger small d-none mt-1">Please enter a name.</div>
                     </div>
                   </div>
+                  @if (_jobsOn)
+                  {
+                    <div class="mb-2"><label class="form-label small mb-1" for="co-job">Job number</label><input type="text" id="co-job" class="form-control form-control-sm" maxlength="50" placeholder="Optional" autocomplete="off"></div>
+                  }
                   <div class="row g-2 mb-1 align-items-end">
                     <div class="col-2"><label class="form-label small mb-1">Qty</label><input type="number" id="co-qty" class="form-control form-control-sm" value="1" min="1"></div>
                     <div class="col"><label class="form-label small mb-1">Notes</label><input type="text" id="co-notes" class="form-control form-control-sm" placeholder="Optional"></div>
@@ -296,12 +305,23 @@ else
                       <button class="btn btn-outline-success" type="button" onclick="handleRestock()" title="Restock (add stock)"><i class="bi bi-plus-lg"></i></button>
                     </div>
                     <input type="text" id="adjust-notes" class="form-control" style="max-width:240px" placeholder="Notes (optional)">
+                    @if (_jobsOn)
+                    {
+                      <input type="text" id="adjust-job" class="form-control" maxlength="50" placeholder="Job number (optional)" aria-label="Job number" autocomplete="off" style="max-width:200px">
+                    }
                   </div>
                   <div class="form-text">Tap <span class="text-danger fw-semibold">−</span> to consume stock, <span class="text-success fw-semibold">+</span> to add stock.</div>
                 }
               </div>
               <!-- Kit actions are built dynamically by inventory-detail.js (populateKitView). -->
               <div id="actions-kit" class="d-none" data-can-write="@(_canWrite ? "1" : "0")"></div>
+                </div>
+
+                <div class="tab-pane fade" id="view-pane-jobs" role="tabpanel">
+                  <input type="search" id="jobs-filter" class="form-control form-control-sm mb-2"
+                         placeholder="Filter by job number or name" aria-label="Filter job history" oninput="renderJobHistory()">
+                  <div id="jobs-summary" class="d-flex flex-wrap gap-1 mb-2"></div>
+                  <div id="jobs-list" class="table-responsive"></div>
                 </div>
 
                 <div class="tab-pane fade" id="view-pane-details" role="tabpanel">
@@ -360,7 +380,7 @@ else
       </div>
     </div>
     <script src="~/js/tag-input.js"></script>
-    <script src="~/js/inventory-detail.js"></script>
+    <script src="~/js/inventory-detail.js" asp-append-version="true"></script>
 
     <!-- Edit item modal -->
     <div class="modal fade" id="editItemModal" tabindex="-1">
@@ -447,7 +467,7 @@ else
                         <div id="edit-new-cat-error" class="text-danger small mt-1 d-none"></div>
                       </div>
                     </div>
-                    <!-- Kit contents editor — shown only when editing a Kit (filled by inventory-detail.js). -->
+                    <!-- Kit contents editor - shown only when editing a Kit (filled by inventory-detail.js). -->
                     <div class="col-12 d-none" id="edit-kit-block">
                       <hr class="my-1" />
                       <div class="form-check form-switch mb-2">
@@ -857,6 +877,10 @@ else
                                 <div class="col-5"><input id="action-qty" type="number" class="form-control form-control-sm" value="1" min="1" /></div>
                                 <div class="col-7"><input id="action-notes" type="text" class="form-control form-control-sm" placeholder="Notes (optional)" /></div>
                             </div>
+                            @if (_jobsOn)
+                            {
+                                <input type="text" id="action-job" class="form-control form-control-sm mb-2" maxlength="50" placeholder="Job number (optional)" aria-label="Job number" autocomplete="off">
+                            }
                             <div class="d-grid gap-1">
                                 <button id="btn-checkout" class="btn btn-sm btn-success" onclick="doCheckout()"><i class="bi bi-box-arrow-up-right me-1"></i> Check Out</button>
                             </div>
@@ -875,12 +899,16 @@ else
                                     <button id="btn-restock" class="btn btn-outline-success" type="button" onclick="doRestock()" title="Restock (add stock)"><i class="bi bi-plus-lg"></i></button>
                                 </div>
                                 <input id="consume-notes" type="text" class="form-control" style="max-width:180px" placeholder="Notes (optional)" />
+                                @if (_jobsOn)
+                                {
+                                    <input type="text" id="consume-job" class="form-control" maxlength="50" placeholder="Job number (optional)" aria-label="Job number" autocomplete="off" style="max-width:180px">
+                                }
                             </div>
                             <div class="form-text">Tap <span class="text-danger fw-semibold">−</span> to consume, <span class="text-success fw-semibold">+</span> to add stock.</div>
                         </div>
 
                         <div id="search-results-picker" class="d-none mt-2">
-                            <div class="small fw-semibold mb-2 text-muted">Multiple items found — select one:</div>
+                            <div class="small fw-semibold mb-2 text-muted">Multiple items found - select one:</div>
                             <div id="search-results-list"></div>
                             <button class="btn btn-sm btn-outline-primary w-100 mt-1 scanner-manage-only d-none" onclick="showQuickAddForm()"><i class="bi bi-plus-lg me-1"></i> Add New Item Instead</button>
                         </div>
@@ -985,7 +1013,7 @@ else
     <script>window.modules = @Html.Raw(_modulesJson);</script>
     <script>window.costCurrency = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(_costCurrency));</script>
     <script src="~/js/barcode-scanner.js" asp-append-version="true"></script>
-    <script src="~/js/scanner.js"></script>
+    <script src="~/js/scanner.js" asp-append-version="true"></script>
 
     @if (_moduleMap.TryGetValue("ai", out var _aiEnabled) && _aiEnabled)
     {

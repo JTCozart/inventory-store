@@ -205,6 +205,7 @@
       <li><a href="#webhooks">Webhooks &amp; Integrations</a></li>
       <li><a href="#public-api">Public API</a></li>
       <li><a href="#kits">Kits &amp; Bundles</a></li>
+      <li><a href="#job-numbers">Job Numbers</a></li>
 
       <li class="section-label">Reports</li>
       <li><a href="#reports">All Reports</a></li>
@@ -453,6 +454,11 @@ sudo systemctl restart inventorystore</code></pre>
       <h3>Viewing clients</h3>
       <p>Click <strong>Clients</strong> in the top navigation bar. The list shows each client's name, phone number, and date of birth. Use the search box to find someone by name or phone. Click any row to see their full details.</p>
 
+      <h3>Importing clients from a CSV file</h3>
+      <p>Admins and Managers can add many clients at once. On the <strong>Clients</strong> page click <strong>Import</strong> and choose a CSV file whose first row is a header:</p>
+      <pre><code>FirstName,LastName,Phone,Email,DateOfBirth,Address,Notes</code></pre>
+      <p>Only a name is required, and a single <code>Name</code> column works in place of first and last name. Dates of birth look like <code>1990-04-02</code> or <code>4/2/1990</code>. A client whose name is already on file is skipped, so importing the same file twice does not create duplicates. Rows that cannot be read are reported by row number and the rest still import.</p>
+
       <h3>Viewing a client's checkout history</h3>
       <p>Click any client row to open their contact card. Below the contact details (phone, email, address, etc.) you will see a <strong>Checkout History</strong> section listing every item that client has ever borrowed. Each row shows the item name, the date it was checked out, and its current status:</p>
       <ul>
@@ -622,7 +628,7 @@ sudo systemctl restart inventorystore</code></pre>
         <li>Find the module and flip its switch to <strong>Enabled</strong> or <strong>Disabled</strong></li>
         <li>When a module is on, click <strong>Configure</strong> to manage its settings and data</li>
       </ol>
-      <p>The available modules are <strong>Safety Data Sheets</strong>, <strong>Cost &amp; Valuation</strong>, <strong>Consumption Forecasting</strong>, <strong>Webhooks &amp; Integrations</strong>, and <strong>Public API</strong>, each described below.</p>
+      <p>The available modules are <strong>Safety Data Sheets</strong>, <strong>Cost &amp; Valuation</strong>, <strong>Consumption Forecasting</strong>, <strong>Webhooks &amp; Integrations</strong>, <strong>Public API</strong>, and <strong>Job Numbers</strong>, among others.</p>
       <div class="callout">
         <i class="fa-solid fa-circle-info"></i>
         Turning a module off hides its buttons and screens but does not delete anything it has stored. Turn it back on and your data is still there.
@@ -689,6 +695,24 @@ sudo systemctl restart inventorystore</code></pre>
       <div class="callout">
         <i class="fa-solid fa-circle-info"></i>
         The usage history is recorded as soon as you install this version, even before you turn the module on, so a forecast is ready the moment you enable it.
+      </div>
+    </section>
+
+    <section id="job-numbers">
+      <h2><i class="fa-solid fa-hashtag"></i> Job Numbers</h2>
+      <p>The optional <strong>Job Numbers</strong> module lets you record which job stock went out on, so you can trace it later. An Admin turns it on under <strong>Settings → Modules → Job Numbers</strong>.</p>
+
+      <h3>Recording a job number</h3>
+      <p>With the module on, a <strong>Job number</strong> box appears when you check out a reusable item or a kit, and when you use (consume) a consumable. It is on the item panel, the scan screen and Terminal mode. It is optional, and you can type your reference in whatever format your team uses.</p>
+
+      <h3>Looking up the jobs for an item</h3>
+      <p>Open a consumable or reusable item and choose the <strong>Jobs</strong> tab. It lists every job number recorded against that item, with the date, who it was, what happened and how many. Click a job number, or type in the filter box, to narrow the list.</p>
+      <h3>The Jobs report</h3>
+      <p>With the module on, <strong>Reports → Jobs</strong> totals everything by job number (Admins, Managers and Viewers). For each job it shows the consumables used, less any unused kit stock returned at reconciliation; each reusable item with how many times it was checked out and how long each checkout lasted; and anything marked lost. An item still out is timed up to now. Type in the box to find a job, use <strong>Print</strong> for a paper copy, or <strong>Export CSV</strong> for a spreadsheet, where durations are in minutes and times are in UTC. Deleting an item also removes its checkout records.</p>
+
+      <div class="callout">
+        <i class="fa-solid fa-circle-info"></i>
+        Only activity recorded with a job number is listed. Earlier checkouts and usage have none.
       </div>
     </section>
 

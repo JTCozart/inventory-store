@@ -12,7 +12,8 @@ public record CheckoutRecordDto(
     DateTime? CheckedInAt,
     bool IsLost,
     string? Notes,
-    int? ClientId
+    int? ClientId,
+    string? JobNumber = null
 );
 
 public record ItemStatusDto(
@@ -54,7 +55,8 @@ public record CheckOutItemDto(
     string CheckedOutBy,
     int Quantity,
     string? Notes,
-    int? ClientId = null
+    int? ClientId = null,
+    string? JobNumber = null
 );
 
 public record CheckInItemDto(
@@ -75,7 +77,8 @@ public record MarkFoundDto(
 public record ConsumeItemDto(
     int InventoryItemId,
     int Quantity,
-    string? Notes
+    string? Notes,
+    string? JobNumber = null
 );
 
 public record RestockItemDto(

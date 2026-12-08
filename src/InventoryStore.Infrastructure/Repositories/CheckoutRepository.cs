@@ -66,6 +66,9 @@ public class CheckoutRepository : ICheckoutRepository
             .OrderByDescending(r => r.CheckedOutAt)
             .ToListAsync();
 
+    public async Task<IEnumerable<CheckoutRecord>> GetWithJobNumberAsync() =>
+        await _context.CheckoutRecords.AsNoTracking().Where(r => r.JobNumber != null).ToListAsync();
+
     public async Task DeleteByInventoryItemIdAsync(int inventoryItemId) =>
         await _context.CheckoutRecords
             .Where(r => r.InventoryItemId == inventoryItemId)

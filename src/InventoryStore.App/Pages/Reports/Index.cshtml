@@ -18,7 +18,7 @@
 <div class="d-flex justify-content-between align-items-center mb-4 no-print">
     <h1 class="h3 mb-0">Reports</h1>
     <div class="d-flex gap-2">
-        <a href="/Reports?handler=ExportCsv" class="btn btn-sm btn-outline-success">
+        <a href="/Reports?handler=@(Model.Tab == "jobs" ? "ExportJobsCsv" : "ExportCsv")" class="btn btn-sm btn-outline-success">
             <i class="bi bi-download me-1"></i> Export CSV
         </a>
         <button class="btn btn-sm btn-outline-secondary" onclick="printReport()">
@@ -55,6 +55,10 @@
     {
         <option value="/Reports?tab=maintenance" selected="@(Model.Tab=="maintenance")">Maintenance Due</option>
     }
+    @if (Model.JobsEnabled)
+    {
+        <option value="/Reports?tab=jobs" selected="@(Model.Tab=="jobs")">Jobs</option>
+    }
 </select>
 
 <div class="page-layout">
@@ -86,8 +90,114 @@
     {
         <a href="/Reports?tab=maintenance" class="nav-link @(Model.Tab == "maintenance" ? "active" : "")"><i class="bi bi-tools"></i> Maintenance Due</a>
     }
+    @if (Model.JobsEnabled)
+    {
+        <a href="/Reports?tab=jobs" class="nav-link @(Model.Tab == "jobs" ? "active" : "")"><i class="bi bi-hash"></i> Jobs</a>
+    }
 </nav>
 <div class="page-content">
+
+@if (Model.Tab == "jobs")
+{
+    <div class="print-title d-none">Jobs Report</div>
+    @if (!Model.Jobs.Any())
+    {
+        <div class="text-center py-5 text-muted">
+            <i class="bi bi-hash display-4"></i>
+            <p class="mt-2">Nothing has been checked out or used against a job number yet.</p>
+        </div>
+    }
+    else
+    {
+        <input type="search" id="job-report-filter" class="form-control form-control-sm mb-3 no-print" style="max-width:280px"
+               placeholder="Find a job number" aria-label="Find a job number" />
+        <p class="text-muted small d-none" id="job-report-none">No job number matches.</p>
+        foreach (var job in Model.Jobs)
+        {
+            <div class="card mb-3 job-card" data-job="@job.JobNumber">
+                <div class="card-header d-flex justify-content-between align-items-center flex-wrap gap-2">
+                    <span class="fw-semibold">Job @job.JobNumber</span>
+                    <span class="small text-muted">
+                        @if (job.LostUnits > 0)
+                        {
+                            <span class="badge bg-danger me-2">@job.LostUnits lost</span>
+                        }
+                        Last activity <utc-time value="@job.LastActivityAt" fmt="date" />
+                    </span>
+                </div>
+                <div class="card-body">
+                    @if (job.Consumables.Any())
+                    {
+                        <h6 class="fw-semibold">Consumables used</h6>
+                        <div class="table-responsive">
+                            <table class="table table-sm">
+                                <thead><tr><th>Item</th><th class="text-end">Quantity</th></tr></thead>
+                                <tbody>
+                                    @foreach (var used in job.Consumables)
+                                    {
+                                        <tr><td>@used.ItemName</td><td class="text-end">@used.QuantityUsed</td></tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    }
+                    @if (job.Reusables.Any())
+                    {
+                        <h6 class="fw-semibold">Reusables checked out</h6>
+                        foreach (var item in job.Reusables)
+                        {
+                            <div class="d-flex justify-content-between flex-wrap gap-2 mt-2">
+                                <span class="fw-semibold small">@item.ItemName</span>
+                                <span class="text-muted small">
+                                    @item.TimesCheckedOut checkout@(item.TimesCheckedOut == 1 ? "" : "s"), @InventoryStore.Application.Services.DurationText.Of(item.TotalTimeOut) in total
+                                </span>
+                            </div>
+                            <div class="table-responsive">
+                                <table class="table table-sm small mb-0">
+                                    <thead><tr><th>Who</th><th class="text-end">Qty</th><th>Out</th><th>Ended</th><th>Duration</th><th>Status</th></tr></thead>
+                                    <tbody>
+                                        @foreach (var c in item.Checkouts)
+                                        {
+                                            <tr class="@(c.Standing == "Lost" ? "table-danger" : "")">
+                                                <td>@c.Who</td>
+                                                <td class="text-end">@c.Quantity</td>
+                                                <td><utc-time value="@c.CheckedOutAt" fmt="datetime-short" /></td>
+                                                <td>
+                                                    @if (c.EndedAt is { } ended)
+                                                    {
+                                                        <utc-time value="@ended" fmt="datetime-short" />
+                                                    }
+                                                    else
+                                                    {
+                                                        <span>-</span>
+                                                    }
+                                                </td>
+                                                <td>@InventoryStore.Application.Services.DurationText.Of(c.Duration)@(c.EndedAt is null ? " so far" : "")</td>
+                                                <td>@c.Standing</td>
+                                            </tr>
+                                        }
+                                    </tbody>
+                                </table>
+                            </div>
+                        }
+                    }
+                </div>
+            </div>
+        }
+        <script>
+            document.getElementById('job-report-filter').addEventListener('input', function () {
+                var query = this.value.trim().toLowerCase();
+                var shown = 0;
+                document.querySelectorAll('.job-card').forEach(function (card) {
+                    var match = card.dataset.job.toLowerCase().includes(query);
+                    card.classList.toggle('d-none', !match);
+                    if (match) shown++;
+                });
+                document.getElementById('job-report-none').classList.toggle('d-none', shown > 0);
+            });
+        </script>
+    }
+}
 
 @if (Model.Tab == "maintenance" && Model.MaintenanceReport is not null)
 {
@@ -316,7 +426,7 @@
                                 <td class="text-muted small d-none d-md-table-cell">@(row.ItemLocation ?? "-")</td>
                                 <td class="text-muted small d-none d-lg-table-cell">@(row.SKU ?? "-")</td>
                                 <td>@row.CheckedOutBy</td>
-                                <td class="text-muted small d-none d-md-table-cell">@(row.ClientName ?? "—")</td>
+                                <td class="text-muted small d-none d-md-table-cell">@(row.ClientName ?? "-")</td>
                                 <td class="text-end d-none d-sm-table-cell">@row.Quantity</td>
                                 <td class="small d-none d-md-table-cell"><utc-time value="@row.CheckedOutAt" fmt="date" /></td>
                                 <td class="@(row.DaysOut > 7 ? "text-end text-warning fw-bold" : "text-end")">@row.DaysOut</td>
@@ -380,7 +490,7 @@
                                 <td class="fw-semibold">@row.ItemName</td>
                                 <td class="text-muted small">@(row.ItemLocation ?? "-")</td>
                                 <td>@row.LastCheckedOutBy</td>
-                                <td class="text-muted small d-none d-md-table-cell">@(row.ClientName ?? "—")</td>
+                                <td class="text-muted small d-none d-md-table-cell">@(row.ClientName ?? "-")</td>
                                 <td class="text-end text-danger fw-bold">@row.Quantity</td>
                                 <td class="small"><utc-time value="@row.LostAt" fmt="date" /></td>
                             </tr>
@@ -552,7 +662,7 @@
                                                 <li>
                                                     <span class="badge @(s.ItemType == "Reusable" ? "bg-info" : "bg-secondary") me-1">@s.ItemType</span>
                                                     <span class="fw-semibold">@s.ItemName</span>
-                                                    <span class="text-muted">— need @s.PerKit, @s.Available available</span>
+                                                    <span class="text-muted">- need @s.PerKit, @s.Available available</span>
                                                     <span class="badge bg-danger-subtle text-danger border border-danger-subtle ms-1">short @s.Shortfall</span>
                                                 </li>
                                             }
@@ -1017,7 +1127,7 @@ function fcEsc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){ret
         if(!rows.length){ empty.classList.remove('d-none'); return; }
         tbody.innerHTML=rows.map(function(r){
             var days=r.daysRemaining==null?'∞':Math.round(r.daysRemaining);
-            var runout=r.runOutDate?new Date(r.runOutDate).toLocaleDateString():'<span class="text-muted">—</span>';
+            var runout=r.runOutDate?new Date(r.runOutDate).toLocaleDateString():'<span class="text-muted">-</span>';
             var cls=(r.daysRemaining!=null&&r.daysRemaining<=14)?' class="text-danger fw-semibold"':'';
             return '<tr'+cls+'><td>'+fcEsc(r.name)+'</td><td class="text-end">'+r.quantity+'</td><td class="text-end">'+r.avgDailyUse.toFixed(2)+'</td><td class="text-end">'+days+'</td><td>'+runout+'</td></tr>';
         }).join('');

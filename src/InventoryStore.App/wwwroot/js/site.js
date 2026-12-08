@@ -18,7 +18,7 @@ window.fmtUtc = function (utc, fmt) {
     }
     if (window.APP_TZ) opts.timeZone = window.APP_TZ;
     try { return new Intl.DateTimeFormat(undefined, opts).format(d); }
-    catch (e) { /* invalid configured zone — fall back to the device zone */
+    catch (e) { /* invalid configured zone - fall back to the device zone */
         delete opts.timeZone;
         return new Intl.DateTimeFormat(undefined, opts).format(d);
     }
@@ -164,7 +164,7 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     });
 
-    // Quick SKU field — press Enter to open scanner modal
+    // Quick SKU field - press Enter to open scanner modal
     var quickSku = document.getElementById('quick-sku');
     if (quickSku) {
         quickSku.addEventListener('keydown', function (e) {
@@ -177,11 +177,11 @@ document.addEventListener('DOMContentLoaded', function () {
 });
 
 // ── Generic client-side row pager ────────────────────────────────────────────
-// pgInit(id, containerId, defaultSize?) — register and draw initial page
-// pgSz(id, size)   — called by page-size <select>
-// pgGo(id, delta)  — called by prev/next buttons
-// pgFilter(id, fn) — update filter function (fn(row)->bool, null=show all) and reset to page 1
-// pgRedraw(id)     — re-render current page without changing filter or page (e.g. after sort)
+// pgInit(id, containerId, defaultSize?) - register and draw initial page
+// pgSz(id, size)   - called by page-size <select>
+// pgGo(id, delta)  - called by prev/next buttons
+// pgFilter(id, fn) - update filter function (fn(row)->bool, null=show all) and reset to page 1
+// pgRedraw(id)     - re-render current page without changing filter or page (e.g. after sort)
 (function () {
     var _pg = {};
 
@@ -248,3 +248,13 @@ document.addEventListener('DOMContentLoaded', function () {
         if ($bar)   $bar.style.display = total === 0 ? 'none' : '';
     }
 }());
+
+// Job Numbers module: the boxes are only rendered while it is on, so a missing one means no job number.
+window.jobNumberFrom = function (inputId) {
+    var input = document.getElementById(inputId);
+    return input ? input.value.trim() : '';
+};
+window.clearJobNumber = function (inputId) {
+    var input = document.getElementById(inputId);
+    if (input) input.value = '';
+};

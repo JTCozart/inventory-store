@@ -274,14 +274,14 @@ public class IndexModel : PageModel
     }
 
     public async Task<IActionResult> OnPostCheckOutItemAsync(
-        int itemId, string checkedOutBy, int quantity, string? notes, int? clientId = null)
+        int itemId, string checkedOutBy, int quantity, string? notes, int? clientId = null, string? jobNumber = null)
     {
         if (!CanWrite()) return new JsonResult(new { success = false, error = "Insufficient permissions." }) { StatusCode = 403 };
         var (uid, uname) = GetUser();
         try
         {
             var record = await _checkoutService.CheckOutAsync(
-                new CheckOutItemDto(itemId, checkedOutBy, quantity, notes, clientId), uid, uname);
+                new CheckOutItemDto(itemId, checkedOutBy, quantity, notes, clientId, jobNumber), uid, uname);
             return new JsonResult(new { success = true, record }, AppJsonOptions.Web);
         }
         catch (Exception)
@@ -314,13 +314,13 @@ public class IndexModel : PageModel
         return new JsonResult(new { success = true });
     }
 
-    public async Task<IActionResult> OnPostConsumeItemAsync(int itemId, int quantity, string? notes)
+    public async Task<IActionResult> OnPostConsumeItemAsync(int itemId, int quantity, string? notes, string? jobNumber = null)
     {
         if (!CanWrite()) return new JsonResult(new { success = false, error = "Insufficient permissions." }) { StatusCode = 403 };
         var (uid, uname) = GetUser();
         try
         {
-            await _checkoutService.ConsumeAsync(new ConsumeItemDto(itemId, quantity, notes), uid, uname);
+            await _checkoutService.ConsumeAsync(new ConsumeItemDto(itemId, quantity, notes, jobNumber), uid, uname);
             return new JsonResult(new { success = true });
         }
         catch (Exception)

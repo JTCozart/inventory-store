@@ -32,6 +32,8 @@ document.addEventListener('DOMContentLoaded', () => {
 async function openItemModal(id) {
     _currentItemId = id;
     _needsReload = false;
+    clearJobNumber('co-job');
+    clearJobNumber('adjust-job');
 
     setLoading(true);
     showViewMode(false);
@@ -94,7 +96,7 @@ function populateView(s) {
         editBtn.classList.remove('d-none');
     }
 
-    // Stats — labelled differently per type. For consumables the single
+    // Stats - labelled differently per type. For consumables the single
     // quantity is "In Stock"; reusables break it into Total/Available/Out/Lost.
     // Kits show their buildable count as the headline number; consumables/reusables show stock.
     document.getElementById('modal-stat-qty').textContent = isKit ? s.buildableQuantity : s.quantity;
@@ -144,7 +146,7 @@ function populateView(s) {
     document.getElementById('modal-detail-location').textContent = s.location || '-';
     document.getElementById('modal-detail-sku').textContent = s.sku || '-';
 
-    // Category — show as a coloured pill when set
+    // Category - show as a coloured pill when set
     const catDt = document.getElementById('lbl-category');
     const catDd = document.getElementById('modal-detail-category');
     if (s.categoryName) {
@@ -157,7 +159,7 @@ function populateView(s) {
         catDd.classList.add('d-none');
     }
 
-    // Expiry — a consumable concern; colour-code expired / expiring soon
+    // Expiry - a consumable concern; colour-code expired / expiring soon
     const expDt = document.getElementById('lbl-expiry');
     const expDd = document.getElementById('modal-detail-expiry');
     if (!isReusable && s.expiryDate) {
@@ -169,7 +171,7 @@ function populateView(s) {
         expDd.classList.add('d-none');
     }
 
-    // Tags — coloured pills; hide the whole section when the item has none.
+    // Tags - coloured pills; hide the whole section when the item has none.
     const tagsBlock = document.getElementById('modal-tags-block');
     const tagsEl    = document.getElementById('modal-detail-tags');
     if (tagsBlock && tagsEl) {
@@ -200,7 +202,7 @@ function populateView(s) {
         warnBanner.classList.add('d-none');
     }
 
-    // Actions — one section per item type.
+    // Actions - one section per item type.
     document.getElementById('actions-reusable').classList.toggle('d-none', !isReusable);
     document.getElementById('actions-consumable').classList.toggle('d-none', !(!isReusable && !isKit));
     document.getElementById('actions-kit').classList.toggle('d-none', !isKit);
@@ -219,6 +221,7 @@ function populateView(s) {
     setupViewCost(s);
     // Maintenance module: schedule/out-return tab + due/overdue banner.
     setupViewMaintenance(s);
+    setupViewJobs(s);
 
     document.getElementById('modal-content').classList.remove('d-none');
 }
@@ -239,6 +242,7 @@ function buildActiveCheckouts(checkouts) {
                     <strong>${esc(c.checkedOutBy)}</strong>
                     <span class="badge bg-secondary ms-1">x${c.quantity}</span>
                     <span class="text-muted small ms-2">${dayLabel}</span>
+                    ${c.jobNumber ? `<span class="badge text-bg-light border ms-2">Job ${esc(c.jobNumber)}</span>` : ''}
                     ${c.notes ? `<span class="text-muted small ms-2">${esc(c.notes)}</span>` : ''}
                 </div>
                 ${_canWrite ? `
@@ -277,6 +281,7 @@ function buildLostCheckouts(checkouts) {
                     <strong>${esc(c.checkedOutBy)}</strong>
                     <span class="badge bg-secondary ms-1">x${c.quantity}</span>
                     <span class="text-muted small ms-2">lost ${lostAt}</span>
+                    ${c.jobNumber ? `<span class="badge text-bg-light border ms-2">Job ${esc(c.jobNumber)}</span>` : ''}
                     ${c.notes ? `<span class="text-muted small ms-2">${esc(c.notes)}</span>` : ''}
                 </div>
                 ${_canWrite ? `
@@ -312,12 +317,13 @@ async function handleCheckOut() {
     }
     err.classList.add('d-none');
 
-    const res = await apiPost('CheckOutItem', { itemId: _currentItemId, checkedOutBy: by, clientId, quantity: qty, notes });
+    const res = await apiPost('CheckOutItem', { itemId: _currentItemId, checkedOutBy: by, clientId, quantity: qty, notes, jobNumber: jobNumberFrom('co-job') });
     if (res.success) {
         document.getElementById('co-by').value = '';
         document.getElementById('co-client-id').value = '';
         document.getElementById('co-client-dd').classList.add('d-none');
         document.getElementById('co-notes').value = '';
+        clearJobNumber('co-job');
         document.getElementById('co-qty').value = '1';
         showAlert('modal-alert', 'Checked out successfully.', 'success');
         _needsReload = true;
@@ -367,9 +373,10 @@ async function handleMarkFound(recordId) {
 async function handleConsume() {
     const qty   = parseInt(document.getElementById('adjust-qty').value) || 1;
     const notes = document.getElementById('adjust-notes').value.trim();
-    const res = await apiPost('ConsumeItem', { itemId: _currentItemId, quantity: qty, notes });
+    const res = await apiPost('ConsumeItem', { itemId: _currentItemId, quantity: qty, notes, jobNumber: jobNumberFrom('adjust-job') });
     if (res.success) {
         document.getElementById('adjust-notes').value = '';
+        clearJobNumber('adjust-job');
         document.getElementById('adjust-qty').value = '1';
         _needsReload = true;
         await refreshModal();
@@ -384,6 +391,7 @@ async function handleRestock() {
     const qty   = parseInt(document.getElementById('adjust-qty').value) || 1;
     const notes = document.getElementById('adjust-notes').value.trim();
     const res = await apiPost('RestockItem', { itemId: _currentItemId, quantity: qty, notes });
+    if (res.success) clearJobNumber('adjust-job');
     if (res.success) {
         document.getElementById('adjust-notes').value = '';
         document.getElementById('adjust-qty').value = '1';
@@ -447,6 +455,8 @@ function populateKitView(s) {
     const actionPanel = canWrite ? `
         <div id="kit-shortage" class="alert alert-warning d-none"></div>
         <h6 class="fw-semibold mb-2">Check Out Kit</h6>
+        ${window.modules && window.modules.jobs ? `<div class="mb-2"><label class="form-label small mb-1" for="kit-co-job">Job number</label>
+            <input type="text" id="kit-co-job" class="form-control form-control-sm" maxlength="50" placeholder="Optional" autocomplete="off"></div>` : ''}
         <div class="row g-2 mb-3 align-items-end">
             <div class="col"><label class="form-label small mb-1">Borrower</label>
                 <input type="text" id="kit-co-by" class="form-control form-control-sm" placeholder="Name"></div>
@@ -537,7 +547,7 @@ window.handleKitCheckout = function () {
     const by  = (document.getElementById('kit-co-by').value || '').trim();
     const qty = parseInt(document.getElementById('kit-co-qty').value) || 1;
     if (!by) { showAlert('modal-alert', 'Enter a borrower name first.', 'warning'); return; }
-    runKitAction('checkout', { kitId: _currentItemId, quantity: qty, checkedOutBy: by }, 'Kit checked out.');
+    runKitAction('checkout', { kitId: _currentItemId, quantity: qty, checkedOutBy: by, jobNumber: jobNumberFrom('kit-co-job') }, 'Kit checked out.');
 };
 
 async function doKitCheckin(kitCheckoutId, usage) {
@@ -1636,6 +1646,54 @@ async function saveMaintenance() {
         btn.disabled = false;
     }
 }
+
+// Job Numbers module: every job this item has been used on. Kits hold no history of their own.
+let _jobHistory = [];
+
+async function setupViewJobs(s) {
+    setTabVisible('view-tab-jobs', false);
+    if (!(window.modules && window.modules.jobs) || s.itemType === 'Kit') return;
+    setTabVisible('view-tab-jobs', true);
+    const filter = document.getElementById('jobs-filter');
+    if (filter.dataset.itemId !== String(s.id)) {
+        filter.value = '';
+        filter.dataset.itemId = s.id;
+    }
+    _jobHistory = [];
+    document.getElementById('jobs-summary').innerHTML = '';
+    document.getElementById('jobs-list').innerHTML = '<p class="text-muted small">Loading...</p>';
+    const res = await fetch('/api/jobs/item/' + s.id);
+    if (s.id !== _currentItemId) return;
+    if (!res.ok) {
+        document.getElementById('jobs-list').innerHTML = '<p class="text-danger small">Could not load job history.</p>';
+        return;
+    }
+    _jobHistory = await res.json();
+    renderJobHistory();
+}
+
+window.filterJobHistory = function (jobNumber) {
+    document.getElementById('jobs-filter').value = jobNumber;
+    renderJobHistory();
+};
+
+window.renderJobHistory = function () {
+    const query = document.getElementById('jobs-filter').value.trim().toLowerCase();
+    const jobs = [...new Set(_jobHistory.map(e => e.jobNumber))];
+    const summary = document.getElementById('jobs-summary');
+    summary.innerHTML = jobs.map(j =>
+        `<button type="button" class="btn btn-sm btn-outline-secondary" data-job="${esc(j)}">${esc(j)}</button>`).join('');
+    summary.querySelectorAll('button').forEach(b => b.onclick = () => filterJobHistory(b.dataset.job));
+
+    const rows = _jobHistory.filter(e => !query || `${e.jobNumber} ${e.who}`.toLowerCase().includes(query));
+    document.getElementById('jobs-list').innerHTML = rows.length
+        ? `<table class="table table-sm small mb-0">
+            <thead><tr><th>Job</th><th>Date</th><th>Who</th><th>Action</th><th class="text-end">Qty</th></tr></thead>
+            <tbody>${rows.map(e => `<tr><td>${esc(e.jobNumber)}</td><td>${window.fmtUtc(e.at, 'date')}</td>
+                <td>${esc(e.who)}</td><td>${esc(e.action)}</td><td class="text-end">${e.quantity}</td></tr>`).join('')}</tbody>
+          </table>`
+        : `<p class="text-muted small">${_jobHistory.length ? 'No matching entries.' : 'No job numbers recorded for this item yet.'}</p>`;
+};
 
 // Show/hide a nav-tab list item by id, used to gate module tabs (Safety, Cost)
 // the same way their content sections are gated.

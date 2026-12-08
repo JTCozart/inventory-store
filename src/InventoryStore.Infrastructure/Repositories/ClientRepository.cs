@@ -34,7 +34,7 @@ public class ClientRepository : IClientRepository
         var last  = lastName?.ToLower();
         return await _context.Clients.FirstOrDefaultAsync(c =>
             c.FirstName.ToLower() == first
-            && ((last == null && c.LastName == null)
+            && ((last == null && (c.LastName == null || c.LastName == ""))
                 || (c.LastName != null && c.LastName.ToLower() == last)));
     }
 

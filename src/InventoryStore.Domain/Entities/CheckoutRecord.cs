@@ -11,6 +11,7 @@ public class CheckoutRecord
     public bool IsLost { get; set; } = false;
     public string? Notes { get; set; }
     public int? ClientId { get; set; }
+    public string? JobNumber { get; set; }
 
     // Set when this record is a reusable member of a kit checkout; null for a standalone item checkout.
     public int? KitCheckoutId { get; set; }

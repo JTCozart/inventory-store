@@ -23,7 +23,7 @@ using WinForms = System.Windows.Forms;
 
 namespace InventoryStore.App;
 
-internal record CheckOutRequest(int ItemId, string CheckedOutBy, int Quantity, string? Notes, int? ClientId = null);
+internal record CheckOutRequest(int ItemId, string CheckedOutBy, int Quantity, string? Notes, int? ClientId = null, string? JobNumber = null);
 internal record QuickAddRequest(string Name, int Quantity, int ItemType, string? Location, string? Sku, int? MetadataId = null);
 internal record QuickCreateClientRequest(string Name);
 internal record QuickCreateVendorRequest(string Name);
@@ -32,9 +32,9 @@ internal record MaintenanceReturnRequest(int ItemId, string? Notes = null);
 internal record MaintenanceScheduleRequest(int ItemId, string? LastMaintainedDate, int IntervalValue, int IntervalUnit, string? Notes);
 internal record CheckInRequest(int RecordId, string? Notes);
 internal record MarkLostRequest(int RecordId, string? Notes);
-internal record ConsumeRequest(int ItemId, int Quantity, string? Notes);
+internal record ConsumeRequest(int ItemId, int Quantity, string? Notes, string? JobNumber = null);
 internal record RestockRequest(int ItemId, int Quantity, string? Notes);
-internal record KitActionRequest(int KitId, int Quantity = 1, string? CheckedOutBy = null, int? ClientId = null, string? Notes = null, bool AllowPartialFallback = false);
+internal record KitActionRequest(int KitId, int Quantity = 1, string? CheckedOutBy = null, int? ClientId = null, string? Notes = null, bool AllowPartialFallback = false, string? JobNumber = null);
 internal record KitCheckoutRefRequest(int KitCheckoutId);
 internal record KitConsumableUsageInput(int ConsumableItemId, int UsedQuantity);
 internal record KitCheckinRequest(int KitCheckoutId, IReadOnlyList<KitConsumableUsageInput>? Usage = null);
@@ -716,6 +716,7 @@ internal class Program
         app.UseEndpoints(endpoints =>
         {
             endpoints.MapHealthEndpoint();
+            endpoints.MapJobHistory();
             endpoints.MapRazorPages();
 
             // ── Public API (API-key auth) + its key management ────────────
@@ -1264,7 +1265,7 @@ internal class Program
                 var (uid, uname) = HttpContextExtensions.GetUser(ctx);
                 try
                 {
-                    var record = await svc.CheckOutAsync(new Application.DTOs.CheckOutItemDto(dto.ItemId, dto.CheckedOutBy, dto.Quantity, dto.Notes, dto.ClientId), uid, uname);
+                    var record = await svc.CheckOutAsync(new Application.DTOs.CheckOutItemDto(dto.ItemId, dto.CheckedOutBy, dto.Quantity, dto.Notes, dto.ClientId, dto.JobNumber), uid, uname);
                     return Results.Ok(record);
                 }
                 catch (Exception ex) when (ex is InvalidOperationException or KeyNotFoundException)
@@ -1312,7 +1313,7 @@ internal class Program
                 var (uid, uname) = HttpContextExtensions.GetUser(ctx);
                 try
                 {
-                    await svc.ConsumeAsync(new Application.DTOs.ConsumeItemDto(dto.ItemId, dto.Quantity, dto.Notes), uid, uname);
+                    await svc.ConsumeAsync(new Application.DTOs.ConsumeItemDto(dto.ItemId, dto.Quantity, dto.Notes, dto.JobNumber), uid, uname);
                     return Results.Ok();
                 }
                 catch (Exception ex) when (ex is InvalidOperationException or KeyNotFoundException)
@@ -1356,7 +1357,7 @@ internal class Program
                 try
                 {
                     var result = await svc.CheckOutKitAsync(
-                        new Application.DTOs.KitActionDto(dto.KitId, dto.Quantity, dto.CheckedOutBy, dto.ClientId, dto.Notes, dto.AllowPartialFallback), uid, uname);
+                        new Application.DTOs.KitActionDto(dto.KitId, dto.Quantity, dto.CheckedOutBy, dto.ClientId, dto.Notes, dto.AllowPartialFallback, dto.JobNumber), uid, uname);
                     return Results.Ok(result);
                 }
                 catch (Exception ex) when (ex is InvalidOperationException or KeyNotFoundException)

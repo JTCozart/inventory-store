@@ -1,4 +1,4 @@
-// Terminal — a self-contained, touch-first checkout/consume screen.
+// Terminal - a self-contained, touch-first checkout/consume screen.
 // Talks to the same JSON /api/inventory endpoints as the in-app scanner, but with its own
 // large-button DOM. Staff are limited to this page; Admin/Manager also get a Restock button.
 (function () {
@@ -65,7 +65,7 @@
             .then(function (r) { return r.ok ? r.json() : null; })
             .then(function (item) {
                 if (item && item.id) { loadItem(item); return; }
-                // No exact SKU hit — fall back to the name search.
+                // No exact SKU hit - fall back to the name search.
                 searchByName(sku);
             })
             // If the exact-SKU lookup itself fails, still try the name search
@@ -164,8 +164,8 @@
             $('term-stock-warning-text').textContent = isKit
                 ? 'No complete kits available right now.'
                 : isReusable
-                    ? 'Out of stock — no units are available to check out.'
-                    : 'Out of stock — there is nothing left to use.';
+                    ? 'Out of stock - no units are available to check out.'
+                    : 'Out of stock - there is nothing left to use.';
             $('term-stock-warning').classList.remove('d-none');
         } else {
             $('term-stock-warning').classList.add('d-none');
@@ -243,6 +243,8 @@
         $('term-client-id').value = '';
         $('term-client-dd').classList.add('d-none');
         $('term-co-qty').value = '1';
+        clearJobNumber('term-co-job');
+        clearJobNumber('term-adjust-job');
     }
 
     window.termReset = function () {
@@ -288,9 +290,9 @@
         var qty = parseInt($('term-co-qty').value) || 1;
         if (!name) { showAlert('Enter a borrower name first.', 'warning'); $('term-client-input').focus(); return; }
         apiPost('/api/inventory/checkout',
-            { itemId: currentItem.id, checkedOutBy: name, clientId: clientId, quantity: qty, notes: null },
+            { itemId: currentItem.id, checkedOutBy: name, clientId: clientId, quantity: qty, notes: null, jobNumber: jobNumberFrom('term-co-job') },
             $('term-checkout-btn'))
-            .then(function () { showAlert('Checked out to ' + name + '.', 'success'); refresh(); })
+            .then(function () { clearJobNumber('term-co-job'); showAlert('Checked out to ' + name + '.', 'success'); refresh(); })
             .catch(function (msg) { showAlert(msg || 'Check out failed.'); });
     };
 
@@ -303,14 +305,15 @@
     window.termConsume = function () {
         if (!currentItem) return;
         var qty = parseInt($('term-adjust-qty').value) || 1;
-        apiPost('/api/inventory/consume', { itemId: currentItem.id, quantity: qty, notes: null })
-            .then(function () { showAlert('Consumed ' + qty + ' unit(s).', 'success'); refresh(); })
+        apiPost('/api/inventory/consume', { itemId: currentItem.id, quantity: qty, notes: null, jobNumber: jobNumberFrom('term-adjust-job') })
+            .then(function () { clearJobNumber('term-adjust-job'); showAlert('Consumed ' + qty + ' unit(s).', 'success'); refresh(); })
             .catch(function (msg) { showAlert(msg || 'Consume failed.'); });
     };
 
     window.termRestock = function () {
         if (!currentItem || !window.termCanRestock) return;
         var qty = parseInt($('term-adjust-qty').value) || 1;
+        clearJobNumber('term-adjust-job');
         apiPost('/api/inventory/restock', { itemId: currentItem.id, quantity: qty, notes: null })
             .then(function () { showAlert('Restocked ' + qty + ' unit(s).', 'success'); refresh(); })
             .catch(function (msg) { showAlert(msg || 'Restock failed.'); });
@@ -393,6 +396,9 @@
             '<div class="mb-2">' + (members || '<span class="text-muted">This kit has no items.</span>') + '</div>' +
             '<label class="form-label fs-6 fw-semibold mb-1">Borrower</label>' +
             '<input type="text" id="term-kit-by" class="form-control term-input mb-2" placeholder="Name" autocomplete="off">' +
+            (window.modules && window.modules.jobs
+                ? '<input type="text" id="term-kit-job" class="form-control term-input mb-2" maxlength="50" placeholder="Job number (optional)" aria-label="Job number" autocomplete="off">'
+                : '') +
             '<label class="form-label fs-6 fw-semibold mb-1">Number of kits</label>' +
             '<div class="d-flex align-items-center gap-2 mb-2">' +
             '<div class="input-group" style="max-width:280px">' +
@@ -457,7 +463,7 @@
         var by = ($('term-kit-by').value || '').trim();
         var qty = parseInt($('term-kit-co-qty').value) || 1;
         if (!by) { kitAlert('Enter a borrower name first.', 'warning'); $('term-kit-by').focus(); return; }
-        runKitAction('checkout', { kitId: currentItem.id, quantity: qty, checkedOutBy: by }, 'Kit checked out to ' + by + '.');
+        runKitAction('checkout', { kitId: currentItem.id, quantity: qty, checkedOutBy: by, jobNumber: jobNumberFrom('term-kit-job') }, 'Kit checked out to ' + by + '.');
     };
 
     function doKitCheckin(kitCheckoutId, usage) {

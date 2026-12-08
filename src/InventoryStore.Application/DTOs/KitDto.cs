@@ -22,7 +22,8 @@ public record KitCheckoutDto(
     DateTime? CheckedInAt,
     bool IsLost,
     string? Notes,
-    int? ClientId
+    int? ClientId,
+    string? JobNumber = null
 );
 
 // A member that doesn't have enough stock for the requested kit action.
@@ -44,7 +45,8 @@ public record KitActionDto(
     string? CheckedOutBy = null,
     int? ClientId = null,
     string? Notes = null,
-    bool AllowPartialFallback = false
+    bool AllowPartialFallback = false,
+    string? JobNumber = null
 );
 
 // Result of a kit checkout/consume attempt. When NeedsConfirmation is true the action did NOT run;

@@ -15,6 +15,7 @@ public class KitCheckout
     public bool IsLost { get; set; } = false;
     public string? Notes { get; set; }
     public int? ClientId { get; set; }
+    public string? JobNumber { get; set; }
 
     // Set when the kit was checked in without recording consumable usage, so it shows up on the
     // reconciliation report until someone counts what was actually used.

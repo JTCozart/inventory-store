@@ -16,6 +16,7 @@ public class IndexModel : PageModel
     private readonly ISettingsService _settings;
     private readonly IKitService _kitService;
     private readonly IAppTimeZone _clock;
+    private readonly IJobReportService _jobReport;
 
     public string Tab { get; private set; } = "stock";
     public bool CostEnabled { get; private set; }
@@ -23,6 +24,8 @@ public class IndexModel : PageModel
     public bool KitsEnabled { get; private set; }
     public bool ReconcileEnabled { get; private set; }
     public bool MaintenanceEnabled { get; private set; }
+    public bool JobsEnabled { get; private set; }
+    public IReadOnlyList<JobSummaryDto> Jobs { get; private set; } = [];
     public MaintenanceReportDto? MaintenanceReport { get; private set; }
     public IReadOnlyList<KitReconcileDto> PendingReconciliations { get; private set; } = [];
 
@@ -39,7 +42,7 @@ public class IndexModel : PageModel
 
     public IndexModel(IReportService reportService, IInventoryService inventoryService,
         InventoryStore.App.Modules.IModuleRegistry modules, ISettingsService settings,
-        IKitService kitService, IAppTimeZone clock)
+        IKitService kitService, IAppTimeZone clock, IJobReportService jobReport)
     {
         _reportService    = reportService;
         _inventoryService = inventoryService;
@@ -47,6 +50,7 @@ public class IndexModel : PageModel
         _settings         = settings;
         _kitService       = kitService;
         _clock            = clock;
+        _jobReport        = jobReport;
     }
 
     public async Task<IActionResult> OnGetExportCsvAsync()
@@ -55,6 +59,14 @@ public class IndexModel : PageModel
         var bytes = System.Text.Encoding.UTF8.GetBytes(csv);
         var filename = $"inventory-{DateTime.UtcNow:yyyy-MM-dd}.csv";
         return File(bytes, "text/csv", filename);
+    }
+
+    public async Task<IActionResult> OnGetExportJobsCsvAsync()
+    {
+        if (!await _modules.IsEnabledAsync("jobs")) return NotFound();
+        var csv = InventoryStore.Application.Services.JobReportCsv.Write(await _jobReport.GetAsync());
+        var bytes = System.Text.Encoding.UTF8.GetBytes(csv);
+        return File(bytes, "text/csv", $"jobs-{_clock.Today():yyyy-MM-dd}.csv");
     }
 
     public IEnumerable<InventoryItemDto> ExpiredItems  { get; private set; } = [];
@@ -68,7 +80,9 @@ public class IndexModel : PageModel
         KitsEnabled     = await _modules.IsEnabledAsync("kits");
         ReconcileEnabled = KitsEnabled && await _settings.GetAsync("module.kits.reconcile") == "true";
         MaintenanceEnabled = await _modules.IsEnabledAsync("maintenance");
-        // Don't serve the kit report when the module is off — fall back to the default tab.
+        JobsEnabled = await _modules.IsEnabledAsync("jobs");
+        if (tab == "jobs" && !JobsEnabled) { Tab = tab = "stock"; }
+        // Don't serve the kit report when the module is off - fall back to the default tab.
         if (tab == "kits" && !KitsEnabled) { Tab = tab = "stock"; }
         if (tab == "reconcile" && !ReconcileEnabled) { Tab = tab = "stock"; }
         if (tab == "maintenance" && !MaintenanceEnabled) { Tab = tab = "stock"; }
@@ -88,6 +102,9 @@ public class IndexModel : PageModel
                 break;
             case "reconcile":
                 PendingReconciliations = await _kitService.GetPendingReconciliationsAsync();
+                break;
+            case "jobs":
+                Jobs = await _jobReport.GetAsync();
                 break;
             case "maintenance":
                 MaintenanceReport = await _reportService.GetMaintenanceDueReportAsync();

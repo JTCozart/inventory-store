@@ -13,4 +13,5 @@ public class StockMovement
     public int? UserId { get; set; }
     public string? Username { get; set; }
     public string? Notes { get; set; }
+    public string? JobNumber { get; set; }
 }

@@ -129,6 +129,7 @@ public class KitService : IKitService
         await LockAllAsync(ids);
         try
         {
+            var jobNumber = JobNumberFormat.Normalize(dto.JobNumber);
             var kitCheckout = await _kitRepo.CreateCheckoutAsync(new KitCheckout
             {
                 KitItemId    = kit.Id,
@@ -136,7 +137,8 @@ public class KitService : IKitService
                 Quantity     = qty,
                 ClientId     = dto.ClientId,
                 Notes        = dto.Notes,
-                CheckedOutAt = DateTime.UtcNow
+                CheckedOutAt = DateTime.UtcNow,
+                JobNumber    = jobNumber
             });
 
             foreach (var m in members)
@@ -157,7 +159,8 @@ public class KitService : IKitService
                         ClientId        = dto.ClientId,
                         Notes           = dto.Notes,
                         CheckedOutAt    = DateTime.UtcNow,
-                        KitCheckoutId   = kitCheckout.Id
+                        KitCheckoutId   = kitCheckout.Id,
+                        JobNumber       = jobNumber
                     });
                     reusable.CheckedOutCount += actual;
                     reusable.UpdatedAt        = DateTime.UtcNow;
@@ -171,7 +174,7 @@ public class KitService : IKitService
                     consumable.Quantity  = Math.Max(0, consumable.Quantity - actual);
                     consumable.UpdatedAt = DateTime.UtcNow;
                     await _inventoryRepo.UpdateAsync(consumable);
-                    await RecordConsumeAsync(consumable, actual, userId, username, $"Kit '{kit.Name}' checkout");
+                    await RecordConsumeAsync(consumable, actual, userId, username, $"Kit '{kit.Name}' checkout", jobNumber);
                     await _kitRepo.AddAllocationAsync(new KitConsumableAllocation
                     {
                         KitCheckoutId     = kitCheckout.Id,
@@ -183,7 +186,7 @@ public class KitService : IKitService
             }
 
             await LogAsync(userId, username, "KitCheckOut", kit.Id,
-                $"'{dto.CheckedOutBy}' checked out {qty}x kit '{kit.Name}'");
+                $"'{dto.CheckedOutBy}' checked out {qty}x kit '{kit.Name}'" + JobNumberFormat.Suffix(jobNumber));
             _ = _ntfy.NotifyCheckoutAsync(kit.Name, dto.CheckedOutBy ?? "", null);
             _ = _webhooks.DispatchAsync("kit.checkout",
                 new { kit = new { id = kit.Id, name = kit.Name }, actor = username, checkedOutBy = dto.CheckedOutBy, quantity = qty });
@@ -306,7 +309,8 @@ public class KitService : IKitService
                         {
                             InventoryItemId = consumable.Id, ChangeType = "Restock", Quantity = returnQty,
                             UserId = userId, Username = username,
-                            Notes = "Kit reconcile: unused consumable returned", Timestamp = DateTime.UtcNow
+                            Notes = "Kit reconcile: unused consumable returned", Timestamp = DateTime.UtcNow,
+                            JobNumber = kitCheckout.JobNumber
                         });
                         _ = _webhooks.DispatchAsync("item.restocked",
                             new { item = new { id = consumable.Id, name = consumable.Name }, actor = username, quantity = returnQty });
@@ -392,12 +396,13 @@ public class KitService : IKitService
         }
     }
 
-    private async Task RecordConsumeAsync(ConsumableItem consumable, int amount, int userId, string username, string note)
+    private async Task RecordConsumeAsync(ConsumableItem consumable, int amount, int userId, string username, string note, string? jobNumber)
     {
         await _stockMovementRepo.AddAsync(new StockMovement
         {
             InventoryItemId = consumable.Id, ChangeType = "Consume", Quantity = amount,
-            UserId = userId, Username = username, Notes = note, Timestamp = DateTime.UtcNow
+            UserId = userId, Username = username, Notes = note, Timestamp = DateTime.UtcNow,
+            JobNumber = jobNumber
         });
         _ = _webhooks.DispatchAsync("item.consumed",
             new { item = new { id = consumable.Id, name = consumable.Name }, actor = username, quantity = amount, notes = note });

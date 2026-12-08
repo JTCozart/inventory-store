@@ -1,6 +1,7 @@
 @page
 @model InventoryStore.App.Pages.Terminal.IndexModel
 @inject InventoryStore.App.Services.AppTimeZone AppTimeZone
+@inject InventoryStore.App.Modules.IModuleRegistry Modules
 @{
     Layout = null;
 }
@@ -140,6 +141,10 @@
                                 <button class="btn btn-outline-secondary term-step-btn" type="button" onclick="termStep('term-co-qty',1)">+</button>
                             </div>
                         </div>
+                        @if (await Modules.IsEnabledAsync("jobs"))
+                        {
+                            <input type="text" id="term-co-job" class="form-control term-input mb-2" maxlength="50" placeholder="Job number (optional)" aria-label="Job number" autocomplete="off">
+                        }
                         <button class="btn btn-primary term-btn term-btn-lg w-100" id="term-checkout-btn" onclick="termCheckout()">
                             <i class="bi bi-box-arrow-up-right me-1"></i> Check Out
                         </button>
@@ -152,6 +157,10 @@
 
                 <!-- Consumable: consume / restock stepper -->
                 <div id="term-consumable" class="d-none">
+                    @if (await Modules.IsEnabledAsync("jobs"))
+                    {
+                        <input type="text" id="term-adjust-job" class="form-control term-input mb-2" maxlength="50" placeholder="Job number (optional)" aria-label="Job number" autocomplete="off">
+                    }
                     <label class="form-label fs-6 fw-semibold mb-1">Adjust stock</label>
                     <div class="input-group" style="max-width:300px">
                         <button id="term-consume-btn" class="btn btn-danger term-step-btn" type="button" onclick="termConsume()" title="Consume (use stock)">
@@ -201,6 +210,7 @@
 
     <script>
         window.termCanRestock = @(Model.CanRestock ? "true" : "false");
+        window.modules = { jobs: @((await Modules.IsEnabledAsync("jobs")) ? "true" : "false") };
     </script>
     <script src="~/lib/bootstrap/js/bootstrap.bundle.min.js"></script>
     <script src="~/js/barcode-scanner.js" asp-append-version="true"></script>
