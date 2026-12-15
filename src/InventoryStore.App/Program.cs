@@ -820,9 +820,11 @@ internal class Program
                 return Results.Ok();
             });
 
-            // ── Barcode Product Lookup ────────────────────────────────────
-            endpoints.MapGet("/api/barcode-lookup", [Authorize] async (string barcode, IServiceScopeFactory scopeFactory, IHttpClientFactory httpFactory) =>
+            // ── Online Product Lookup module ──────────────────────────────
+            // All endpoints return 404 when the module is disabled in Settings → Modules.
+            endpoints.MapGet("/api/barcode-lookup", [Authorize] async (string barcode, IModuleRegistry modules, IServiceScopeFactory scopeFactory, IHttpClientFactory httpFactory) =>
             {
+                if (!await modules.IsEnabledAsync("lookup")) return Results.NotFound();
                 barcode = barcode.Trim();
                 if (string.IsNullOrWhiteSpace(barcode)) return Results.BadRequest("barcode required");
 
@@ -851,8 +853,9 @@ internal class Program
             });
 
             // ── Product metadata explorer ─────────────────────────────────
-            endpoints.MapGet("/api/metadata", [Authorize] async (IServiceScopeFactory scopeFactory) =>
+            endpoints.MapGet("/api/metadata", [Authorize] async (IModuleRegistry modules, IServiceScopeFactory scopeFactory) =>
             {
+                if (!await modules.IsEnabledAsync("lookup")) return Results.NotFound();
                 await using var scope = scopeFactory.CreateAsyncScope();
                 var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
 
@@ -876,8 +879,9 @@ internal class Program
             });
 
             endpoints.MapPost("/api/metadata/{id:int}/refresh", [Authorize(Roles = "Admin,Manager")] async (
-                int id, IServiceScopeFactory scopeFactory, IHttpClientFactory httpFactory) =>
+                int id, IModuleRegistry modules, IServiceScopeFactory scopeFactory, IHttpClientFactory httpFactory) =>
             {
+                if (!await modules.IsEnabledAsync("lookup")) return Results.NotFound();
                 await using var scope = scopeFactory.CreateAsyncScope();
                 var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
 
@@ -914,8 +918,9 @@ internal class Program
             });
 
             endpoints.MapPost("/api/metadata/{id:int}/delete", [Authorize(Roles = "Admin,Manager")] async (
-                int id, IServiceScopeFactory scopeFactory) =>
+                int id, IModuleRegistry modules, IServiceScopeFactory scopeFactory) =>
             {
+                if (!await modules.IsEnabledAsync("lookup")) return Results.NotFound();
                 await using var scope = scopeFactory.CreateAsyncScope();
                 var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
 

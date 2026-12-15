@@ -18,7 +18,7 @@ A self-hosted inventory management system for small teams. Runs as a Windows ser
 - **Tags** - add any number of free-form labels to an item with a type-ahead field; auto-colored pills show on the item, Terminal, and inventory search; manage and rename them under Settings → Tags
 - **Expiry dates** - track expiry on any item; Expired and Expiring Soon badges; dedicated expiry report
 - **Barcode scanning** - camera-based scanner (UPC, EAN, CODE_128, QR codes) or manual SKU entry; print barcode sheets
-- **Smart product lookup** - scan a barcode and pull product details from free public databases (Open Library, UPC Item DB, Open Food Facts); auto-fills name, image, brand, category, size, and weight when adding or editing items
+- **Smart product lookup** - scan a barcode and pull product details from free public databases (Open Library, UPC Item DB, Open Food Facts); auto-fills name, image, brand, category, size, and weight when adding or editing items; on by default, can be switched off under Settings → Modules
 - **Product metadata library** - browse, refresh, and delete the product data cached from lookups; deleting unlinks it from any items automatically
 - **Modules** - optional add-ons you switch on or off under Settings → Modules; each stays out of the way until enabled
 - **Safety Data Sheets (module)** - look up chemical hazard data (signal word, GHS pictograms, CAS number, hazard statements) for an item by chemical name from PubChem, free and keyless; pictograms show on the inventory list, scan, and item cards

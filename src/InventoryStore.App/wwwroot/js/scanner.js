@@ -673,6 +673,7 @@
     }
 
     window.showMetadataInfo = function () {
+        if (!(window.modules && window.modules.lookup)) return;
         var item = currentItem || (typeof _currentItemData !== 'undefined' ? _currentItemData : null);
         if (!item) return;
         var img = document.getElementById('metadata-info-image');
@@ -701,7 +702,7 @@
         var container = document.getElementById('item-image-container');
         var img = document.getElementById('item-image');
 
-        if (item.metadataImageUrl) {
+        if (window.modules && window.modules.lookup && item.metadataImageUrl) {
             img.src = item.metadataImageUrl;
             container.classList.remove('d-none');
         } else {

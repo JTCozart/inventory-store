@@ -27,6 +27,8 @@ public class IndexModel : PageModel
     public bool HazmatEnabled { get; private set; }
     // Kits & Bundles module: gates the "Kit" item type and all kit management UI.
     public bool KitsEnabled { get; private set; }
+    // Online Product Lookup module: gates the lookup and Metadata buttons.
+    public bool LookupEnabled { get; private set; }
     public IReadOnlyDictionary<int, List<string>> ItemPictograms { get; private set; } =
         new Dictionary<int, List<string>>();
     public string? Query { get; private set; }
@@ -71,6 +73,7 @@ public class IndexModel : PageModel
 
         KitsEnabled   = await _modules.IsEnabledAsync("kits");
         HazmatEnabled = await _modules.IsEnabledAsync("sds");
+        LookupEnabled = await _modules.IsEnabledAsync("lookup");
         if (HazmatEnabled)
         {
             var ids = Items.Select(i => i.Id).ToHashSet();
