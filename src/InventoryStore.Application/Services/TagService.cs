@@ -26,11 +26,11 @@ public class TagService : ITagService
     public async Task<TagDto> CreateAsync(CreateTagDto dto)
     {
         if (string.IsNullOrWhiteSpace(dto.Name))
-            throw new ArgumentException("Tag name is required.");
+            throw new ArgumentException(T("Tag name is required."));
 
         var existing = await _repo.GetByNameAsync(dto.Name.Trim());
         if (existing is not null)
-            throw new InvalidOperationException($"A tag named '{dto.Name.Trim()}' already exists.");
+            throw new InvalidOperationException(T("A tag named '{0}' already exists.", dto.Name.Trim()));
 
         var created = await _repo.CreateAsync(new Tag { Name = dto.Name.Trim() });
         return ToDto(created);
@@ -39,14 +39,14 @@ public class TagService : ITagService
     public async Task UpdateAsync(int id, UpdateTagDto dto)
     {
         if (string.IsNullOrWhiteSpace(dto.Name))
-            throw new ArgumentException("Tag name is required.");
+            throw new ArgumentException(T("Tag name is required."));
 
         var tag = await _repo.GetByIdAsync(id)
-            ?? throw new KeyNotFoundException($"Tag {id} not found.");
+            ?? throw new KeyNotFoundException(T("Tag {0} not found.", id));
 
         var existing = await _repo.GetByNameAsync(dto.Name.Trim());
         if (existing is not null && existing.Id != id)
-            throw new InvalidOperationException($"A tag named '{dto.Name.Trim()}' already exists.");
+            throw new InvalidOperationException(T("A tag named '{0}' already exists.", dto.Name.Trim()));
 
         tag.Name = dto.Name.Trim();
         await _repo.UpdateAsync(tag);

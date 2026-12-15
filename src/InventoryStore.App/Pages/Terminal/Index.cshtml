@@ -6,12 +6,13 @@
     Layout = null;
 }
 <!DOCTYPE html>
-<html lang="en">
+<html lang="@Texts.Current.Code">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-    <title>Terminal - Inventory Store</title>
+    <title>@T("Terminal") - Inventory Store</title>
     <script>(function(){var t=localStorage.getItem('it-theme');if(t)document.documentElement.setAttribute('data-bs-theme',t);}())</script>
+    <partial name="_LanguageScripts" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg">
     <link rel="manifest" href="/terminal.webmanifest">
     <meta name="theme-color" content="#2563eb">
@@ -53,23 +54,24 @@
             <div class="d-flex align-items-center gap-2">
                 <i class="bi bi-upc-scan fs-3 text-primary"></i>
                 <div>
-                    <div class="fw-bold fs-5 lh-1">Terminal</div>
-                    <div class="text-muted small">@Model.DisplayName · @Model.RoleName</div>
+                    <div class="fw-bold fs-5 lh-1">@T("Terminal")</div>
+                    <div class="text-muted small">@Model.DisplayName · @T(Model.RoleName)</div>
+                    <partial name="_LanguageLinks" model='"text-muted small text-decoration-none"' />
                 </div>
             </div>
             <div class="d-flex align-items-center gap-2">
-                <button class="btn btn-outline-secondary term-btn px-3" onclick="termToggleTheme()" title="Toggle theme">
+                <button class="btn btn-outline-secondary term-btn px-3" onclick="termToggleTheme()" title="@T("Toggle theme")">
                     <i id="term-theme-icon" class="bi bi-moon"></i>
                 </button>
                 @if (Model.RoleName != "Staff")
                 {
-                    <a href="/" class="btn btn-outline-primary term-btn px-3" title="Go to main app">
+                    <a href="/" class="btn btn-outline-primary term-btn px-3" title="@T("Go to main app")">
                         <i class="bi bi-house"></i>
                     </a>
                 }
                 <form method="post" asp-page="/Auth/Logout" class="m-0">
                     <input type="hidden" name="returnUrl" value="/Terminal" />
-                    <button type="submit" class="btn btn-outline-danger term-btn px-3" title="Log out">
+                    <button type="submit" class="btn btn-outline-danger term-btn px-3" title="@T("Log out")">
                         <i class="bi bi-box-arrow-left"></i>
                     </button>
                 </form>
@@ -80,9 +82,9 @@
         <div class="card term-card shadow-sm mb-3">
             <div class="card-body">
                 <div class="d-flex gap-2">
-                    <input type="text" id="term-search-input" class="form-control term-input" placeholder="Scan or type SKU or name…" autocomplete="off" autofocus />
-                    <button class="btn btn-success term-btn px-4" id="term-scan-btn" onclick="termStartScan()" title="Scan with camera"><i class="bi bi-camera"></i></button>
-                    <button class="btn btn-primary term-btn px-4" onclick="termSearch()" title="Search"><i class="bi bi-search"></i></button>
+                    <input type="text" id="term-search-input" class="form-control term-input" placeholder="@T("Scan or type SKU or name…")" autocomplete="off" autofocus />
+                    <button class="btn btn-success term-btn px-4" id="term-scan-btn" onclick="termStartScan()" title="@T("Scan with camera")"><i class="bi bi-camera"></i></button>
+                    <button class="btn btn-primary term-btn px-4" onclick="termSearch()" title="@T("Search")"><i class="bi bi-search"></i></button>
                 </div>
             </div>
         </div>
@@ -92,7 +94,7 @@
             <div class="card-body">
                 <video id="term-scan-video" autoplay muted playsinline></video>
                 <button class="btn btn-danger term-btn w-100 mt-2" onclick="termStopScan()">
-                    <i class="bi bi-stop-circle me-1"></i> Stop camera
+                    <i class="bi bi-stop-circle me-1"></i> @T("Stop camera")
                 </button>
             </div>
         </div>
@@ -128,9 +130,9 @@
                 <!-- Reusable: checkout + active checkouts -->
                 <div id="term-reusable" class="d-none">
                     <div id="term-checkout-box">
-                        <label class="form-label fs-6 fw-semibold mb-1">Borrower</label>
+                        <label class="form-label fs-6 fw-semibold mb-1">@T("Borrower")</label>
                         <div class="position-relative mb-2">
-                            <input type="text" id="term-client-input" class="form-control term-input" placeholder="Search name…" oninput="termClientInput()" autocomplete="off" />
+                            <input type="text" id="term-client-input" class="form-control term-input" placeholder="@T("Search name…")" oninput="termClientInput()" autocomplete="off" />
                             <input type="hidden" id="term-client-id" />
                             <div id="term-client-dd" class="d-none position-absolute w-100 border rounded bg-body shadow" style="top:100%;z-index:1060;max-height:240px;overflow-y:auto"></div>
                         </div>
@@ -143,14 +145,14 @@
                         </div>
                         @if (await Modules.IsEnabledAsync("jobs"))
                         {
-                            <input type="text" id="term-co-job" class="form-control term-input mb-2" maxlength="50" placeholder="Job number (optional)" aria-label="Job number" autocomplete="off">
+                            <input type="text" id="term-co-job" class="form-control term-input mb-2" maxlength="50" placeholder="@T("Job number (optional)")" aria-label="@T("Job number")" autocomplete="off">
                         }
                         <button class="btn btn-primary term-btn term-btn-lg w-100" id="term-checkout-btn" onclick="termCheckout()">
-                            <i class="bi bi-box-arrow-up-right me-1"></i> Check Out
+                            <i class="bi bi-box-arrow-up-right me-1"></i> @T("Check Out")
                         </button>
                     </div>
                     <div id="term-active" class="mt-3 d-none">
-                        <div class="fw-semibold fs-6 mb-1">Currently out</div>
+                        <div class="fw-semibold fs-6 mb-1">@T("Currently out")</div>
                         <div id="term-active-list"></div>
                     </div>
                 </div>
@@ -159,29 +161,31 @@
                 <div id="term-consumable" class="d-none">
                     @if (await Modules.IsEnabledAsync("jobs"))
                     {
-                        <input type="text" id="term-adjust-job" class="form-control term-input mb-2" maxlength="50" placeholder="Job number (optional)" aria-label="Job number" autocomplete="off">
+                        <input type="text" id="term-adjust-job" class="form-control term-input mb-2" maxlength="50" placeholder="@T("Job number (optional)")" aria-label="@T("Job number")" autocomplete="off">
                     }
-                    <label class="form-label fs-6 fw-semibold mb-1">Adjust stock</label>
+                    <label class="form-label fs-6 fw-semibold mb-1">@T("Adjust stock")</label>
                     <div class="input-group" style="max-width:300px">
-                        <button id="term-consume-btn" class="btn btn-danger term-step-btn" type="button" onclick="termConsume()" title="Consume (use stock)">
+                        <button id="term-consume-btn" class="btn btn-danger term-step-btn" type="button" onclick="termConsume()" title="@T("Consume (use stock)")">
                             <i class="bi bi-dash-lg"></i>
                         </button>
                         <input type="number" id="term-adjust-qty" class="form-control term-step-input" value="1" min="1">
                         @if (Model.CanRestock)
                         {
-                            <button class="btn btn-success term-step-btn" type="button" onclick="termRestock()" title="Restock (add stock)">
+                            <button class="btn btn-success term-step-btn" type="button" onclick="termRestock()" title="@T("Restock (add stock)")">
                                 <i class="bi bi-plus-lg"></i>
                             </button>
                         }
                     </div>
-                    <div class="form-text">Tap <span class="text-danger fw-semibold">−</span> to use stock@(Model.CanRestock ? ", + to add stock" : "").</div>
+                    <div class="form-text">@(Model.CanRestock
+                        ? THtml("Tap <span class='text-danger fw-semibold'>−</span> to use stock, + to add stock.")
+                        : THtml("Tap <span class='text-danger fw-semibold'>−</span> to use stock."))</div>
                 </div>
 
                 <!-- Kit: built dynamically by terminal.js (renderKitTerminal). -->
                 <div id="term-kit" class="d-none" data-can-restock="@(Model.CanRestock ? "1" : "0")"></div>
 
                 <button class="btn btn-outline-secondary term-btn w-100 mt-3" onclick="termReset()">
-                    <i class="bi bi-arrow-left me-1"></i> Next item
+                    <i class="bi bi-arrow-left me-1"></i> @T("Next item")
                 </button>
             </div>
         </div>
@@ -190,9 +194,9 @@
         <div id="term-notfound" class="card term-card shadow-sm d-none">
             <div class="card-body text-center py-4">
                 <i class="bi bi-question-circle fs-1 text-muted d-block mb-2"></i>
-                <div class="fs-5 mb-3">No item found.</div>
+                <div class="fs-5 mb-3">@T("No item found.")</div>
                 <button class="btn btn-outline-secondary term-btn" onclick="termReset()">
-                    <i class="bi bi-arrow-left me-1"></i> Try again
+                    <i class="bi bi-arrow-left me-1"></i> @T("Try again")
                 </button>
             </div>
         </div>
@@ -200,9 +204,9 @@
         <!-- Multiple matches picker -->
         <div id="term-picker" class="card term-card shadow-sm d-none">
             <div class="card-body">
-                <div class="fw-semibold fs-5 mb-2">Select an item</div>
+                <div class="fw-semibold fs-5 mb-2">@T("Select an item")</div>
                 <div id="term-picker-list" class="d-grid gap-2"></div>
-                <button class="btn btn-outline-secondary term-btn w-100 mt-2" onclick="termReset()">Cancel</button>
+                <button class="btn btn-outline-secondary term-btn w-100 mt-2" onclick="termReset()">@T("Cancel")</button>
             </div>
         </div>
 

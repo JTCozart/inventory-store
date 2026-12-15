@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using System.Globalization;
 using System.Net.Sockets;
 using System.Text.Json.Serialization;
 using System.Text.RegularExpressions;
@@ -38,7 +39,10 @@ public sealed partial class TunnelService : IAsyncDisposable
 
     public TunnelState State     { get; private set; } = TunnelState.Stopped;
     public string?     PublicUrl { get; private set; }
-    public string?     Error     { get; private set; }
+    public string?     Error     => _error?.Invoke();
+
+    // Builds the message when it is shown, in the language of the reader.
+    private Func<string>?             _error;
 
     public event Func<Task>? OnStateChanged;
 
@@ -79,7 +83,7 @@ public sealed partial class TunnelService : IAsyncDisposable
         _ltWorkers.Clear();
 
         PublicUrl = null;
-        Error     = null;
+        _error    = null;
         State     = TunnelState.Stopped;
 
         _ = NotifyAsync();
@@ -152,7 +156,7 @@ public sealed partial class TunnelService : IAsyncDisposable
     {
         if (State is TunnelState.Downloading or TunnelState.Starting or TunnelState.Running) return;
 
-        Error = null; PublicUrl = null;
+        _error = null; PublicUrl = null;
 
         try
         {
@@ -185,7 +189,7 @@ public sealed partial class TunnelService : IAsyncDisposable
             {
                 await Task.Delay(3000);
                 if (_cfProcess.HasExited)
-                    throw new Exception("Tunnel process exited early — check your token.");
+                    throw new Exception(N("Tunnel process exited early — check your token."));
                 PublicUrl = knownUrl.StartsWith("https://") ? knownUrl : $"https://{knownUrl}";
                 State     = TunnelState.Running;
                 _logger.LogInformation("Named tunnel active: {Url}", PublicUrl);
@@ -202,7 +206,7 @@ public sealed partial class TunnelService : IAsyncDisposable
                 else
                 {
                     State = TunnelState.Error;
-                    Error = "Tunnel did not return a URL within 30 seconds.";
+                    _error = () => T("Tunnel did not return a URL within 30 seconds.");
                     try { _cfProcess.Kill(); } catch { }
                 }
             }
@@ -210,7 +214,7 @@ public sealed partial class TunnelService : IAsyncDisposable
         catch (Exception ex)
         {
             State = TunnelState.Error;
-            Error = ex.Message;
+            _error = () => T(ex.Message);
             _logger.LogError(ex, "Cloudflared start failed.");
         }
 
@@ -248,7 +252,7 @@ public sealed partial class TunnelService : IAsyncDisposable
     {
         if (State is TunnelState.Downloading or TunnelState.Starting or TunnelState.Running) return;
 
-        Error = null; PublicUrl = null;
+        _error = null; PublicUrl = null;
 
         try
         {
@@ -288,7 +292,7 @@ public sealed partial class TunnelService : IAsyncDisposable
             if (lastEx is not null) throw lastEx;
 
             if (info is null || info.Port == 0)
-                throw new Exception("localtunnel.me returned an unexpected response.");
+                throw new Exception(N("localtunnel.me returned an unexpected response."));
 
             PublicUrl = info.Url;
             State     = TunnelState.Running;
@@ -307,7 +311,7 @@ public sealed partial class TunnelService : IAsyncDisposable
         catch (Exception ex)
         {
             State = TunnelState.Error;
-            Error = ex.Message;
+            _error = () => T(ex.Message);
             _logger.LogError(ex, "localtunnel start failed.");
             await NotifyAsync();
         }
@@ -384,7 +388,7 @@ public sealed partial class TunnelService : IAsyncDisposable
     {
         if (State is TunnelState.Downloading or TunnelState.Starting or TunnelState.Running) return;
 
-        Error = null; PublicUrl = null;
+        _error = null; PublicUrl = null;
 
         try
         {
@@ -395,7 +399,7 @@ public sealed partial class TunnelService : IAsyncDisposable
             var settings    = scope.ServiceProvider.GetRequiredService<Application.Interfaces.Services.ISettingsService>();
             var privateKey  = await settings.GetAsync("serveo.ssh.private");
             if (string.IsNullOrWhiteSpace(privateKey))
-                throw new Exception("SSH key not found. Complete the Serveo setup in Settings first.");
+                throw new Exception(N("SSH key not found. Complete the Serveo setup in Settings first."));
 
             // Clean up any leftover key file from a previous run.
             try { if (_sshKeyPath is not null) File.Delete(_sshKeyPath); } catch { }
@@ -408,9 +412,11 @@ public sealed partial class TunnelService : IAsyncDisposable
 
             string sshExe;
             try   { sshExe = FindOpenSshExe("ssh"); }
-            catch (Exception ex)
+            catch (InvalidOperationException)
             {
-                throw new Exception($"ssh not found: {ex.Message}");
+                throw new Exception(OperatingSystem.IsWindows()
+                    ? N("ssh not found: ssh.exe not found. Enable OpenSSH Client via Settings > Apps > Optional Features.")
+                    : N("ssh not found: ssh not found. Install the OpenSSH client (e.g. sudo apt install openssh-client)."));
             }
 
             _logger.LogWarning("Serveo: ssh.exe = {Exe}", sshExe);
@@ -442,7 +448,7 @@ public sealed partial class TunnelService : IAsyncDisposable
             _sshProcess = Process.Start(psi)!;
             _logger.LogWarning("Serveo: process started PID={Pid}", _sshProcess.Id);
 
-            var (url, output) = await WaitForServeoReadyAsync(_sshProcess, subdomain);
+            var (url, failure, output) = await WaitForServeoReadyAsync(_sshProcess, subdomain);
 
             var exitedEarly = _sshProcess.HasExited;
             if (exitedEarly)
@@ -458,33 +464,38 @@ public sealed partial class TunnelService : IAsyncDisposable
             {
                 State = TunnelState.Error;
                 // Surface the raw SSH output directly in the UI error so the user can see it
-                var detail = string.IsNullOrWhiteSpace(output)
-                    ? (exitedEarly ? $"Process exited (code {_sshProcess.ExitCode}) with no output." : "No output received within 45s.")
-                    : output;
-                Error = $"Serveo tunnel failed.\n{detail}";
-                _logger.LogError("Serveo failed. Detail: {Detail}", detail);
+                var exitCode = exitedEarly ? _sshProcess.ExitCode : 0;
+                var detail = failure ?? (!string.IsNullOrWhiteSpace(output)
+                    ? () => output
+                    : exitedEarly
+                        ? () => T("Process exited (code {0}) with no output.", exitCode)
+                        : () => T("No output received within 45s."));
+                _error = () => T("Serveo tunnel failed.") + "\n" + detail();
+                // This task started with the language of the request, the log stays English.
+                CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo("en");
+                _logger.LogError("Serveo failed. Detail: {Detail}", detail());
                 try { _sshProcess?.Kill(); } catch { }
             }
         }
         catch (Exception ex)
         {
             State = TunnelState.Error;
-            Error = ex.Message;
+            _error = () => T(ex.Message);
             _logger.LogError(ex, "Serveo start failed.");
         }
 
         await NotifyAsync();
     }
 
-    private async Task<(string? Url, string? AllOutput)> WaitForServeoReadyAsync(Process process, string subdomain)
+    private async Task<(string? Url, Func<string>? Failure, string AllOutput)> WaitForServeoReadyAsync(Process process, string subdomain)
     {
-        var tcs        = new TaskCompletionSource<string?>();
+        var tcs        = new TaskCompletionSource<(string? Url, Func<string>? Failure)>();
         var outputLog  = new System.Text.StringBuilder();
         using var cts  = new CancellationTokenSource(TimeSpan.FromSeconds(45));
         cts.Token.Register(() =>
         {
             _logger.LogWarning("Serveo: timed out after 45s. Output so far:\n{Output}", outputLog);
-            tcs.TrySetResult(null);
+            tcs.TrySetResult(default);
         });
 
         var expectedUrl = $"https://{subdomain}.serveousercontent.com";
@@ -500,20 +511,21 @@ public sealed partial class TunnelService : IAsyncDisposable
                     {
                         _logger.LogWarning("Serveo [{Label}]: {Line}", label, line);
                         lock (outputLog) outputLog.AppendLine($"[{label}] {line}");
+                        var text = line.Trim();
 
                         if (line.Contains("Forwarding HTTP") || line.Contains(".serveousercontent.com")
                             || line.Contains("remote forward success")
                             || line.Contains("all expected forwarding replies received"))
-                            tcs.TrySetResult(expectedUrl);
+                            tcs.TrySetResult((expectedUrl, null));
                         else if (line.Contains("Permission denied"))
-                            tcs.TrySetResult($"__ERR__SSH auth failed (Permission denied). Make sure your public key is added to your Serveo account at console.serveo.net.");
+                            tcs.TrySetResult((null, () => T("SSH auth failed (Permission denied). Make sure your public key is added to your Serveo account at console.serveo.net.")));
                         else if (line.Contains("already in use") || line.Contains("Address already in use"))
-                            tcs.TrySetResult($"__ERR__Subdomain '{subdomain}' is already in use. Choose a different name.");
+                            tcs.TrySetResult((null, () => T("Subdomain '{0}' is already in use. Choose a different name.", subdomain)));
                         else if (line.Contains("Could not request") || line.Contains("remote port forwarding failed"))
-                            tcs.TrySetResult($"__ERR__Port forwarding rejected: {line.Trim()}");
+                            tcs.TrySetResult((null, () => T("Port forwarding rejected: {0}", text)));
                         else if (line.Contains("Connection refused") || line.Contains("Connection timed out")
                               || line.Contains("No route to host"))
-                            tcs.TrySetResult($"__ERR__Cannot reach serveo.net: {line.Trim()}. Check port 22 is not blocked.");
+                            tcs.TrySetResult((null, () => T("Cannot reach serveo.net: {0}. Check port 22 is not blocked.", text)));
                     }
                 }
 
@@ -521,21 +533,17 @@ public sealed partial class TunnelService : IAsyncDisposable
                     ReadStream(process.StandardOutput, "out"),
                     ReadStream(process.StandardError,  "err"));
 
-                tcs.TrySetResult(null);
+                tcs.TrySetResult(default);
             }
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Serveo: stream read exception.");
-                tcs.TrySetResult(null);
+                tcs.TrySetResult(default);
             }
         });
 
-        var result = await tcs.Task;
-
-        if (result is not null && result.StartsWith("__ERR__"))
-            return (null, result[7..]);
-
-        return (result, outputLog.ToString());
+        var (url, failure) = await tcs.Task;
+        return (url, failure, outputLog.ToString());
     }
 
     private static string FindOpenSshExe(string baseName)

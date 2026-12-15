@@ -1,3 +1,5 @@
+using WinForms = System.Windows.Forms;
+
 namespace InventoryStore.Tray;
 
 internal static class Program
@@ -5,19 +7,19 @@ internal static class Program
     [STAThread]
     static void Main()
     {
-        Application.EnableVisualStyles();
-        Application.SetCompatibleTextRenderingDefault(false);
-        Application.SetHighDpiMode(HighDpiMode.PerMonitorV2);
+        WinForms.Application.EnableVisualStyles();
+        WinForms.Application.SetCompatibleTextRenderingDefault(false);
+        WinForms.Application.SetHighDpiMode(HighDpiMode.PerMonitorV2);
 
         using var mutex = new Mutex(true, "InventoryStoreTray-SingleInstance", out var isNew);
         if (!isNew)
         {
             MessageBox.Show(
-                "Inventory Store tray is already running.",
+                T("Inventory Store tray is already running."),
                 "Inventory Store", MessageBoxButtons.OK, MessageBoxIcon.Information);
             return;
         }
 
-        Application.Run(new TrayApplicationContext());
+        WinForms.Application.Run(new TrayApplicationContext());
     }
 }

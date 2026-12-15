@@ -1,51 +1,51 @@
 @page
 @model IndexModel
 @{
-    ViewData["Title"] = "Dashboard";
+    ViewData["Title"] = T("Dashboard");
     ViewData["ActivePage"] = "Dashboard";
 }
 
 <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
-    <h1 class="h3 mb-0">Dashboard</h1>
+    <h1 class="h3 mb-0">@T("Dashboard")</h1>
     <div class="d-flex gap-2 align-items-center">
         <div class="input-group input-group-sm" style="width:220px">
-            <input type="text" id="quick-sku" class="form-control" placeholder="Enter SKU / scan" />
+            <input type="text" id="quick-sku" class="form-control" placeholder="@T("Enter SKU / scan")" />
             <button class="btn btn-outline-secondary" onclick="openScannerModal(document.getElementById('quick-sku').value)">
                 <i class="bi bi-search"></i>
             </button>
         </div>
-        <button class="btn btn-sm btn-primary" onclick="openScannerModal(null)" title="Scan barcode">
-            <i class="bi bi-upc-scan me-1"></i> Scan
+        <button class="btn btn-sm btn-primary" onclick="openScannerModal(null)" title="@T("Scan barcode")">
+            <i class="bi bi-upc-scan me-1"></i> @T("Scan")
         </button>
     </div>
 </div>
 
 <div class="row g-3 mb-4">
     <div class="col-6 col-md-3 col-xl-2">
-        <div class="stat-card border-start border-primary border-4">
+        <div class="stat-card h-100 border-start border-primary border-4">
             <div class="stat-icon text-primary"><i class="bi bi-boxes"></i></div>
-            <div><div class="stat-value">@Model.Summary.TotalItems</div><div class="stat-label">Items</div></div>
+            <div><div class="stat-value">@Model.Summary.TotalItems</div><div class="stat-label text-wrap">@T("Items")</div></div>
         </div>
     </div>
     <div class="col-6 col-md-3 col-xl-2">
-        <div class="stat-card border-start border-success border-4">
+        <div class="stat-card h-100 border-start border-success border-4">
             <div class="stat-icon text-success"><i class="bi bi-stack"></i></div>
-            <div><div class="stat-value">@Model.Summary.TotalQuantity</div><div class="stat-label">In Stock</div></div>
+            <div><div class="stat-value">@Model.Summary.TotalQuantity</div><div class="stat-label text-wrap">@T("In Stock")</div></div>
         </div>
     </div>
     <div class="col-6 col-md-3 col-xl-2">
-        <a href="/Reports?tab=stock" class="text-decoration-none">
-        <div class="stat-card border-start border-warning border-4" style="cursor:pointer" title="View low stock report">
+        <a href="/Reports?tab=stock" class="text-decoration-none d-block h-100">
+        <div class="stat-card h-100 border-start border-warning border-4" style="cursor:pointer" title="@T("View low stock report")">
             <div class="stat-icon text-warning"><i class="bi bi-exclamation-triangle"></i></div>
-            <div><div class="stat-value">@Model.Summary.LowStockCount</div><div class="stat-label">Low Stock</div></div>
+            <div><div class="stat-value">@Model.Summary.LowStockCount</div><div class="stat-label text-wrap">@T("Low Stock")</div></div>
         </div>
         </a>
     </div>
     <div class="col-6 col-md-3 col-xl-2">
-        <a href="/Reports?tab=checkout" class="text-decoration-none">
-        <div class="stat-card border-start border-info border-4" style="cursor:pointer" title="View checked out report">
+        <a href="/Reports?tab=checkout" class="text-decoration-none d-block h-100">
+        <div class="stat-card h-100 border-start border-info border-4" style="cursor:pointer" title="@T("View checked out report")">
             <div class="stat-icon text-info"><i class="bi bi-box-arrow-up-right"></i></div>
-            <div><div class="stat-value">@Model.Summary.CheckedOutCount</div><div class="stat-label">Checked Out</div></div>
+            <div><div class="stat-value">@Model.Summary.CheckedOutCount</div><div class="stat-label text-wrap">@T("Checked Out")</div></div>
         </div>
         </a>
     </div>
@@ -54,38 +54,38 @@
 <div class="card mb-3">
     <div class="card-header d-flex align-items-center flex-wrap gap-2">
         <i class="bi bi-box-arrow-up-right text-success me-1"></i>
-        <strong>Available to Checkout</strong>
+        <strong>@T("Available to Checkout")</strong>
         <span id="avail-count-badge" class="badge bg-success ms-1 d-none"></span>
         <div class="ms-auto input-group input-group-sm" style="max-width:240px">
-            <input type="text" id="avail-filter" class="form-control" placeholder="Filter by name or category…" oninput="filterAvailItems()" />
+            <input type="text" id="avail-filter" class="form-control" placeholder="@T("Filter by name or category…")" oninput="filterAvailItems()" />
             <button class="btn btn-outline-secondary" onclick="filterAvailItems()"><i class="bi bi-search"></i></button>
         </div>
     </div>
     <div class="card-body p-0">
-        <div id="avail-loading" class="text-muted p-3 small"><span class="spinner-border spinner-border-sm me-2"></span>Loading…</div>
-        <div id="avail-error" class="d-none text-danger p-3 small"><i class="bi bi-exclamation-circle me-1"></i>Could not load items.</div>
+        <div id="avail-loading" class="text-muted p-3 small"><span class="spinner-border spinner-border-sm me-2"></span>@T("Loading…")</div>
+        <div id="avail-error" class="d-none text-danger p-3 small"><i class="bi bi-exclamation-circle me-1"></i>@T("Could not load items.")</div>
         <div id="avail-empty" class="d-none p-3 small d-flex align-items-center gap-2 flex-wrap">
-            <span class="text-muted"><i class="bi bi-inbox me-1"></i>No reusable items match the filter.</span>
+            <span class="text-muted"><i class="bi bi-inbox me-1"></i>@T("No reusable items match the filter.")</span>
             @if (Model.CanManage)
             {
                 <button class="btn btn-sm btn-outline-primary" onclick="openScannerModal(document.getElementById('avail-filter').value.trim() || null)">
-                    <i class="bi bi-plus-lg me-1"></i> Add Item
+                    <i class="bi bi-plus-lg me-1"></i> @T("Add Item")
                 </button>
             }
         </div>
         <div id="avail-results" class="d-none">
             <table class="table table-sm mb-0">
-                <thead class="table-light"><tr><th>Item</th><th>Category</th><th class="text-end">Available</th><th></th></tr></thead>
+                <thead class="table-light"><tr><th>@T("Item")</th><th>@T("Category")</th><th class="text-end">@T("Available")</th><th></th></tr></thead>
                 <tbody id="avail-tbody"></tbody>
             </table>
             <div class="d-flex align-items-center justify-content-between px-3 py-2 border-top small text-muted">
                 <span id="avail-range-label"></span>
                 <div class="d-flex align-items-center gap-1">
                     <select id="avail-page-size" class="form-select form-select-sm py-0" style="width:auto" onchange="changeAvailPageSize(this.value)">
-                        <option value="5" selected>5 / page</option>
-                        <option value="10">10 / page</option>
-                        <option value="50">50 / page</option>
-                        <option value="100">100 / page</option>
+                        <option value="5" selected>@T("{0} / page", 5)</option>
+                        <option value="10">@T("{0} / page", 10)</option>
+                        <option value="50">@T("{0} / page", 50)</option>
+                        <option value="100">@T("{0} / page", 100)</option>
                     </select>
                     <button id="avail-prev" class="btn btn-sm btn-outline-secondary py-0 px-2" onclick="changeAvailPage(-1)">&#8249;</button>
                     <span id="avail-page-label" class="px-1"></span>
@@ -101,22 +101,22 @@
         <div class="card h-100">
             <div class="card-header d-flex align-items-center">
                 <i class="bi bi-exclamation-triangle-fill text-warning me-2"></i>
-                <strong>Low Stock</strong>
+                <strong>@T("Low Stock")</strong>
                 @if (Model.Summary.LowStockCount > 0)
                 {
                     <span class="badge bg-warning text-dark ms-2">@Model.Summary.LowStockCount</span>
                 }
-                <a href="/Reports?tab=stock" class="ms-auto btn btn-sm btn-outline-secondary">View report</a>
+                <a href="/Reports?tab=stock" class="ms-auto btn btn-sm btn-outline-secondary">@T("View report")</a>
             </div>
             <div class="card-body p-0">
                 @if (!Model.Summary.LowStockItems.Any())
                 {
-                    <p class="text-muted p-3 mb-0 small"><i class="bi bi-check-circle me-1"></i>All stock levels OK.</p>
+                    <p class="text-muted p-3 mb-0 small"><i class="bi bi-check-circle me-1"></i>@T("All stock levels OK.")</p>
                 }
                 else
                 {
                     <table class="table table-sm mb-0">
-                        <thead class="table-light"><tr><th>Item</th><th class="text-end">Avail</th><th class="text-end">Min</th></tr></thead>
+                        <thead class="table-light"><tr><th>@T("Item")</th><th class="text-end">@T("Avail")</th><th class="text-end">@T("Min")</th></tr></thead>
                         <tbody id="ls-tbody">
                             @foreach (var item in Model.Summary.LowStockItems)
                             {
@@ -138,10 +138,10 @@
                         <span id="ls-pg-range"></span>
                         <div class="d-flex align-items-center gap-1">
                             <select class="form-select form-select-sm py-0" style="width:auto" onchange="pgSz('ls-pg',this.value)">
-                                <option value="5" selected>5 / page</option>
-                                <option value="10">10 / page</option>
-                                <option value="50">50 / page</option>
-                                <option value="100">100 / page</option>
+                                <option value="5" selected>@T("{0} / page", 5)</option>
+                                <option value="10">@T("{0} / page", 10)</option>
+                                <option value="50">@T("{0} / page", 50)</option>
+                                <option value="100">@T("{0} / page", 100)</option>
                             </select>
                             <button class="btn btn-sm btn-outline-secondary py-0 px-2" id="ls-pg-prev" onclick="pgGo('ls-pg',-1)">&#8249;</button>
                             <span class="px-1" id="ls-pg-lbl"></span>
@@ -157,22 +157,22 @@
         <div class="card h-100">
             <div class="card-header d-flex align-items-center">
                 <i class="bi bi-box-arrow-up-right text-info me-2"></i>
-                <strong>Checked Out</strong>
+                <strong>@T("Checked Out")</strong>
                 @if (Model.Summary.CheckedOutCount > 0)
                 {
                     <span class="badge bg-info text-dark ms-2">@Model.Summary.CheckedOutCount</span>
                 }
-                <a href="/Reports?tab=checkout" class="ms-auto btn btn-sm btn-outline-secondary">View report</a>
+                <a href="/Reports?tab=checkout" class="ms-auto btn btn-sm btn-outline-secondary">@T("View report")</a>
             </div>
             <div class="card-body p-0">
                 @if (!Model.Summary.CheckedOutItems.Any())
                 {
-                    <p class="text-muted p-3 mb-0 small"><i class="bi bi-check-circle me-1"></i>No items currently checked out.</p>
+                    <p class="text-muted p-3 mb-0 small"><i class="bi bi-check-circle me-1"></i>@T("No items currently checked out.")</p>
                 }
                 else
                 {
                     <table class="table table-sm mb-0">
-                        <thead class="table-light"><tr><th>Item</th><th>With</th><th class="d-none d-md-table-cell">Client</th><th class="text-end">Qty</th><th class="text-end">Days <span class="text-muted fw-normal" title="Rows highlighted yellow are overdue (>7 days)" style="font-size:.75rem">ⓘ</span></th></tr></thead>
+                        <thead class="table-light"><tr><th>@T("Item")</th><th>@T("With")</th><th class="d-none d-md-table-cell">@T("Client")</th><th class="text-end">@T("Qty")</th><th class="text-end">@T("Days") <span class="text-muted fw-normal" title="@T("Rows highlighted yellow are overdue (>7 days)")" style="font-size:.75rem">ⓘ</span></th></tr></thead>
                         <tbody id="co-tbody">
                             @foreach (var row in Model.Summary.CheckedOutItems)
                             {
@@ -197,10 +197,10 @@
                         <span id="co-pg-range"></span>
                         <div class="d-flex align-items-center gap-1">
                             <select class="form-select form-select-sm py-0" style="width:auto" onchange="pgSz('co-pg',this.value)">
-                                <option value="5" selected>5 / page</option>
-                                <option value="10">10 / page</option>
-                                <option value="50">50 / page</option>
-                                <option value="100">100 / page</option>
+                                <option value="5" selected>@T("{0} / page", 5)</option>
+                                <option value="10">@T("{0} / page", 10)</option>
+                                <option value="50">@T("{0} / page", 50)</option>
+                                <option value="100">@T("{0} / page", 100)</option>
                             </select>
                             <button class="btn btn-sm btn-outline-secondary py-0 px-2" id="co-pg-prev" onclick="pgGo('co-pg',-1)">&#8249;</button>
                             <span class="px-1" id="co-pg-lbl"></span>
@@ -216,22 +216,22 @@
         <div class="card h-100">
             <div class="card-header d-flex align-items-center">
                 <i class="bi bi-x-circle-fill text-danger me-2"></i>
-                <strong>Lost Items</strong>
+                <strong>@T("Lost Items")</strong>
                 @if (Model.Summary.LostItemCount > 0)
                 {
                     <span class="badge bg-danger ms-2">@Model.Summary.LostItemCount</span>
                 }
-                <a href="/Reports?tab=lost" class="ms-auto btn btn-sm btn-outline-secondary">View report</a>
+                <a href="/Reports?tab=lost" class="ms-auto btn btn-sm btn-outline-secondary">@T("View report")</a>
             </div>
             <div class="card-body p-0">
                 @if (!Model.Summary.LostItems.Any())
                 {
-                    <p class="text-muted p-3 mb-0 small"><i class="bi bi-check-circle me-1"></i>No lost items recorded.</p>
+                    <p class="text-muted p-3 mb-0 small"><i class="bi bi-check-circle me-1"></i>@T("No lost items recorded.")</p>
                 }
                 else
                 {
                     <table class="table table-sm mb-0">
-                        <thead class="table-light"><tr><th>Item</th><th>Last With</th><th class="text-end">Qty</th><th>Date</th></tr></thead>
+                        <thead class="table-light"><tr><th>@T("Item")</th><th>@T("Last With")</th><th class="text-end">@T("Qty")</th><th>@T("Date")</th></tr></thead>
                         <tbody id="lost-tbody">
                             @foreach (var row in Model.Summary.LostItems)
                             {
@@ -254,10 +254,10 @@
                         <span id="lost-pg-range"></span>
                         <div class="d-flex align-items-center gap-1">
                             <select class="form-select form-select-sm py-0" style="width:auto" onchange="pgSz('lost-pg',this.value)">
-                                <option value="5" selected>5 / page</option>
-                                <option value="10">10 / page</option>
-                                <option value="50">50 / page</option>
-                                <option value="100">100 / page</option>
+                                <option value="5" selected>@T("{0} / page", 5)</option>
+                                <option value="10">@T("{0} / page", 10)</option>
+                                <option value="50">@T("{0} / page", 50)</option>
+                                <option value="100">@T("{0} / page", 100)</option>
                             </select>
                             <button class="btn btn-sm btn-outline-secondary py-0 px-2" id="lost-pg-prev" onclick="pgGo('lost-pg',-1)">&#8249;</button>
                             <span class="px-1" id="lost-pg-lbl"></span>
@@ -273,13 +273,13 @@
         <div class="card h-100">
             <div class="card-header d-flex align-items-center">
                 <i class="bi bi-activity me-2"></i>
-                <strong>Recent Activity</strong>
-                <a href="/Reports?tab=activity" class="ms-auto btn btn-sm btn-outline-secondary">Full log</a>
+                <strong>@T("Recent Activity")</strong>
+                <a href="/Reports?tab=activity" class="ms-auto btn btn-sm btn-outline-secondary">@T("Full log")</a>
             </div>
             <div class="card-body p-0">
                 @if (!Model.Summary.RecentActivity.Any())
                 {
-                    <p class="text-muted p-3 mb-0">No activity recorded yet.</p>
+                    <p class="text-muted p-3 mb-0">@T("No activity recorded yet.")</p>
                 }
                 else
                 {
@@ -300,10 +300,10 @@
                         <span id="act-pg-range"></span>
                         <div class="d-flex align-items-center gap-1">
                             <select class="form-select form-select-sm py-0" style="width:auto" onchange="pgSz('act-pg',this.value)">
-                                <option value="5" selected>5 / page</option>
-                                <option value="10">10 / page</option>
-                                <option value="50">50 / page</option>
-                                <option value="100">100 / page</option>
+                                <option value="5" selected>@T("{0} / page", 5)</option>
+                                <option value="10">@T("{0} / page", 10)</option>
+                                <option value="50">@T("{0} / page", 50)</option>
+                                <option value="100">@T("{0} / page", 100)</option>
                             </select>
                             <button class="btn btn-sm btn-outline-secondary py-0 px-2" id="act-pg-prev" onclick="pgGo('act-pg',-1)">&#8249;</button>
                             <span class="px-1" id="act-pg-lbl"></span>
@@ -383,10 +383,10 @@ function renderAvailItems() {
             (item.location ? '<div class="text-muted" style="font-size:.75rem">' + escHtml(item.location) + '</div>' : '') +
             '</td><td class="py-1 small">' + cat + '</td>' +
             '<td class="py-1 text-end fw-bold ' + avClass + '">' + item.availableQuantity + '</td>' +
-            '<td class="py-1 text-end"><button class="btn btn-sm btn-outline-success py-0 px-2"' + disabled + ' onclick="lookupById(' + item.id + ')">Checkout</button></td>' +
+            '<td class="py-1 text-end"><button class="btn btn-sm btn-outline-success py-0 px-2"' + disabled + ' onclick="lookupById(' + item.id + ')">' + t('Checkout') + '</button></td>' +
             '</tr>';
     }).join('');
-    document.getElementById('avail-range-label').textContent = 'Showing ' + (start + 1) + '–' + end + ' of ' + total;
+    document.getElementById('avail-range-label').textContent = t('Showing {0}–{1} of {2}', start + 1, end, total);
     document.getElementById('avail-page-label').textContent = availPage + ' / ' + totalPages;
     document.getElementById('avail-prev').disabled = availPage <= 1;
     document.getElementById('avail-next').disabled = availPage >= totalPages;

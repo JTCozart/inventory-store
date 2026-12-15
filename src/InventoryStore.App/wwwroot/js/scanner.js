@@ -21,16 +21,16 @@
     window.maintenanceWarning = function (item) {
         if (!item) return null;
         if (item.maintenanceOut) {
-            return { text: 'This item is currently out for maintenance.', cls: 'alert-info' };
+            return { text: t('This item is currently out for maintenance.'), cls: 'alert-info' };
         }
         if (!item.nextMaintenanceDue) return null;
         var d = new Date(item.nextMaintenanceDue + 'T00:00:00');
         if (isNaN(d)) return null;
         var today = new Date(); today.setHours(0, 0, 0, 0);
         var days = Math.round((d - today) / 86400000);
-        var pretty = d.toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' });
-        if (days < 0) return { text: 'Maintenance overdue - service was due ' + pretty + '.', cls: 'alert-danger' };
-        if (days <= 14) return { text: 'Maintenance due soon - service is due ' + pretty + '.', cls: 'alert-warning' };
+        var pretty = d.toLocaleDateString(APP_LOCALE, { year: 'numeric', month: 'short', day: 'numeric' });
+        if (days < 0) return { text: t('Maintenance overdue - service was due {0}.', pretty), cls: 'alert-danger' };
+        if (days <= 14) return { text: t('Maintenance due soon - service is due {0}.', pretty), cls: 'alert-warning' };
         return null;
     };
 
@@ -42,8 +42,8 @@
     }
 
     if (!window.isSecureContext) {
-        document.getElementById('scanner-idle-label').textContent = 'Tap to take a photo of the barcode';
-        scanBtn.innerHTML = '<i class="bi bi-camera me-1"></i> Open Camera';
+        document.getElementById('scanner-idle-label').textContent = t('Tap to take a photo of the barcode');
+        scanBtn.innerHTML = '<i class="bi bi-camera me-1"></i> ' + t('Open Camera');
     }
 
     window.openScannerModal = function (sku) {
@@ -64,7 +64,7 @@
         stopLive(true);
         if (_scannerDidAction) {
             _scannerDidAction = false;
-            showFlashToast('Action completed.');
+            showFlashToast(t('Action completed.'));
             location.reload();
         }
     });
@@ -90,7 +90,7 @@
             .catch(function () {
                 scannerProc.classList.add('d-none');
                 document.getElementById('scanner-error-msg').textContent =
-                    'Could not read barcode - try again with the barcode clearly in frame.';
+                    t('Could not read barcode - try again with the barcode clearly in frame.');
                 scannerError.classList.remove('d-none');
                 scannerIdle.classList.remove('d-none');
             });
@@ -104,7 +104,7 @@
             onResult: function (text) { stopLive(false); lookupBarcode(text); },
             onError: function (err) {
                 stopLive(true);
-                document.getElementById('scanner-error-msg').textContent = 'Camera unavailable: ' + (err.message || err);
+                document.getElementById('scanner-error-msg').textContent = t('Camera unavailable: {0}', err.message || err);
                 scannerError.classList.remove('d-none');
             }
         });
@@ -164,7 +164,7 @@
         scannerIdle.classList.add('d-none');
         scannerResult.classList.remove('d-none');
         document.getElementById('scanner-action-alert').classList.add('d-none');
-        document.getElementById('item-name').textContent = 'Searching…';
+        document.getElementById('item-name').textContent = t('Searching…');
         document.getElementById('item-meta').textContent = '';
         document.getElementById('item-stats').innerHTML = '';
         ['scan-warning', 'reusable-actions', 'consumable-actions', 'not-found', 'search-results-picker'].forEach(function (id) {
@@ -259,11 +259,11 @@
         if (item.itemType === 1) {
             stats.className = 'row g-2 text-center small';
             var statsHtml =
-                '<div class="col-4"><div class="border rounded p-1"><div class="fw-bold">' + item.quantity + '</div><div class="text-muted">Total</div></div></div>' +
-                '<div class="col-4"><div class="border rounded p-1 border-success"><div class="fw-bold text-success">' + item.availableQuantity + '</div><div class="text-muted">Available</div></div></div>' +
-                '<div class="col-4"><div class="border rounded p-1 border-warning"><div class="fw-bold text-warning">' + item.checkedOutCount + '</div><div class="text-muted">Out</div></div></div>';
+                '<div class="col-4"><div class="border rounded p-1"><div class="fw-bold">' + item.quantity + '</div><div class="text-muted">' + t('Total') + '</div></div></div>' +
+                '<div class="col-4"><div class="border rounded p-1 border-success"><div class="fw-bold text-success">' + item.availableQuantity + '</div><div class="text-muted">' + t('Available') + '</div></div></div>' +
+                '<div class="col-4"><div class="border rounded p-1 border-warning"><div class="fw-bold text-warning">' + item.checkedOutCount + '</div><div class="text-muted">' + t('Out') + '</div></div></div>';
             if (item.lostCount > 0) {
-                statsHtml += '<div class="col-4"><div class="border rounded p-1 border-danger"><div class="fw-bold text-danger">' + item.lostCount + '</div><div class="text-muted">Lost</div></div></div>';
+                statsHtml += '<div class="col-4"><div class="border rounded p-1 border-danger"><div class="fw-bold text-danger">' + item.lostCount + '</div><div class="text-muted">' + t('Lost') + '</div></div></div>';
             }
             stats.innerHTML = statsHtml;
             updateScanStockBadge(item);
@@ -273,8 +273,8 @@
             var healthCls = item.quantity <= 0 ? 'text-danger' : (item.isLowStock ? 'text-warning' : '');
             stats.className = 'd-flex flex-wrap gap-2';
             stats.innerHTML =
-                '<div class="stat-cell text-center"><div class="stat-cell-value ' + healthCls + '">' + item.quantity + '</div><div class="stat-cell-label">In Stock</div></div>' +
-                '<div class="stat-cell text-center"><div class="stat-cell-value text-muted">' + item.minimumQuantity + '</div><div class="stat-cell-label">Min Qty</div></div>';
+                '<div class="stat-cell text-center"><div class="stat-cell-value ' + healthCls + '">' + item.quantity + '</div><div class="stat-cell-label">' + t('In Stock') + '</div></div>' +
+                '<div class="stat-cell text-center"><div class="stat-cell-value text-muted">' + item.minimumQuantity + '</div><div class="stat-cell-label">' + t('Min Qty') + '</div></div>';
             updateScanStockBadge(item);
             document.getElementById('consumable-actions').classList.remove('d-none');
         }
@@ -286,10 +286,10 @@
         var avail = item.itemType === 1 ? item.availableQuantity : item.quantity;
         if (avail <= 0) {
             badge.className = 'badge bg-danger';
-            badge.textContent = 'Out of Stock';
+            badge.textContent = t('Out of Stock');
         } else if (item.isLowStock) {
             badge.className = 'badge bg-warning text-dark';
-            badge.textContent = 'Low Stock';
+            badge.textContent = t('Low Stock');
         } else {
             badge.className = 'badge d-none';
             badge.textContent = '';
@@ -298,7 +298,7 @@
 
     function showNotFound(query) {
         pendingAddQuery = query || '';
-        document.getElementById('item-name').textContent = 'Item not found';
+        document.getElementById('item-name').textContent = t('Item not found');
         document.getElementById('item-meta').textContent = '';
         document.getElementById('item-stats').innerHTML = '';
         clearScanSafety();
@@ -314,7 +314,7 @@
 
     function showPickDialog(results, query) {
         pendingAddQuery = query || '';
-        document.getElementById('item-name').textContent = 'Select an item';
+        document.getElementById('item-name').textContent = t('Select an item');
         document.getElementById('item-meta').textContent = '';
         document.getElementById('item-stats').innerHTML = '';
         document.getElementById('not-found').classList.add('d-none');
@@ -324,8 +324,8 @@
         picker.classList.remove('d-none');
         document.getElementById('search-results-list').innerHTML = results.map(function (r) {
             var avail = r.availableQuantity > 0
-                ? '<span class="badge bg-success ms-1">' + r.availableQuantity + ' avail</span>'
-                : '<span class="badge bg-secondary ms-1">0 avail</span>';
+                ? '<span class="badge bg-success ms-1">' + t('{0} avail', r.availableQuantity) + '</span>'
+                : '<span class="badge bg-secondary ms-1">' + t('{0} avail', 0) + '</span>';
             return '<button class="btn btn-sm btn-outline-secondary w-100 text-start mb-1 py-1" onclick="lookupById(' + r.id + ')">' +
                 '<span class="fw-semibold">' + escHtml(r.name) + '</span>' + avail +
                 (r.location ? '<span class="text-muted ms-2 small">' + escHtml(r.location) + '</span>' : '') +
@@ -353,7 +353,7 @@
 
     window.lookupScannedBarcode = function () {
         if (!window.currentScannedSku) {
-            alert('No barcode to lookup');
+            alert(t('No barcode to lookup'));
             return;
         }
         // Create/update hidden input with the scanned barcode
@@ -369,13 +369,13 @@
         if (typeof openUpcLookup === 'function') {
             openUpcLookup('scanner-lookup-sku-temp', 'scanner-lookup-name');
         } else {
-            alert('Lookup function not available');
+            alert(t('Lookup function not available'));
         }
     };
 
     window.lookupQaBarcode = function () {
         if (!window.currentScannedSku) {
-            alert('No barcode to lookup');
+            alert(t('No barcode to lookup'));
             return;
         }
         var tempInput = document.getElementById('scanner-lookup-sku-temp');
@@ -389,7 +389,7 @@
         if (typeof openUpcLookup === 'function') {
             openUpcLookup('scanner-lookup-sku-temp', 'scanner-lookup-name');
         } else {
-            alert('Lookup function not available');
+            alert(t('Lookup function not available'));
         }
     };
 
@@ -397,7 +397,7 @@
         scannerIdle.classList.add('d-none');
         scannerResult.classList.remove('d-none');
         document.getElementById('scanner-action-alert').classList.add('d-none');
-        document.getElementById('item-name').textContent = 'Loading…';
+        document.getElementById('item-name').textContent = t('Loading…');
         document.getElementById('item-meta').textContent = '';
         document.getElementById('item-stats').innerHTML = '';
         document.getElementById('reusable-actions').classList.add('d-none');
@@ -413,7 +413,7 @@
                 if (!item || !item.id) { showNotFound(''); return; }
                 loadItemStatus(item);
             })
-            .catch(function () { document.getElementById('item-name').textContent = 'Item not found'; });
+            .catch(function () { document.getElementById('item-name').textContent = t('Item not found'); });
     };
 
     window.lookupBarcode = function (query) {
@@ -423,7 +423,7 @@
         scannerResult.classList.remove('d-none');
         document.getElementById('scanner-action-alert').classList.add('d-none');
         document.getElementById('checkout-client-err').classList.add('d-none');
-        document.getElementById('item-name').textContent = 'Looking up…';
+        document.getElementById('item-name').textContent = t('Looking up…');
         document.getElementById('item-meta').textContent = '';
         document.getElementById('item-stats').innerHTML = '';
         document.getElementById('scan-warning').classList.add('d-none');
@@ -479,11 +479,11 @@
             .then(function (r) { return r.json(); })
             .then(function (status) {
                 loadItemStatus(status);
-                showActionAlert('Item added successfully.', 'success');
+                showActionAlert(t('Item added successfully.'), 'success');
                 _scannerDidAction = true;
                 if (typeof loadAvailableItems === 'function') loadAvailableItems();
             })
-            .catch(function (msg) { showActionAlert(msg || 'Failed to add item.'); })
+            .catch(function (msg) { showActionAlert(msg || t('Failed to add item.')); })
             .finally(function () { setBtn('btn-quick-add', false); });
     };
 
@@ -500,8 +500,8 @@
                     '<span class="text-muted ms-1">x' + c.quantity + '</span>' +
                     '<div class="text-muted" style="font-size:0.7rem">' + window.fmtUtc(c.checkedOutAt, 'date') + '</div></div>' +
                     '<div class="d-flex gap-1">' +
-                    '<button class="btn btn-xs btn-outline-success py-0 px-1" onclick="doCheckin(' + c.id + ')" title="Check In"><i class="bi bi-box-arrow-in-down"></i></button>' +
-                    '<button class="btn btn-xs btn-outline-danger py-0 px-1" onclick="doMarkLost(' + c.id + ')" title="Mark Lost"><i class="bi bi-x-circle"></i></button>' +
+                    '<button class="btn btn-xs btn-outline-success py-0 px-1" onclick="doCheckin(' + c.id + ')" title="' + escHtml(t('Check In')) + '"><i class="bi bi-box-arrow-in-down"></i></button>' +
+                    '<button class="btn btn-xs btn-outline-danger py-0 px-1" onclick="doMarkLost(' + c.id + ')" title="' + escHtml(t('Mark Lost')) + '"><i class="bi bi-x-circle"></i></button>' +
                     '</div></div>';
             }).join('');
         } else {
@@ -539,12 +539,12 @@
                 document.getElementById('checkout-client-id').value = '';
                 document.getElementById('checkout-client-dd').classList.add('d-none');
                 clearJobNumber('action-job');
-                showActionAlert('Checked out successfully.', 'success');
+                showActionAlert(t('Checked out successfully.'), 'success');
                 _scannerDidAction = true;
                 if (typeof loadAvailableItems === 'function') loadAvailableItems();
                 refreshCurrentItem();
             })
-            .catch(function (msg) { showActionAlert(msg || 'Check out failed.'); })
+            .catch(function (msg) { showActionAlert(msg || t('Check out failed.')); })
             .finally(function () { setBtn('btn-checkout', false); });
     };
 
@@ -552,29 +552,29 @@
         document.querySelectorAll('#checkout-list button').forEach(function (b) { b.disabled = true; });
         apiPost('/api/inventory/checkin', { recordId: recordId, notes: null })
             .then(function () {
-                showActionAlert('Checked in successfully.', 'success');
+                showActionAlert(t('Checked in successfully.'), 'success');
                 _scannerDidAction = true;
                 if (typeof loadAvailableItems === 'function') loadAvailableItems();
                 refreshCurrentItem();
             })
             .catch(function (msg) {
-                showActionAlert(msg || 'Check in failed.');
+                showActionAlert(msg || t('Check in failed.'));
                 document.querySelectorAll('#checkout-list button').forEach(function (b) { b.disabled = false; });
             });
     };
 
     window.doMarkLost = function (recordId) {
-        if (!confirm('Mark this item as lost?')) return;
+        if (!confirm(t('Mark this item as lost?'))) return;
         document.querySelectorAll('#checkout-list button').forEach(function (b) { b.disabled = true; });
         apiPost('/api/inventory/lost', { recordId: recordId, notes: null })
             .then(function () {
-                showActionAlert('Item marked as lost.', 'success');
+                showActionAlert(t('Item marked as lost.'), 'success');
                 _scannerDidAction = true;
                 if (typeof loadAvailableItems === 'function') loadAvailableItems();
                 refreshCurrentItem();
             })
             .catch(function (msg) {
-                showActionAlert(msg || 'Action failed.');
+                showActionAlert(msg || t('Action failed.'));
                 document.querySelectorAll('#checkout-list button').forEach(function (b) { b.disabled = false; });
             });
     };
@@ -586,12 +586,12 @@
         setBtn('btn-consume', true);
         apiPost('/api/inventory/consume', { itemId: currentItem.id, quantity: qty, notes: notes, jobNumber: jobNumberFrom('consume-job') })
             .then(function () {
-                showActionAlert('Consumed ' + qty + ' unit(s).', 'success');
+                showActionAlert(tn(qty, 'Consumed {0} unit.', 'Consumed {0} units.'), 'success');
                 _scannerDidAction = true;
                 if (typeof loadAvailableItems === 'function') loadAvailableItems();
                 refreshCurrentItem();
             })
-            .catch(function (msg) { showActionAlert(msg || 'Consume failed.'); })
+            .catch(function (msg) { showActionAlert(msg || t('Consume failed.')); })
             .finally(function () { setBtn('btn-consume', false); });
     };
 
@@ -604,12 +604,12 @@
         clearJobNumber('consume-job');
         apiPost('/api/inventory/restock', { itemId: currentItem.id, quantity: qty, notes: notes })
             .then(function () {
-                showActionAlert('Restocked ' + qty + ' unit(s).', 'success');
+                showActionAlert(tn(qty, 'Restocked {0} unit.', 'Restocked {0} units.'), 'success');
                 _scannerDidAction = true;
                 if (typeof loadAvailableItems === 'function') loadAvailableItems();
                 refreshCurrentItem();
             })
-            .catch(function (msg) { showActionAlert(msg || 'Restock failed.'); })
+            .catch(function (msg) { showActionAlert(msg || t('Restock failed.')); })
             .finally(function () { setBtn('btn-restock', false); });
     };
 
@@ -640,7 +640,7 @@
         rows.push('<div class="px-2 py-1 text-primary" style="cursor:pointer;border-top:1px solid var(--bs-border-color)" ' +
             'onmousedown="quickCreateClient(\'' + escHtml(query).replace(/'/g, "&#39;") + '\')"' +
             'onmouseover="this.classList.add(\'bg-body-secondary\')" onmouseout="this.classList.remove(\'bg-body-secondary\')">' +
-            '<i class="bi bi-person-plus me-1"></i>Create “' + escHtml(query) + '”</div>');
+            '<i class="bi bi-person-plus me-1"></i>' + t('Create “{0}”', escHtml(query)) + '</div>');
         dd.innerHTML = rows.join('');
         dd.classList.remove('d-none');
     }
@@ -665,7 +665,7 @@
         })
         .then(function (r) { return r.json(); })
         .then(function (c) { selectClient(c.id, c.displayName); })
-        .catch(function () { showActionAlert('Failed to create client.'); });
+        .catch(function () { showActionAlert(t('Failed to create client.')); });
     };
 
     function escHtml(s) {
@@ -690,9 +690,9 @@
             if (placeholder) placeholder.style.display = 'block';
         }
 
-        brand.textContent = item.metadataBrand || 'Not available';
-        category.textContent = item.metadataCategory || 'Not available';
-        desc.textContent = item.metadataDescription || 'Not available';
+        brand.textContent = item.metadataBrand || t('Not available');
+        category.textContent = item.metadataCategory || t('Not available');
+        desc.textContent = item.metadataDescription || t('Not available');
 
         bootstrap.Modal.getOrCreateInstance(document.getElementById('metadataInfoModal')).show();
     };
@@ -716,7 +716,7 @@
             credentials: 'include',
             body: JSON.stringify(body)
         }).then(function (r) {
-            if (!r.ok) return r.text().then(function (t) { throw t || ('Server error ' + r.status); });
+            if (!r.ok) return r.text().then(function (text) { throw text || t('Server error {0}', r.status); });
             return r;
         });
     }

@@ -46,9 +46,9 @@ public class KitService : IKitService
     private async Task<KitItem> GetKitAsync(int id)
     {
         var item = await _inventoryRepo.GetByIdAsync(id)
-            ?? throw new KeyNotFoundException("Kit not found.");
+            ?? throw new KeyNotFoundException(T("Kit not found."));
         if (item is not KitItem kit)
-            throw new InvalidOperationException("This item is not a kit.");
+            throw new InvalidOperationException(T("This item is not a kit."));
         return kit;
     }
 
@@ -58,12 +58,12 @@ public class KitService : IKitService
         var kit = await GetKitAsync(dto.KitItemId);
 
         if (dto.ComponentItemId == dto.KitItemId)
-            throw new InvalidOperationException("A kit cannot contain itself.");
+            throw new InvalidOperationException(T("A kit cannot contain itself."));
 
         var component = await _inventoryRepo.GetByIdAsync(dto.ComponentItemId)
-            ?? throw new KeyNotFoundException("Component item not found.");
+            ?? throw new KeyNotFoundException(T("Component item not found."));
         if (component is KitItem)
-            throw new InvalidOperationException("A kit cannot contain another kit.");
+            throw new InvalidOperationException(T("A kit cannot contain another kit."));
 
         var qty = Math.Max(1, dto.Quantity);
 
@@ -98,7 +98,7 @@ public class KitService : IKitService
     {
         var kit = await GetKitAsync(kitItemId);
         var existing = await _kitRepo.GetComponentAsync(kitItemId, componentItemId)
-            ?? throw new KeyNotFoundException("That item is not part of this kit.");
+            ?? throw new KeyNotFoundException(T("That item is not part of this kit."));
         existing.Quantity = Math.Max(1, quantity);
         await _kitRepo.UpdateComponentAsync(existing);
         await LogAsync(userId, username, "KitComponentQuantity", kit.Id,
@@ -110,7 +110,7 @@ public class KitService : IKitService
     {
         var kit = await GetKitAsync(dto.KitItemId);
         if (kit.Components.Count == 0)
-            throw new InvalidOperationException("This kit has no items. Add members before checking it out.");
+            throw new InvalidOperationException(T("This kit has no items. Add members before checking it out."));
 
         var qty = Math.Max(1, dto.Quantity);
         var members = kit.Components.ToList();
@@ -203,11 +203,11 @@ public class KitService : IKitService
         bool flagIfNotReconciled, int userId, string username)
     {
         var kitCheckout = await _kitRepo.GetCheckoutAsync(kitCheckoutId)
-            ?? throw new KeyNotFoundException("Kit checkout not found.");
+            ?? throw new KeyNotFoundException(T("Kit checkout not found."));
         if (kitCheckout.IsCheckedIn)
-            throw new InvalidOperationException("This kit is already checked in.");
+            throw new InvalidOperationException(T("This kit is already checked in."));
         if (kitCheckout.IsLost)
-            throw new InvalidOperationException("This kit was marked lost and cannot be checked in.");
+            throw new InvalidOperationException(T("This kit was marked lost and cannot be checked in."));
 
         foreach (var record in kitCheckout.ComponentCheckouts)
         {
@@ -236,7 +236,7 @@ public class KitService : IKitService
         int userId, string username)
     {
         var kitCheckout = await _kitRepo.GetCheckoutAsync(kitCheckoutId)
-            ?? throw new KeyNotFoundException("Kit checkout not found.");
+            ?? throw new KeyNotFoundException(T("Kit checkout not found."));
         await ApplyReconciliationAsync(kitCheckout, usage, userId, username);
         await _kitRepo.UpdateCheckoutAsync(kitCheckout);
     }
@@ -336,11 +336,11 @@ public class KitService : IKitService
     public async Task MarkKitLostAsync(int kitCheckoutId, int userId, string username)
     {
         var kitCheckout = await _kitRepo.GetCheckoutAsync(kitCheckoutId)
-            ?? throw new KeyNotFoundException("Kit checkout not found.");
+            ?? throw new KeyNotFoundException(T("Kit checkout not found."));
         if (kitCheckout.IsCheckedIn)
-            throw new InvalidOperationException("Cannot mark a returned kit as lost.");
+            throw new InvalidOperationException(T("Cannot mark a returned kit as lost."));
         if (kitCheckout.IsLost)
-            throw new InvalidOperationException("This kit is already marked lost.");
+            throw new InvalidOperationException(T("This kit is already marked lost."));
 
         foreach (var record in kitCheckout.ComponentCheckouts)
         {

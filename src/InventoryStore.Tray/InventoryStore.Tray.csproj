@@ -12,4 +12,9 @@
     <ApplicationManifest>app.manifest</ApplicationManifest>
   </PropertyGroup>
 
+  <ItemGroup>
+    <ProjectReference Include="..\InventoryStore.Application\InventoryStore.Application.csproj" />
+    <Using Include="InventoryStore.Application.Localization.Texts" Static="true" />
+  </ItemGroup>
+
 </Project>

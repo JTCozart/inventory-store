@@ -11,7 +11,7 @@ public class ResetPasswordForm : Form
 
     public ResetPasswordForm()
     {
-        Text = "Reset Admin Password";
+        Text = T("Reset Admin Password");
         Size = new Size(360, 200);
         FormBorderStyle = FormBorderStyle.FixedDialog;
         MaximizeBox = false;
@@ -28,11 +28,11 @@ public class ResetPasswordForm : Form
         layout.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 120));
         layout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
 
-        layout.Controls.Add(new Label { Text = "New Password:", TextAlign = ContentAlignment.MiddleRight, Dock = DockStyle.Fill }, 0, 0);
+        layout.Controls.Add(new Label { Text = T("New Password:"), TextAlign = ContentAlignment.MiddleRight, Dock = DockStyle.Fill }, 0, 0);
         _passwordBox = new TextBox { PasswordChar = '●', Dock = DockStyle.Fill };
         layout.Controls.Add(_passwordBox, 1, 0);
 
-        layout.Controls.Add(new Label { Text = "Confirm:", TextAlign = ContentAlignment.MiddleRight, Dock = DockStyle.Fill }, 0, 1);
+        layout.Controls.Add(new Label { Text = T("Confirm:"), TextAlign = ContentAlignment.MiddleRight, Dock = DockStyle.Fill }, 0, 1);
         _confirmBox = new TextBox { PasswordChar = '●', Dock = DockStyle.Fill };
         layout.Controls.Add(_confirmBox, 1, 1);
 
@@ -42,8 +42,8 @@ public class ResetPasswordForm : Form
             Dock = DockStyle.Fill
         };
 
-        _cancelButton = new Button { Text = "Cancel", DialogResult = DialogResult.Cancel };
-        _okButton = new Button { Text = "Reset", DialogResult = DialogResult.None };
+        _cancelButton = new Button { Text = T("Cancel"), AutoSize = true, DialogResult = DialogResult.Cancel };
+        _okButton = new Button { Text = T("Reset"), AutoSize = true, DialogResult = DialogResult.None };
         _okButton.Click += OnOkClick;
 
         buttonPanel.Controls.Add(_cancelButton);
@@ -61,14 +61,14 @@ public class ResetPasswordForm : Form
     {
         if (_passwordBox.Text.Length < 8)
         {
-            MessageBox.Show("Password must be at least 8 characters.", "Validation",
+            MessageBox.Show(T("Password must be at least 8 characters."), T("Validation"),
                 MessageBoxButtons.OK, MessageBoxIcon.Warning);
             return;
         }
 
         if (_passwordBox.Text != _confirmBox.Text)
         {
-            MessageBox.Show("Passwords do not match.", "Validation",
+            MessageBox.Show(T("Passwords do not match."), T("Validation"),
                 MessageBoxButtons.OK, MessageBoxIcon.Warning);
             return;
         }

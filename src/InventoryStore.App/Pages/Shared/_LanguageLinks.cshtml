@@ -1,0 +1,12 @@
+@model string
+@* One link per other language. The model is the css class of the links. *@
+@{
+    // Messages in the address are finished texts in the old language, so they are left behind.
+    var query = QueryString.Create(Context.Request.Query.Where(q => q.Key is not ("success" or "error" or "importResult")));
+    var returnUrl = Uri.EscapeDataString(Context.Request.PathBase + Context.Request.Path + query);
+}
+@foreach (var language in Texts.Languages.Where(l => l.Code != Texts.Current.Code))
+{
+    <a class="@Model" href="/language/@language.Code?returnUrl=@returnUrl"
+       lang="@language.Code" hreflang="@language.Code"><i class="bi bi-translate me-2"></i>@language.Name</a>
+}

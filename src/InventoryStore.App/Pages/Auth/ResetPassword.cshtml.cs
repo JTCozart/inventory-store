@@ -38,7 +38,7 @@ public class ResetPasswordModel : PageModel
 
         if (Input.NewPassword != Input.ConfirmPassword)
         {
-            ErrorMessage = "Passwords do not match.";
+            ErrorMessage = T("Passwords do not match.");
             return Page();
         }
 
@@ -49,18 +49,18 @@ public class ResetPasswordModel : PageModel
             return Page();
         }
 
-        return RedirectToPage("/Auth/Login", new { success = "Password reset. You can now sign in." });
+        return RedirectToPage("/Auth/Login", new { success = T("Password reset. You can now sign in.") });
     }
 
     public class InputModel
     {
-        [Required]
+        [Required(ErrorMessage = "This field is required.")]
         public string Token { get; set; } = string.Empty;
 
-        [Required, MinLength(8)]
+        [Required(ErrorMessage = "This field is required."), MinLength(8, ErrorMessage = "Use at least {1} characters.")]
         public string NewPassword { get; set; } = string.Empty;
 
-        [Required]
+        [Required(ErrorMessage = "This field is required.")]
         public string ConfirmPassword { get; set; } = string.Empty;
     }
 }

@@ -2,6 +2,7 @@ using InventoryStore.App.Extensions;
 using InventoryStore.App.Infrastructure;
 using InventoryStore.Application.DTOs;
 using InventoryStore.Application.Interfaces.Services;
+using InventoryStore.Application.Localization;
 using InventoryStore.Domain.Enums;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -108,18 +109,16 @@ public class IndexModel : PageModel
         string? sku, string? location, int? categoryId, string? expiryDate,
         string? scanWarning, string? description, string? tags = null, bool allowPartial = false)
     {
-        if (!CanWrite()) return new JsonResult(new { success = false, error = "Insufficient permissions." }) { StatusCode = 403 };
+        if (!CanWrite()) return new JsonResult(new { success = false, error = T("Insufficient permissions.") }) { StatusCode = 403 };
         if (string.IsNullOrWhiteSpace(name))
-            return new JsonResult(new { success = false, error = "Name is required." });
+            return new JsonResult(new { success = false, error = T("Name is required.") });
 
         var (uid, uname) = GetUser();
-        DateOnly? expiry = null;
-        if (!string.IsNullOrWhiteSpace(expiryDate) && DateOnly.TryParse(expiryDate, out var parsed))
-            expiry = parsed;
+        var expiry = DateInput.Parse(expiryDate);
 
         var type = Enum.TryParse<ItemType>(itemType, out var t) ? t : ItemType.Consumable;
         if (type == ItemType.Kit && !await _modules.IsEnabledAsync("kits"))
-            return new JsonResult(new { success = false, error = "The Kits module is not enabled." });
+            return new JsonResult(new { success = false, error = T("The Kits module is not enabled.") });
         try
         {
             var created = await _inventoryService.CreateItemAsync(new CreateInventoryItemDto(
@@ -130,7 +129,7 @@ public class IndexModel : PageModel
         }
         catch (Exception)
         {
-            return new JsonResult(new { success = false, error = "Failed to save item." });
+            return new JsonResult(new { success = false, error = T("Failed to save item.") });
         }
     }
 
@@ -145,7 +144,7 @@ public class IndexModel : PageModel
     public async Task<IActionResult> OnGetEditItemDataAsync(int id)
     {
         var item = await _inventoryService.GetItemAsync(id);
-        if (item is null) return new JsonResult(new { success = false, error = "Item not found." });
+        if (item is null) return new JsonResult(new { success = false, error = T("Item not found.") });
         var categories = (await _categoryService.GetAllAsync())
             .Select(c => new { c.Id, c.Name, c.Color });
         var locations = (await _inventoryService.GetAllLocationsAsync())
@@ -160,11 +159,9 @@ public class IndexModel : PageModel
         string? scanWarning, string? description, int? selectedMetadataId = null, string? tags = null,
         bool allowPartial = false)
     {
-        if (!CanWrite()) return new JsonResult(new { success = false, error = "Insufficient permissions." }) { StatusCode = 403 };
+        if (!CanWrite()) return new JsonResult(new { success = false, error = T("Insufficient permissions.") }) { StatusCode = 403 };
         var (uid, uname) = GetUser();
-        DateOnly? expiry = null;
-        if (!string.IsNullOrWhiteSpace(expiryDate) && DateOnly.TryParse(expiryDate, out var parsed))
-            expiry = parsed;
+        var expiry = DateInput.Parse(expiryDate);
         try
         {
             await _inventoryService.UpdateItemAsync(id, new UpdateInventoryItemDto(
@@ -175,7 +172,7 @@ public class IndexModel : PageModel
         }
         catch (Exception)
         {
-            return new JsonResult(new { success = false, error = "Failed to save item." });
+            return new JsonResult(new { success = false, error = T("Failed to save item.") });
         }
     }
 
@@ -183,13 +180,13 @@ public class IndexModel : PageModel
     public async Task<IActionResult> OnGetKitComponentsAsync(int id)
     {
         var item = await _inventoryService.GetItemAsync(id);
-        if (item is null) return new JsonResult(new { success = false, error = "Kit not found." });
+        if (item is null) return new JsonResult(new { success = false, error = T("Kit not found.") });
         return new JsonResult(new { success = true, components = item.Components ?? [], buildable = item.BuildableQuantity }, AppJsonOptions.Web);
     }
 
     public async Task<IActionResult> OnPostKitLinkAsync(int kitId, int componentItemId, int quantity)
     {
-        if (!CanWrite()) return new JsonResult(new { success = false, error = "Insufficient permissions." }) { StatusCode = 403 };
+        if (!CanWrite()) return new JsonResult(new { success = false, error = T("Insufficient permissions.") }) { StatusCode = 403 };
         var (uid, uname) = GetUser();
         try
         {
@@ -204,7 +201,7 @@ public class IndexModel : PageModel
 
     public async Task<IActionResult> OnPostKitUnlinkAsync(int kitId, int componentItemId)
     {
-        if (!CanWrite()) return new JsonResult(new { success = false, error = "Insufficient permissions." }) { StatusCode = 403 };
+        if (!CanWrite()) return new JsonResult(new { success = false, error = T("Insufficient permissions.") }) { StatusCode = 403 };
         var (uid, uname) = GetUser();
         try
         {
@@ -219,7 +216,7 @@ public class IndexModel : PageModel
 
     public async Task<IActionResult> OnPostKitSetQtyAsync(int kitId, int componentItemId, int quantity)
     {
-        if (!CanWrite()) return new JsonResult(new { success = false, error = "Insufficient permissions." }) { StatusCode = 403 };
+        if (!CanWrite()) return new JsonResult(new { success = false, error = T("Insufficient permissions.") }) { StatusCode = 403 };
         var (uid, uname) = GetUser();
         try
         {
@@ -234,20 +231,20 @@ public class IndexModel : PageModel
 
     public async Task<IActionResult> OnPostCreateCategoryAsync(string name, string? color)
     {
-        if (!CanWrite()) return new JsonResult(new { success = false, error = "Insufficient permissions." }) { StatusCode = 403 };
+        if (!CanWrite()) return new JsonResult(new { success = false, error = T("Insufficient permissions.") }) { StatusCode = 403 };
         try
         {
             var cat = await _categoryService.CreateAsync(new CreateCategoryDto(name, color));
             return new JsonResult(new { id = cat.Id, name = cat.Name, color = cat.Color });
         }
-        catch (Exception) { return BadRequest("Failed to create category."); }
+        catch (Exception) { return BadRequest(T("Failed to create category.")); }
     }
 
     public async Task<IActionResult> OnPostUpdateItemAsync(
         int id, string name, int quantity, string? description, string? location,
         string? sku, int minimumQuantity, string? scanWarning)
     {
-        if (!CanWrite()) return new JsonResult(new { success = false, error = "Insufficient permissions." }) { StatusCode = 403 };
+        if (!CanWrite()) return new JsonResult(new { success = false, error = T("Insufficient permissions.") }) { StatusCode = 403 };
         var (uid, uname) = GetUser();
         var existing = await _inventoryService.GetItemAsync(id);
         await _inventoryService.UpdateItemAsync(id, new UpdateInventoryItemDto(
@@ -261,22 +258,22 @@ public class IndexModel : PageModel
     {
         if (!CanWrite()) return RedirectToPage();
         if (csvFile is null || csvFile.Length == 0)
-            return RedirectToPage(new { importResult = "error:No file selected." });
+            return RedirectToPage(new { importResult = "error:" + T("No file selected.") });
 
         var (uid, uname) = GetUser();
         await using var stream = csvFile.OpenReadStream();
         var (imported, failed, errors) = await _inventoryService.ImportFromCsvAsync(stream, uid, uname);
 
         var msg = failed == 0
-            ? $"ok:{imported} item(s) imported successfully."
-            : $"warn:{imported} imported, {failed} failed. {string.Join(" | ", errors.Take(5))}";
+            ? "ok:" + Tn(imported, "{0} item imported successfully.", "{0} items imported successfully.")
+            : "warn:" + T("{0} imported, {1} failed.", imported, failed) + " " + string.Join(" | ", errors.Take(5));
         return RedirectToPage(new { importResult = msg });
     }
 
     public async Task<IActionResult> OnPostCheckOutItemAsync(
         int itemId, string checkedOutBy, int quantity, string? notes, int? clientId = null, string? jobNumber = null)
     {
-        if (!CanWrite()) return new JsonResult(new { success = false, error = "Insufficient permissions." }) { StatusCode = 403 };
+        if (!CanWrite()) return new JsonResult(new { success = false, error = T("Insufficient permissions.") }) { StatusCode = 403 };
         var (uid, uname) = GetUser();
         try
         {
@@ -286,13 +283,13 @@ public class IndexModel : PageModel
         }
         catch (Exception)
         {
-            return new JsonResult(new { success = false, error = "Check out failed." });
+            return new JsonResult(new { success = false, error = T("Check out failed.") });
         }
     }
 
     public async Task<IActionResult> OnPostCheckInItemAsync(int recordId, string? notes)
     {
-        if (!CanWrite()) return new JsonResult(new { success = false, error = "Insufficient permissions." }) { StatusCode = 403 };
+        if (!CanWrite()) return new JsonResult(new { success = false, error = T("Insufficient permissions.") }) { StatusCode = 403 };
         var (uid, uname) = GetUser();
         await _checkoutService.CheckInAsync(new CheckInItemDto(recordId, notes), uid, uname);
         return new JsonResult(new { success = true });
@@ -300,7 +297,7 @@ public class IndexModel : PageModel
 
     public async Task<IActionResult> OnPostMarkLostItemAsync(int recordId, string? notes)
     {
-        if (!CanWrite()) return new JsonResult(new { success = false, error = "Insufficient permissions." }) { StatusCode = 403 };
+        if (!CanWrite()) return new JsonResult(new { success = false, error = T("Insufficient permissions.") }) { StatusCode = 403 };
         var (uid, uname) = GetUser();
         await _checkoutService.MarkLostAsync(new MarkLostDto(recordId, notes), uid, uname);
         return new JsonResult(new { success = true });
@@ -308,7 +305,7 @@ public class IndexModel : PageModel
 
     public async Task<IActionResult> OnPostMarkFoundItemAsync(int recordId, string? notes)
     {
-        if (!CanWrite()) return new JsonResult(new { success = false, error = "Insufficient permissions." }) { StatusCode = 403 };
+        if (!CanWrite()) return new JsonResult(new { success = false, error = T("Insufficient permissions.") }) { StatusCode = 403 };
         var (uid, uname) = GetUser();
         await _checkoutService.MarkFoundAsync(new MarkFoundDto(recordId, notes), uid, uname);
         return new JsonResult(new { success = true });
@@ -316,7 +313,7 @@ public class IndexModel : PageModel
 
     public async Task<IActionResult> OnPostConsumeItemAsync(int itemId, int quantity, string? notes, string? jobNumber = null)
     {
-        if (!CanWrite()) return new JsonResult(new { success = false, error = "Insufficient permissions." }) { StatusCode = 403 };
+        if (!CanWrite()) return new JsonResult(new { success = false, error = T("Insufficient permissions.") }) { StatusCode = 403 };
         var (uid, uname) = GetUser();
         try
         {
@@ -325,13 +322,13 @@ public class IndexModel : PageModel
         }
         catch (Exception)
         {
-            return new JsonResult(new { success = false, error = "Consume failed." });
+            return new JsonResult(new { success = false, error = T("Consume failed.") });
         }
     }
 
     public async Task<IActionResult> OnPostRestockItemAsync(int itemId, int quantity, string? notes)
     {
-        if (!CanWrite()) return new JsonResult(new { success = false, error = "Insufficient permissions." }) { StatusCode = 403 };
+        if (!CanWrite()) return new JsonResult(new { success = false, error = T("Insufficient permissions.") }) { StatusCode = 403 };
         var (uid, uname) = GetUser();
         await _checkoutService.RestockAsync(new RestockItemDto(itemId, quantity, notes), uid, uname);
         return new JsonResult(new { success = true });
@@ -339,7 +336,7 @@ public class IndexModel : PageModel
 
     public async Task<IActionResult> OnPostConvertItemTypeAsync(int id)
     {
-        if (!CanWrite()) return new JsonResult(new { success = false, error = "Insufficient permissions." }) { StatusCode = 403 };
+        if (!CanWrite()) return new JsonResult(new { success = false, error = T("Insufficient permissions.") }) { StatusCode = 403 };
         var (uid, uname) = GetUser();
         try
         {
@@ -352,7 +349,7 @@ public class IndexModel : PageModel
         }
         catch (Exception)
         {
-            return new JsonResult(new { success = false, error = "Conversion failed." });
+            return new JsonResult(new { success = false, error = T("Conversion failed.") });
         }
     }
 

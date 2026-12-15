@@ -253,14 +253,14 @@ public class IndexModel : PageModel
         timeZoneId = timeZoneId?.Trim();
         // Empty clears the setting — the browser then uses each viewer's own device zone.
         if (!string.IsNullOrEmpty(timeZoneId) && !InventoryStore.App.Utilities.TimeZones.IsValid(timeZoneId))
-            return RedirectWithMessage("general", error: "Please choose a valid time zone.");
+            return RedirectWithMessage("general", error: T("Please choose a valid time zone."));
 
         await _settingsService.SetAsync(AppTimeZone.SettingKey, string.IsNullOrEmpty(timeZoneId) ? null : timeZoneId);
         _appTimeZone.Set(timeZoneId);
 
         return RedirectWithMessage("general", success: string.IsNullOrEmpty(timeZoneId)
-            ? "Time zone cleared. Times now follow each viewer's device."
-            : "Time zone saved. Times now display in the selected zone.");
+            ? T("Time zone cleared. Times now follow each viewer's device.")
+            : T("Time zone saved. Times now display in the selected zone."));
     }
 
     public async Task<IActionResult> OnPostSavePublicBaseUrlAsync(string? publicBaseUrl)
@@ -274,13 +274,13 @@ public class IndexModel : PageModel
             && !(Uri.TryCreate(publicBaseUrl, UriKind.Absolute, out var parsed)
                  && (parsed.Scheme == Uri.UriSchemeHttp || parsed.Scheme == Uri.UriSchemeHttps)))
         {
-            return RedirectWithMessage("general", error: "Public base URL must be a valid http(s) URL, e.g. https://inventory.example.com.");
+            return RedirectWithMessage("general", error: T("Public base URL must be a valid http(s) URL, e.g. https://inventory.example.com."));
         }
 
         await _settingsService.SetAsync(ISettingsService.PublicBaseUrlSettingKey,
             string.IsNullOrEmpty(publicBaseUrl) ? null : publicBaseUrl.TrimEnd('/'));
 
-        return RedirectWithMessage("general", success: "Public base URL saved.");
+        return RedirectWithMessage("general", success: T("Public base URL saved."));
     }
 
     public async Task<IActionResult> OnPostSaveNotificationsAsync(
@@ -299,14 +299,14 @@ public class IndexModel : PageModel
         await _settingsService.SetAsync("ntfy.notify.lowstock", ntfyOnLowStock ? "true" : "false");
         await _settingsService.SetAsync("ntfy.notify.login",    ntfyOnLogin    ? "true" : "false");
 
-        return RedirectWithMessage("notifications", success: "Notification settings saved.");
+        return RedirectWithMessage("notifications", success: T("Notification settings saved."));
     }
 
     public async Task<IActionResult> OnPostClearNtfyTokenAsync()
     {
         if (!User.IsInRole("Admin")) return Forbid();
         await _settingsService.SetAsync("ntfy.token", null);
-        return RedirectWithMessage("notifications", success: "Token cleared.");
+        return RedirectWithMessage("notifications", success: T("Token cleared."));
     }
 
     public async Task<IActionResult> OnPostSaveHttpsAsync(
@@ -331,7 +331,7 @@ public class IndexModel : PageModel
         if (!string.IsNullOrWhiteSpace(httpsCertPassword))
             await _settingsService.SetAsync("https.cert.password", httpsCertPassword);
 
-        return RedirectWithMessage("network", success: "HTTPS settings saved. Restart the service for changes to take effect.");
+        return RedirectWithMessage("network", success: T("HTTPS settings saved. Restart the service for changes to take effect."));
     }
 
     public async Task<IActionResult> OnPostSaveLetsEncryptAsync(
@@ -348,11 +348,11 @@ public class IndexModel : PageModel
         if (leEnabled)
         {
             if (string.IsNullOrWhiteSpace(leDomain))
-                return RedirectWithMessage("network", error: "A domain name is required for Let's Encrypt.");
+                return RedirectWithMessage("network", error: T("A domain name is required for Let's Encrypt."));
             if (string.IsNullOrWhiteSpace(leEmail))
-                return RedirectWithMessage("network", error: "An email address is required for Let's Encrypt.");
+                return RedirectWithMessage("network", error: T("An email address is required for Let's Encrypt."));
             if (!leAcceptTos)
-                return RedirectWithMessage("network", error: "You must accept the Let's Encrypt Terms of Service.");
+                return RedirectWithMessage("network", error: T("You must accept the Let's Encrypt Terms of Service."));
         }
 
         await _settingsService.SetAsync("https.mode",              "letsencrypt");
@@ -363,8 +363,8 @@ public class IndexModel : PageModel
         await _settingsService.SetAsync("https.letsencrypt.tos",   leAcceptTos ? "true" : "false");
 
         return RedirectWithMessage("network", success:
-            "Let's Encrypt settings saved. Restart the service to obtain and enable the certificate. " +
-            "Make sure your domain points to this server and ports 80 and 443 are reachable.");
+            T("Let's Encrypt settings saved. Restart the service to obtain and enable the certificate.") + " " +
+            T("Make sure your domain points to this server and ports 80 and 443 are reachable."));
     }
 
     public async Task<IActionResult> OnPostClearHttpsCertAsync()
@@ -376,13 +376,13 @@ public class IndexModel : PageModel
         if (System.IO.File.Exists(HttpsCertPath())) System.IO.File.Delete(HttpsCertPath());
         await _settingsService.SetAsync("https.enabled",       "false");
         await _settingsService.SetAsync("https.cert.password", null);
-        return RedirectWithMessage("network", success: "Certificate removed. Restart the service to disable HTTPS.");
+        return RedirectWithMessage("network", success: T("Certificate removed. Restart the service to disable HTTPS."));
     }
 
     // Shown when an HTTPS post is rejected because a reverse proxy owns TLS. The UI
     // disables these controls already; this covers a stale page or a direct post.
-    private const string ProxyLockMessage =
-        "Network settings are disabled when in a hosted environment. The reverse proxy owns the public address and TLS.";
+    private static string ProxyLockMessage =>
+        T("Network settings are disabled when in a hosted environment. The reverse proxy owns the public address and TLS.");
 
     private static string HttpsCertPath() => Path.Combine(AppPaths.DataDir, "https.pfx");
 
@@ -400,7 +400,7 @@ public class IndexModel : PageModel
         await _settingsService.SetAsync("tunnel.autostart",          autostart);
         await _settingsService.SetAsync("tunnel.serveo.subdomain",   serveoSubdomain);
 
-        return RedirectWithMessage("network", success: "Tunnel settings saved.");
+        return RedirectWithMessage("network", success: T("Tunnel settings saved."));
     }
 
     public async Task<IActionResult> OnPostChangePasswordAsync(string currentPassword, string newPassword, string confirmPassword)
@@ -408,16 +408,16 @@ public class IndexModel : PageModel
         var (userId, username) = User.GetIdentity();
         var valid = await _authService.ValidateCredentialsAsync(username, currentPassword);
         if (valid is null)
-            return RedirectWithMessage("account", error: "Current password is incorrect.");
+            return RedirectWithMessage("account", error: T("Current password is incorrect."));
 
         if (newPassword.Length < 8)
-            return RedirectWithMessage("account", error: "Password must be at least 8 characters.");
+            return RedirectWithMessage("account", error: T("Password must be at least 8 characters."));
 
         if (newPassword != confirmPassword)
-            return RedirectWithMessage("account", error: "Passwords do not match.");
+            return RedirectWithMessage("account", error: T("Passwords do not match."));
 
         await _authService.ResetUserPasswordAsync(userId, newPassword);
-        return RedirectWithMessage("account", success: "Password updated successfully.");
+        return RedirectWithMessage("account", success: T("Password updated successfully."));
     }
 
     public async Task<IActionResult> OnPostAddUserAsync(AddUserInput add)
@@ -427,7 +427,7 @@ public class IndexModel : PageModel
         {
             await _authService.CreateUserAsync(new CreateUserDto(
                 add.Username, add.FirstName, add.LastName, add.Email, add.Password, add.Role));
-            return RedirectWithMessage("users", success: $"User '{add.Username}' created.");
+            return RedirectWithMessage("users", success: T("User '{0}' created.", add.Username));
         }
         catch (Exception ex) { return RedirectWithMessage("users", error: ex.Message); }
     }
@@ -443,10 +443,10 @@ public class IndexModel : PageModel
             if (!string.IsNullOrWhiteSpace(edit.NewPassword))
             {
                 if (edit.NewPassword.Length < 8)
-                    return RedirectWithMessage("users", error: "New password must be at least 8 characters.");
+                    return RedirectWithMessage("users", error: T("New password must be at least 8 characters."));
                 await _authService.ResetUserPasswordAsync(edit.UserId, edit.NewPassword);
             }
-            return RedirectWithMessage("users", success: "User updated.");
+            return RedirectWithMessage("users", success: T("User updated."));
         }
         catch (Exception ex) { return RedirectWithMessage("users", error: ex.Message); }
     }
@@ -455,11 +455,11 @@ public class IndexModel : PageModel
     {
         if (!User.IsInRole("Admin")) return Forbid();
         if (userId == User.GetIdentity().userId)
-            return RedirectWithMessage("users", error: "You cannot suspend your own account.");
+            return RedirectWithMessage("users", error: T("You cannot suspend your own account."));
         try
         {
             await _authService.SetUserSuspendedAsync(userId, suspend);
-            return RedirectWithMessage("users", success: suspend ? "User suspended." : "User reactivated.");
+            return RedirectWithMessage("users", success: suspend ? T("User suspended.") : T("User reactivated."));
         }
         catch (Exception ex) { return RedirectWithMessage("users", error: ex.Message); }
     }
@@ -468,11 +468,11 @@ public class IndexModel : PageModel
     {
         if (!User.IsInRole("Admin")) return Forbid();
         if (userId == User.GetIdentity().userId)
-            return RedirectWithMessage("users", error: "You cannot delete your own account.");
+            return RedirectWithMessage("users", error: T("You cannot delete your own account."));
         try
         {
             await _authService.DeleteUserAsync(userId);
-            return RedirectWithMessage("users", success: "User deleted.");
+            return RedirectWithMessage("users", success: T("User deleted."));
         }
         catch (Exception ex) { return RedirectWithMessage("users", error: ex.Message); }
     }
@@ -481,12 +481,12 @@ public class IndexModel : PageModel
     {
         if (!User.IsInRole("Admin") && !User.IsInRole("Manager")) return Forbid();
         if (string.IsNullOrWhiteSpace(from) || string.IsNullOrWhiteSpace(to))
-            return RedirectWithMessage("locations", error: "Both current and new location names are required.");
+            return RedirectWithMessage("locations", error: T("Both current and new location names are required."));
         try
         {
             var (uid, uname) = User.GetIdentity();
             await _inventoryService.RenameLocationAsync(from, to, uid, uname);
-            return RedirectWithMessage("locations", success: $"Location '{from}' renamed to '{to}'.");
+            return RedirectWithMessage("locations", success: T("Location '{0}' renamed to '{1}'.", from, to));
         }
         catch (Exception ex) { return RedirectWithMessage("locations", error: ex.Message); }
     }
@@ -498,7 +498,7 @@ public class IndexModel : PageModel
         {
             var (uid, uname) = User.GetIdentity();
             await _inventoryService.ClearLocationAsync(location, uid, uname);
-            return RedirectWithMessage("locations", success: $"Location '{location}' removed from all items.");
+            return RedirectWithMessage("locations", success: T("Location '{0}' removed from all items.", location));
         }
         catch (Exception ex) { return RedirectWithMessage("locations", error: ex.Message); }
     }
@@ -522,7 +522,7 @@ public class IndexModel : PageModel
     public async Task<IActionResult> OnPostSetItemCategoryAsync(int itemId, int? newCategoryId)
     {
         if (!User.IsInRole("Admin") && !User.IsInRole("Manager"))
-            return new JsonResult(new { success = false, error = "Insufficient permissions." }) { StatusCode = 403 };
+            return new JsonResult(new { success = false, error = T("Insufficient permissions.") }) { StatusCode = 403 };
         try
         {
             var (uid, uname) = User.GetIdentity();
@@ -554,7 +554,7 @@ public class IndexModel : PageModel
     public async Task<IActionResult> OnPostSetItemLocationAsync(int itemId, string? newLocation)
     {
         if (!User.IsInRole("Admin") && !User.IsInRole("Manager"))
-            return new JsonResult(new { success = false, error = "Insufficient permissions." }) { StatusCode = 403 };
+            return new JsonResult(new { success = false, error = T("Insufficient permissions.") }) { StatusCode = 403 };
         try
         {
             var (uid, uname) = User.GetIdentity();
@@ -579,7 +579,7 @@ public class IndexModel : PageModel
         try
         {
             await _categoryService.CreateAsync(new Application.DTOs.CreateCategoryDto(name, color));
-            return RedirectWithMessage("categories", success: $"Category '{name}' created.");
+            return RedirectWithMessage("categories", success: T("Category '{0}' created.", name));
         }
         catch (Exception ex) { return RedirectWithMessage("categories", error: ex.Message); }
     }
@@ -590,7 +590,7 @@ public class IndexModel : PageModel
         try
         {
             await _categoryService.UpdateAsync(categoryId, new Application.DTOs.UpdateCategoryDto(name, color));
-            return RedirectWithMessage("categories", success: "Category updated.");
+            return RedirectWithMessage("categories", success: T("Category updated."));
         }
         catch (Exception ex) { return RedirectWithMessage("categories", error: ex.Message); }
     }
@@ -601,7 +601,7 @@ public class IndexModel : PageModel
         try
         {
             await _categoryService.DeleteAsync(categoryId);
-            return RedirectWithMessage("categories", success: "Category deleted.");
+            return RedirectWithMessage("categories", success: T("Category deleted."));
         }
         catch (Exception ex) { return RedirectWithMessage("categories", error: ex.Message); }
     }
@@ -612,7 +612,7 @@ public class IndexModel : PageModel
         try
         {
             await _tagService.CreateAsync(new Application.DTOs.CreateTagDto(name));
-            return RedirectWithMessage("tags", success: $"Tag '{name}' created.");
+            return RedirectWithMessage("tags", success: T("Tag '{0}' created.", name));
         }
         catch (Exception ex) { return RedirectWithMessage("tags", error: ex.Message); }
     }
@@ -623,7 +623,7 @@ public class IndexModel : PageModel
         try
         {
             await _tagService.UpdateAsync(tagId, new Application.DTOs.UpdateTagDto(name));
-            return RedirectWithMessage("tags", success: "Tag updated.");
+            return RedirectWithMessage("tags", success: T("Tag updated."));
         }
         catch (Exception ex) { return RedirectWithMessage("tags", error: ex.Message); }
     }
@@ -634,7 +634,7 @@ public class IndexModel : PageModel
         try
         {
             await _tagService.DeleteAsync(tagId);
-            return RedirectWithMessage("tags", success: "Tag deleted.");
+            return RedirectWithMessage("tags", success: T("Tag deleted."));
         }
         catch (Exception ex) { return RedirectWithMessage("tags", error: ex.Message); }
     }
@@ -658,7 +658,7 @@ public class IndexModel : PageModel
     public async Task<IActionResult> OnPostSetItemTagAsync(int itemId, int tagId, bool assigned)
     {
         if (!User.IsInRole("Admin") && !User.IsInRole("Manager"))
-            return new JsonResult(new { success = false, error = "Insufficient permissions." }) { StatusCode = 403 };
+            return new JsonResult(new { success = false, error = T("Insufficient permissions.") }) { StatusCode = 403 };
         try
         {
             var (uid, uname) = User.GetIdentity();
@@ -677,7 +677,7 @@ public class IndexModel : PageModel
 
         var dbPath = GetDbPath();
         if (!System.IO.File.Exists(dbPath))
-            return RedirectWithMessage("database", error: "Database file not found.");
+            return RedirectWithMessage("database", error: T("Database file not found."));
 
         // Use a path with no SQL-special characters so we can safely embed it in VACUUM INTO.
         var tempPath = Path.Combine(Path.GetTempPath(), $"invt_{Guid.NewGuid():N}.db");
@@ -697,7 +697,7 @@ public class IndexModel : PageModel
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Database backup failed.");
-                return RedirectWithMessage("database", error: "Backup failed: " + ex.Message);
+                return RedirectWithMessage("database", error: T("Backup failed: {0}", ex.Message));
             }
 
             var bytes    = await System.IO.File.ReadAllBytesAsync(tempPath);
@@ -715,7 +715,7 @@ public class IndexModel : PageModel
         if (!User.IsInRole("Admin")) return Forbid();
 
         if (backupFile is null || backupFile.Length == 0)
-            return RedirectWithMessage("database", error: "No file selected.");
+            return RedirectWithMessage("database", error: T("No file selected."));
 
         // Validate SQLite magic bytes
         var header = new byte[16];
@@ -723,7 +723,7 @@ public class IndexModel : PageModel
             _ = await peek.ReadAsync(header.AsMemory(0, 16));
 
         if (System.Text.Encoding.ASCII.GetString(header, 0, 15) != "SQLite format 3")
-            return RedirectWithMessage("database", error: "Invalid file — please upload a valid SQLite database backup (.db).");
+            return RedirectWithMessage("database", error: T("Invalid file — please upload a valid SQLite database backup (.db)."));
 
         var dbPath  = GetDbPath();
         var bakPath = dbPath + ".bak";
@@ -753,14 +753,14 @@ public class IndexModel : PageModel
         catch (Exception ex)
         {
             _logger.LogError(ex, "Database restore failed.");
-            return RedirectWithMessage("database", error: "Restore failed: " + ex.Message);
+            return RedirectWithMessage("database", error: T("Restore failed: {0}", ex.Message));
         }
         finally
         {
             if (System.IO.File.Exists(tmpPath)) System.IO.File.Delete(tmpPath);
         }
 
-        return RedirectWithMessage("database", success: "Database restored successfully. A backup of the previous database was saved alongside it.");
+        return RedirectWithMessage("database", success: T("Database restored successfully. A backup of the previous database was saved alongside it."));
     }
 
     private static string GetDbPath() => Path.Combine(AppPaths.DataDir, "inventory.db");
@@ -769,7 +769,7 @@ public class IndexModel : PageModel
     {
         if (!User.IsInRole("Admin")) return Forbid();
         var module = _modules.Find(key);
-        if (module is null) return RedirectWithMessage("modules", error: "Unknown module.");
+        if (module is null) return RedirectWithMessage("modules", error: T("Unknown module."));
         if (string.Equals(key, "email", StringComparison.OrdinalIgnoreCase))
         {
             CurrentUserId = User.GetIdentity().userId;
@@ -777,7 +777,7 @@ public class IndexModel : PageModel
         }
         await _modules.SetEnabledAsync(key, enabled);
         return RedirectWithMessage("modules",
-            success: $"{module.Name} module {(enabled ? "enabled" : "disabled")}.");
+            success: enabled ? T("{0} module enabled.", T(module.Name)) : T("{0} module disabled.", T(module.Name)));
     }
 
     public async Task<IActionResult> OnPostSaveCostSettingsAsync(string? currency)
@@ -785,14 +785,14 @@ public class IndexModel : PageModel
         if (!User.IsInRole("Admin")) return Forbid();
         await _settingsService.SetAsync("module.cost.currency",
             string.IsNullOrWhiteSpace(currency) ? "$" : currency.Trim());
-        return RedirectWithMessage("modules", success: "Currency saved.", section: "cost");
+        return RedirectWithMessage("modules", success: T("Currency saved."), section: "cost");
     }
 
     public async Task<IActionResult> OnPostSaveForecastSettingsAsync(int windowDays)
     {
         if (!User.IsInRole("Admin")) return Forbid();
         await _settingsService.SetAsync("module.forecast.windowdays", (windowDays > 0 ? windowDays : 30).ToString());
-        return RedirectWithMessage("modules", success: "Forecast window saved.", section: "forecast");
+        return RedirectWithMessage("modules", success: T("Forecast window saved."), section: "forecast");
     }
 
     public async Task<IActionResult> OnPostSaveKitsSettingsAsync(bool reconcileEnabled, string? mode)
@@ -800,7 +800,7 @@ public class IndexModel : PageModel
         if (!User.IsInRole("Admin")) return Forbid();
         await _settingsService.SetAsync("module.kits.reconcile", reconcileEnabled ? "true" : null);
         await _settingsService.SetAsync("module.kits.reconcile.mode", mode == "remain" ? "remain" : "used");
-        return RedirectWithMessage("modules", success: "Kit settings saved.", section: "kits");
+        return RedirectWithMessage("modules", success: T("Kit settings saved."), section: "kits");
     }
 
     // Blank apiKey means "keep the existing key" (mirrors the not-shown password input) --
@@ -811,7 +811,7 @@ public class IndexModel : PageModel
         if (!string.IsNullOrWhiteSpace(apiKey))
             await _settingsService.SetAsync("module.ai.apiKey", apiKey.Trim());
         await _settingsService.SetAsync("module.ai.model", string.IsNullOrWhiteSpace(model) ? null : model.Trim());
-        return RedirectWithMessage("modules", success: "AI Assistant settings saved.", section: "ai");
+        return RedirectWithMessage("modules", success: T("AI Assistant settings saved."), section: "ai");
     }
 
     // Blank apiKey/secretKey means "keep the existing value" -- mirrors OnPostSaveAiSettingsAsync.
@@ -831,7 +831,7 @@ public class IndexModel : PageModel
         await _settingsService.SetAsync(InventoryStore.App.Email.EmailSender.FromNameSettingKey,
             string.IsNullOrWhiteSpace(fromName) ? null : fromName.Trim());
 
-        return RedirectWithMessage("modules", success: "Email settings saved.", section: "email");
+        return RedirectWithMessage("modules", success: T("Email settings saved."), section: "email");
     }
 
     public async Task<IActionResult> OnPostSendTestEmailAsync(string testAddress)
@@ -841,13 +841,13 @@ public class IndexModel : PageModel
         if (!await ComputeCanManageProtectedSettingsAsync()) return Forbid();
 
         if (string.IsNullOrWhiteSpace(testAddress))
-            return RedirectWithMessage("modules", error: "Enter an address to send the test email to.", section: "email");
+            return RedirectWithMessage("modules", error: T("Enter an address to send the test email to."), section: "email");
 
-        var result = await _emailSender.SendAsync(testAddress.Trim(), "Inventory Store test email",
-            "<p>This is a test email from your Inventory Store instance. If you received this, email delivery is working.</p>");
+        var result = await _emailSender.SendAsync(testAddress.Trim(), T("Inventory Store test email"),
+            "<p>" + T("This is a test email from your Inventory Store instance. If you received this, email delivery is working.") + "</p>");
 
         return result.Succeeded
-            ? RedirectWithMessage("modules", success: $"Test email sent to {testAddress.Trim()}.", section: "email")
+            ? RedirectWithMessage("modules", success: T("Test email sent to {0}.", testAddress.Trim()), section: "email")
             : RedirectWithMessage("modules", error: result.Error, section: "email");
     }
 
@@ -855,7 +855,7 @@ public class IndexModel : PageModel
     {
         if (!User.IsInRole("Admin")) return Forbid();
         await _settingsService.SetAsync("public.view.enabled", enabled ? "true" : null);
-        return RedirectWithMessage("publicview", success: enabled ? "Public view enabled." : "Public view disabled.");
+        return RedirectWithMessage("publicview", success: enabled ? T("Public view enabled.") : T("Public view disabled."));
     }
 
     public async Task<IActionResult> OnPostTogglePublicItemAsync(int itemId, bool isPublic)

@@ -19,6 +19,7 @@ public class FirstRunMiddleware
         var isStaticFile = path.StartsWith("/css", StringComparison.OrdinalIgnoreCase)
                         || path.StartsWith("/js", StringComparison.OrdinalIgnoreCase)
                         || path.StartsWith("/lib", StringComparison.OrdinalIgnoreCase)
+                        || path.StartsWith("/i18n/", StringComparison.OrdinalIgnoreCase)
                         || path.EndsWith(".ico", StringComparison.OrdinalIgnoreCase);
 
         if (!isSetupPath && !isStaticFile && !HealthEndpoints.IsHealthRequest(context.Request.Path)

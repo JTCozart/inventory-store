@@ -14,6 +14,7 @@ public class TrayApplicationContext : ApplicationContext
     private readonly TunnelService _tunnel;
     private readonly NotifyIcon _notifyIcon;
     private readonly SynchronizationContext _uiContext;
+    private readonly System.Globalization.CultureInfo _language = System.Globalization.CultureInfo.CurrentUICulture;
 
     private ToolStripMenuItem _tunnelUrlItem = null!;
 
@@ -48,19 +49,19 @@ public class TrayApplicationContext : ApplicationContext
     {
         var menu = new ContextMenuStrip();
 
-        menu.Items.Add("Open Inventory Store", null, (_, _) => OpenBrowser());
+        menu.Items.Add(T("Open Inventory Store"), null, (_, _) => OpenBrowser());
         menu.Items.Add(new ToolStripSeparator());
 
-        var networkItem = new ToolStripMenuItem($"Network: http://{localIp}:{Port}") { Enabled = false };
+        var networkItem = new ToolStripMenuItem(T("Network: {0}", $"http://{localIp}:{Port}")) { Enabled = false };
         menu.Items.Add(networkItem);
 
-        _tunnelUrlItem = new ToolStripMenuItem("Tunnel: not running") { Enabled = false };
+        _tunnelUrlItem = new ToolStripMenuItem(T("Tunnel: not running")) { Enabled = false };
         menu.Items.Add(_tunnelUrlItem);
 
         menu.Items.Add(new ToolStripSeparator());
-        menu.Items.Add("Reset Admin Password", null, (_, _) => ResetAdminPassword());
+        menu.Items.Add(T("Reset Admin Password"), null, (_, _) => ResetAdminPassword());
         menu.Items.Add(new ToolStripSeparator());
-        menu.Items.Add("Exit", null, (_, _) => ExitApplication());
+        menu.Items.Add(T("Exit"), null, (_, _) => ExitApplication());
 
         return menu;
     }
@@ -69,6 +70,8 @@ public class TrayApplicationContext : ApplicationContext
     {
         _uiContext.Post(_ =>
         {
+            // The callback runs with the language of whoever changed the tunnel.
+            System.Globalization.CultureInfo.CurrentUICulture = _language;
             switch (_tunnel.State)
             {
                 case TunnelService.TunnelState.Running:
@@ -76,25 +79,25 @@ public class TrayApplicationContext : ApplicationContext
                     _tunnelUrlItem.Enabled = true;
                     _tunnelUrlItem.Click  -= CopyTunnelUrl;
                     _tunnelUrlItem.Click  += CopyTunnelUrl;
-                    _notifyIcon.Text = $"Inventory Store - Tunnel active";
-                    _notifyIcon.ShowBalloonTip(4000, "Tunnel Active",
-                        $"Remote access: {_tunnel.PublicUrl}", ToolTipIcon.Info);
+                    _notifyIcon.Text = T("Inventory Store - Tunnel active");
+                    _notifyIcon.ShowBalloonTip(4000, T("Tunnel Active"),
+                        T("Remote access: {0}", _tunnel.PublicUrl), ToolTipIcon.Info);
                     break;
                 case TunnelService.TunnelState.Stopped:
-                    _tunnelUrlItem.Text    = "Tunnel: not running";
+                    _tunnelUrlItem.Text    = T("Tunnel: not running");
                     _tunnelUrlItem.Enabled = false;
                     _notifyIcon.Text = $"Inventory Store - {NetworkUtility.GetLocalIpAddress()}:{Port}";
                     break;
                 case TunnelService.TunnelState.Downloading:
-                    _tunnelUrlItem.Text    = "Tunnel: downloading cloudflared…";
+                    _tunnelUrlItem.Text    = T("Tunnel: downloading cloudflared…");
                     _tunnelUrlItem.Enabled = false;
                     break;
                 case TunnelService.TunnelState.Starting:
-                    _tunnelUrlItem.Text    = "Tunnel: starting…";
+                    _tunnelUrlItem.Text    = T("Tunnel: starting…");
                     _tunnelUrlItem.Enabled = false;
                     break;
                 case TunnelService.TunnelState.Error:
-                    _tunnelUrlItem.Text    = $"Tunnel error: {_tunnel.Error}";
+                    _tunnelUrlItem.Text    = T("Tunnel error: {0}", _tunnel.Error);
                     _tunnelUrlItem.Enabled = false;
                     break;
             }
@@ -122,7 +125,7 @@ public class TrayApplicationContext : ApplicationContext
         catch
         {
             MessageBox.Show(
-                $"Could not open browser.\r\nLocal: http://localhost:{Port}\r\nNetwork: http://{NetworkUtility.GetLocalIpAddress()}:{Port}",
+                T("Could not open browser.") + "\r\n" + T("Local: {0}", $"http://localhost:{Port}") + "\r\n" + T("Network: {0}", $"http://{NetworkUtility.GetLocalIpAddress()}:{Port}"),
                 "Inventory Store", MessageBoxButtons.OK, MessageBoxIcon.Information);
         }
     }
@@ -138,13 +141,13 @@ public class TrayApplicationContext : ApplicationContext
             var authService = scope.ServiceProvider.GetRequiredService<IUserAuthService>();
             var username = authService.ResetAdminPasswordAsync(form.NewPassword).GetAwaiter().GetResult();
 
-            MessageBox.Show($"Password for '{username}' has been reset successfully.",
-                "Password Reset", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            MessageBox.Show(T("Password for '{0}' has been reset successfully.", username),
+                T("Password Reset"), MessageBoxButtons.OK, MessageBoxIcon.Information);
         }
         catch (Exception ex)
         {
-            MessageBox.Show($"Failed to reset password: {ex.Message}",
-                "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            MessageBox.Show(T("Failed to reset password: {0}", ex.Message),
+                T("Error"), MessageBoxButtons.OK, MessageBoxIcon.Error);
         }
     }
 

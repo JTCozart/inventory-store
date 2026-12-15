@@ -1,24 +1,24 @@
 @page
 @model InventoryStore.App.Pages.Inventory.IndexModel
 @{
-    ViewData["Title"] = "Inventory";
+    ViewData["Title"] = T("Inventory");
     ViewData["ActivePage"] = "Inventory";
     var canWrite = User.IsInRole("Admin") || User.IsInRole("Manager");
 }
 
-<div class="d-flex justify-content-between align-items-center mb-4">
-    <h1 class="h3 mb-0">Inventory</h1>
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
+    <h1 class="h3 mb-0">@T("Inventory")</h1>
     @if (canWrite)
     {
         <div class="d-flex gap-2">
             <button type="button" class="btn btn-outline-secondary" onclick="openMetadataExplorer()">
-                <i class="bi bi-database me-1"></i> Metadata
+                <i class="bi bi-database me-1"></i> @T("Metadata")
             </button>
             <button type="button" class="btn btn-outline-secondary" data-bs-toggle="modal" data-bs-target="#importModal">
-                <i class="bi bi-upload me-1"></i> Import
+                <i class="bi bi-upload me-1"></i> @T("Import")
             </button>
             <button type="button" class="btn btn-primary" onclick="openAddItemModal()">
-                <i class="bi bi-plus-lg me-1"></i> Add Item
+                <i class="bi bi-plus-lg me-1"></i> @T("Add Item")
             </button>
         </div>
     }
@@ -39,13 +39,13 @@
     <div class="card-body py-2">
         <form method="get" class="d-flex gap-2 flex-wrap">
             <input type="search" id="inv-q" name="q" value="@Model.Query" class="form-control"
-                   style="max-width: 300px" placeholder="Search by name, SKU, location, category..."
+                   style="max-width: 300px" placeholder="@T("Search by name, SKU, location, category...")"
                    oninput="filterInventoryRows(this.value)" />
             @if (Model.Categories.Any())
             {
                 <select name="category" class="form-select" style="max-width: 180px"
                         onchange="this.form.submit()">
-                    <option value="">All Categories</option>
+                    <option value="">@T("All Categories")</option>
                     @foreach (var cat in Model.Categories)
                     {
                         <option value="@cat.Id" selected="@(Model.CategoryFilter == cat.Id)">@cat.Name</option>
@@ -67,7 +67,7 @@
 {
     <div class="text-center py-5 text-muted">
         <i class="bi bi-inbox display-4"></i>
-        <p class="mt-2">No items found. <a href="#" onclick="openAddItemModal();return false;">Add your first item.</a></p>
+        <p class="mt-2">@T("No items found.") <a href="#" onclick="openAddItemModal();return false;">@T("Add your first item.")</a></p>
     </div>
 }
 else
@@ -77,16 +77,16 @@ else
             <table class="table table-hover mb-0">
                 <thead class="table-light">
                     <tr>
-                        <th class="sortable">Name</th>
-                        <th class="sortable d-none d-md-table-cell">Type</th>
-                        <th class="sortable d-none d-md-table-cell">Category</th>
-                        <th class="sortable d-none d-lg-table-cell">SKU</th>
-                        <th class="sortable d-none d-lg-table-cell">Location</th>
-                        <th class="text-end sortable d-none d-lg-table-cell">Qty</th>
-                        <th class="text-end sortable">Available</th>
-                        <th class="text-end sortable d-none d-lg-table-cell">Min</th>
-                        <th class="sortable d-none d-md-table-cell">Expiry</th>
-                        <th class="sortable">Status</th>
+                        <th class="sortable">@T("Name")</th>
+                        <th class="sortable d-none d-md-table-cell">@T("Type")</th>
+                        <th class="sortable d-none d-md-table-cell">@T("Category")</th>
+                        <th class="sortable d-none d-lg-table-cell">@T("SKU")</th>
+                        <th class="sortable d-none d-lg-table-cell">@T("Location")</th>
+                        <th class="text-end sortable d-none d-lg-table-cell">@T("Qty")</th>
+                        <th class="text-end sortable">@T("Available")</th>
+                        <th class="text-end sortable d-none d-lg-table-cell">@T("Min")</th>
+                        <th class="sortable d-none d-md-table-cell">@T("Expiry")</th>
+                        <th class="sortable">@T("Status")</th>
                         <th></th>
                     </tr>
                 </thead>
@@ -105,7 +105,7 @@ else
                                             var img = InventoryStore.App.Modules.GhsPictograms.ImagePath(p);
                                             if (img is not null)
                                             {
-                                                <img src="@img" alt="@p" title="@p" width="22" height="22" class="ghs-pictogram" />
+                                                <img src="@img" alt="@T(p)" title="@T(p)" width="22" height="22" class="ghs-pictogram" />
                                             }
                                         }
                                     }
@@ -114,15 +114,15 @@ else
                             <td class="d-none d-md-table-cell">
                                 @if (item.ItemType == InventoryStore.Domain.Enums.ItemType.Reusable)
                                 {
-                                    <span class="badge bg-info">Reusable</span>
+                                    <span class="badge bg-info">@T("Reusable")</span>
                                 }
                                 else if (item.ItemType == InventoryStore.Domain.Enums.ItemType.Kit)
                                 {
-                                    <span class="badge bg-dark">Kit</span>
+                                    <span class="badge bg-dark">@T("Kit")</span>
                                 }
                                 else
                                 {
-                                    <span class="badge bg-secondary">Consumable</span>
+                                    <span class="badge bg-secondary">@T("Consumable")</span>
                                 }
                             </td>
                             <td class="text-muted small d-none d-md-table-cell">
@@ -145,15 +145,15 @@ else
                                         var daysLeft = item.ExpiryDate.Value.DayNumber - today.DayNumber;
                                         if (daysLeft < 0)
                                         {
-                                            <span class="badge bg-danger">Expired</span>
+                                            <span class="badge bg-danger">@T("Expired")</span>
                                         }
                                         else if (daysLeft <= 30)
                                         {
-                                            <span class="badge bg-warning text-dark">Exp @item.ExpiryDate.Value.ToString("MMM d")</span>
+                                            <span class="badge bg-warning text-dark">@T("Exp {0}", DayMonth(item.ExpiryDate.Value))</span>
                                         }
                                         else
                                         {
-                                            <text>@item.ExpiryDate.Value.ToString("MMM d, yyyy")</text>
+                                            <text>@ShortDate(item.ExpiryDate.Value)</text>
                                         }
                                     }
                                     else { <text>-</text> }
@@ -162,19 +162,19 @@ else
                             <td>
                                 @if (item.IsLowStock)
                                 {
-                                    <span class="badge bg-warning text-dark">Low Stock</span>
+                                    <span class="badge bg-warning text-dark">@T("Low Stock")</span>
                                 }
                                 else if (item.LostCount > 0)
                                 {
-                                    <span class="badge bg-danger">Lost</span>
+                                    <span class="badge bg-danger">@T("Lost")</span>
                                 }
                                 else if (item.CheckedOutCount > 0)
                                 {
-                                    <span class="badge bg-info text-dark">Out</span>
+                                    <span class="badge bg-info text-dark">@T("Out")</span>
                                 }
                                 else
                                 {
-                                    <span class="badge bg-success">OK</span>
+                                    <span class="badge bg-success">@T("OK")</span>
                                 }
                             </td>
                                 @if (canWrite)
@@ -183,8 +183,8 @@ else
                                     <button type="button" class="btn btn-sm btn-outline-danger"
                                             data-item-id="@item.Id" data-item-name="@item.Name"
                                             onclick="confirmDelete(this)"
-                                            title="Delete @item.Name"
-                                            aria-label="Delete @item.Name">
+                                            title="@T("Delete {0}", item.Name)"
+                                            aria-label="@T("Delete {0}", item.Name)">
                                         <i class="bi bi-trash"></i>
                                     </button>
                                 </td>
@@ -202,10 +202,10 @@ else
             <span id="inv-pg-range"></span>
             <div class="d-flex align-items-center gap-1">
                 <select class="form-select form-select-sm py-0" style="width:auto" onchange="pgSz('inv-pg',this.value)">
-                    <option value="5">5 / page</option>
-                    <option value="10" selected>10 / page</option>
-                    <option value="50">50 / page</option>
-                    <option value="100">100 / page</option>
+                    <option value="5">@T("{0} / page", 5)</option>
+                    <option value="10" selected>@T("{0} / page", 10)</option>
+                    <option value="50">@T("{0} / page", 50)</option>
+                    <option value="100">@T("{0} / page", 100)</option>
                 </select>
                 <button class="btn btn-sm btn-outline-secondary py-0 px-2" id="inv-pg-prev" onclick="pgGo('inv-pg',-1)">&#8249;</button>
                 <span class="px-1" id="inv-pg-lbl"></span>
@@ -216,14 +216,14 @@ else
     <div class="text-muted small mt-2 d-flex align-items-center gap-2">
         @if (Model.IsFiltered && Model.Items.Count() != Model.TotalCount)
         {
-            <span>Showing <strong>@Model.Items.Count()</strong> of <strong>@Model.TotalCount</strong> items</span>
+            <span>@THtml("Showing <strong>{0}</strong> of <strong>{1}</strong> items", Model.Items.Count(), Model.TotalCount)</span>
             <a href="/Inventory" class="badge bg-secondary text-decoration-none">
-                <i class="bi bi-x me-1"></i>Clear filters
+                <i class="bi bi-x me-1"></i>@T("Clear filters")
             </a>
         }
         else
         {
-            <span>@Model.Items.Count() item@(Model.Items.Count() == 1 ? "" : "s")</span>
+            <span>@Tn(Model.Items.Count(), "{0} item", "{0} items")</span>
         }
     </div>
 }
@@ -235,24 +235,24 @@ else
     <div class="modal-dialog">
         <div class="modal-content">
             <div class="modal-header">
-                <h5 class="modal-title"><i class="bi bi-upload me-2"></i>Import from CSV</h5>
+                <h5 class="modal-title"><i class="bi bi-upload me-2"></i>@T("Import from CSV")</h5>
                 <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
             </div>
             <form method="post" asp-page-handler="ImportCsv" enctype="multipart/form-data">
                 <div class="modal-body">
                     <p class="text-muted small mb-3">
-                        CSV columns (header row required):<br/>
-                        <code>Type, Name, Quantity, MinimumQuantity, SKU, Location, Category, Description, ScanWarning</code><br/>
-                        Type must be <strong>Consumable</strong> or <strong>Reusable</strong>. Categories are created automatically if they don't exist.
+                        @T("CSV columns (header row required):")<br/>
+                        <code>Type, Name, Quantity, MinimumQuantity, SKU, Location, Category, ExpiryDate, Description, ScanWarning, Tags</code><br/>
+                        @THtml("Type must be <strong>Consumable</strong> or <strong>Reusable</strong>.") @T("Categories are created automatically if they don't exist.")
                     </p>
                     <div class="mb-3">
-                        <label class="form-label">CSV File <span class="text-danger">*</span></label>
+                        <label class="form-label">@T("CSV File") <span class="text-danger">*</span></label>
                         <input type="file" name="csvFile" class="form-control" accept=".csv,text/csv" required />
                     </div>
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
-                    <button type="submit" class="btn btn-primary">Import</button>
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">@T("Cancel")</button>
+                    <button type="submit" class="btn btn-primary">@T("Import")</button>
                 </div>
             </form>
         </div>
@@ -264,7 +264,7 @@ else
     <div class="modal-dialog modal-lg modal-dialog-scrollable">
         <div class="modal-content">
             <div class="modal-header">
-                <h5 class="modal-title"><i class="bi bi-plus-lg me-2"></i>Add Inventory Item</h5>
+                <h5 class="modal-title"><i class="bi bi-plus-lg me-2"></i>@T("Add Inventory Item")</h5>
                 <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
             </div>
             <div class="modal-body">
@@ -275,11 +275,11 @@ else
                 <div id="add-form">
                     <div class="row g-3">
                         <div class="col-12">
-                            <label class="form-label">Name <span class="text-danger">*</span></label>
+                            <label class="form-label">@T("Name") <span class="text-danger">*</span></label>
                             <input type="text" id="add-name" class="form-control" />
                         </div>
                         <div class="col-12">
-                            <label class="form-label">Item Type <span class="text-danger">*</span></label>
+                            <label class="form-label">@T("Item Type") <span class="text-danger">*</span></label>
                             @{ var typeColClass = Model.KitsEnabled ? "col-sm-4" : "col-sm-6"; }
                             <div class="row g-2">
                                 <div class="@typeColClass">
@@ -287,8 +287,8 @@ else
                                     <label class="type-option" for="add-type-consumable">
                                         <i class="bi bi-box"></i>
                                         <div>
-                                            <div class="fw-semibold">Consumable</div>
-                                            <div class="text-muted small">Stock is depleted when used</div>
+                                            <div class="fw-semibold">@T("Consumable")</div>
+                                            <div class="text-muted small">@T("Stock is depleted when used")</div>
                                         </div>
                                     </label>
                                 </div>
@@ -297,8 +297,8 @@ else
                                     <label class="type-option" for="add-type-reusable">
                                         <i class="bi bi-arrow-repeat"></i>
                                         <div>
-                                            <div class="fw-semibold">Reusable</div>
-                                            <div class="text-muted small">Checked out and returned</div>
+                                            <div class="fw-semibold">@T("Reusable")</div>
+                                            <div class="text-muted small">@T("Checked out and returned")</div>
                                         </div>
                                     </label>
                                 </div>
@@ -309,8 +309,8 @@ else
                                         <label class="type-option" for="add-type-kit">
                                             <i class="bi bi-box-seam"></i>
                                             <div>
-                                                <div class="fw-semibold">Kit</div>
-                                                <div class="text-muted small">Bundles other items together</div>
+                                                <div class="fw-semibold">@T("Kit")</div>
+                                                <div class="text-muted small">@T("Bundles other items together")</div>
                                             </div>
                                         </label>
                                     </div>
@@ -320,25 +320,25 @@ else
                                 <div class="form-check form-switch">
                                     <input class="form-check-input" type="checkbox" id="add-kit-allow-partial" />
                                     <label class="form-check-label" for="add-kit-allow-partial">
-                                        Allow checking out / using a partial kit when some items are short
+                                        @T("Allow checking out / using a partial kit when some items are short")
                                     </label>
                                 </div>
-                                <div class="form-text"><i class="bi bi-info-circle me-1"></i>Save the kit first, then add items to it from its Edit screen.</div>
+                                <div class="form-text"><i class="bi bi-info-circle me-1"></i>@T("Save the kit first, then add items to it from its Edit screen.")</div>
                             </div>
                         </div>
                         <div class="col-md-6">
-                            <label class="form-label" id="add-quantity-label">In Stock <span class="text-danger">*</span></label>
+                            <label class="form-label" id="add-quantity-label">@T("In Stock") <span class="text-danger">*</span></label>
                             <input type="number" id="add-quantity" class="form-control" value="0" min="0" />
                         </div>
                         <div class="col-md-6">
-                            <label class="form-label">Minimum Quantity <span class="text-muted small">(low-stock alert)</span></label>
+                            <label class="form-label">@T("Minimum Quantity") <span class="text-muted small">@T("(low-stock alert)")</span></label>
                             <input type="number" id="add-min-quantity" class="form-control" value="0" min="0" />
                         </div>
                         <div class="col-md-6">
-                            <label class="form-label">SKU / Barcode</label>
+                            <label class="form-label">@T("SKU / Barcode")</label>
                             <div class="input-group">
-                                <input type="text" id="add-sku" class="form-control" placeholder="Scan or type" />
-                                <button type="button" class="btn btn-outline-secondary" id="add-sku-scan-btn" title="Scan barcode">
+                                <input type="text" id="add-sku" class="form-control" placeholder="@T("Scan or type")" />
+                                <button type="button" class="btn btn-outline-secondary" id="add-sku-scan-btn" title="@T("Scan barcode")">
                                     <i class="bi bi-upc-scan"></i>
                                 </button>
                             </div>
@@ -347,15 +347,15 @@ else
                                     <video id="add-sku-scanner-video" autoplay muted playsinline></video>
                                 </div>
                                 <div class="d-flex gap-2 mt-1">
-                                    <small class="text-muted flex-grow-1" id="add-sku-scan-hint">Point the camera at the barcode</small>
-                                    <button type="button" class="btn btn-sm btn-outline-danger" id="add-sku-scan-cancel">Cancel</button>
+                                    <small class="text-muted flex-grow-1" id="add-sku-scan-hint">@T("Point the camera at the barcode")</small>
+                                    <button type="button" class="btn btn-sm btn-outline-danger" id="add-sku-scan-cancel">@T("Cancel")</button>
                                 </div>
                             </div>
                             <input type="file" id="add-sku-capture-input" accept="image/*" capture="environment" class="d-none" />
                             <div class="mt-1 d-flex align-items-center gap-2">
                                 <button type="button" class="btn btn-sm btn-outline-primary"
                                         onclick="openUpcLookup('add-sku','add-name','add-is-matched','add-metadata-source','add-match-badge')">
-                                    <i class="bi bi-search me-1"></i>Lookup Product
+                                    <i class="bi bi-search me-1"></i>@T("Lookup Product")
                                 </button>
                                 <span id="add-match-badge" class="badge d-none"></span>
                             </div>
@@ -363,62 +363,62 @@ else
                             <input type="hidden" id="add-metadata-source" value="" />
                         </div>
                         <div class="col-md-6">
-                            <label class="form-label">Location</label>
-                            <input type="text" id="add-location" class="form-control" placeholder="e.g. Shelf A3, Bin 12"
+                            <label class="form-label">@T("Location")</label>
+                            <input type="text" id="add-location" class="form-control" placeholder="@T("e.g. Shelf A3, Bin 12")"
                                    list="add-location-list" autocomplete="off" />
                             <datalist id="add-location-list"></datalist>
                         </div>
                         <div class="col-md-6">
-                            <label class="form-label">Category</label>
+                            <label class="form-label">@T("Category")</label>
                             <div class="d-flex gap-2">
                                 <select id="add-category" class="form-select"></select>
-                                <button type="button" class="btn btn-outline-secondary" id="add-new-cat-btn" title="Create new category">
+                                <button type="button" class="btn btn-outline-secondary" id="add-new-cat-btn" title="@T("Create new category")">
                                     <i class="bi bi-plus-lg"></i>
                                 </button>
                             </div>
                             <div id="add-new-cat-form" class="mt-2 border rounded p-2 d-none">
                                 <div class="mb-2">
-                                    <label class="form-label small mb-1">Name <span class="text-danger">*</span></label>
-                                    <input type="text" id="add-new-cat-name" class="form-control form-control-sm" placeholder="Category name" />
+                                    <label class="form-label small mb-1">@T("Name") <span class="text-danger">*</span></label>
+                                    <input type="text" id="add-new-cat-name" class="form-control form-control-sm" placeholder="@T("Category name")" />
                                 </div>
                                 <div class="mb-2">
-                                    <label class="form-label small mb-1">Color <span class="text-muted small">(optional)</span></label>
+                                    <label class="form-label small mb-1">@T("Color") <span class="text-muted small">@T("(optional)")</span></label>
                                     <input type="hidden" id="add-new-cat-color" value="" />
                                     <div class="d-flex flex-wrap gap-1" id="add-new-cat-swatches"></div>
                                 </div>
                                 <div class="d-flex gap-2">
-                                    <button type="button" class="btn btn-sm btn-primary" id="add-new-cat-save">Create</button>
-                                    <button type="button" class="btn btn-sm btn-outline-secondary" id="add-new-cat-cancel">Cancel</button>
+                                    <button type="button" class="btn btn-sm btn-primary" id="add-new-cat-save">@T("Create")</button>
+                                    <button type="button" class="btn btn-sm btn-outline-secondary" id="add-new-cat-cancel">@T("Cancel")</button>
                                 </div>
                                 <div id="add-new-cat-error" class="text-danger small mt-1 d-none"></div>
                             </div>
                         </div>
                         <div class="col-12">
-                            <label class="form-label">Tags <span class="text-muted small">(type to search, Enter to add)</span></label>
+                            <label class="form-label">@T("Tags") <span class="text-muted small">@T("(type to search, Enter to add)")</span></label>
                             <div id="add-tags"></div>
                         </div>
                         <div class="col-md-6" id="add-expiry-col">
-                            <label class="form-label">Expiry Date <span class="text-muted small">(optional)</span></label>
+                            <label class="form-label">@T("Expiry Date") <span class="text-muted small">@T("(optional)")</span></label>
                             <input type="date" id="add-expiry" class="form-control" />
                         </div>
                         <div class="col-12">
-                            <label class="form-label">Scan Warning <span class="text-muted small">(shown when this item is scanned)</span></label>
-                            <input type="text" id="add-scan-warning" class="form-control" placeholder="e.g. Requires PPE, Handle with care" />
+                            <label class="form-label">@T("Scan Warning") <span class="text-muted small">@T("(shown when this item is scanned)")</span></label>
+                            <input type="text" id="add-scan-warning" class="form-control" placeholder="@T("e.g. Requires PPE, Handle with care")" />
                         </div>
                         <div class="col-12">
-                            <label class="form-label">Description</label>
+                            <label class="form-label">@T("Description")</label>
                             <textarea id="add-description" class="form-control" rows="3"></textarea>
                         </div>
                         <div class="col-12 d-none" id="add-sds-section">
                             <hr class="my-1" />
-                            <label class="form-label">Safety Data Sheet <span class="text-muted small">(optional)</span></label>
+                            <label class="form-label">@T("Safety Data Sheet") <span class="text-muted small">@T("(optional)")</span></label>
                             <div class="input-group">
-                                <input type="text" id="add-sds-name" class="form-control" placeholder="Chemical name, e.g. Acetone" />
+                                <input type="text" id="add-sds-name" class="form-control" placeholder="@T("Chemical name, e.g. Acetone")" />
                                 <button type="button" class="btn btn-outline-warning" id="add-sds-lookup-btn" onclick="lookupAddSds()">
-                                    <i class="bi bi-eyedropper me-1"></i>Look up SDS
+                                    <i class="bi bi-eyedropper me-1"></i>@T("Look up SDS")
                                 </button>
                             </div>
-                            <div class="form-text">Searches PubChem; the hazard data is attached to the item when you save.</div>
+                            <div class="form-text">@T("Searches PubChem; the hazard data is attached to the item when you save.")</div>
                             <div id="add-sds-status" class="small mb-1"></div>
                             <div id="add-sds-result"></div>
                         </div>
@@ -426,8 +426,8 @@ else
                 </div>
             </div>
             <div class="modal-footer">
-                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
-                <button type="button" class="btn btn-primary" id="add-save-btn" onclick="saveAddItem()">Save</button>
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">@T("Cancel")</button>
+                <button type="button" class="btn btn-primary" id="add-save-btn" onclick="saveAddItem()">@T("Save")</button>
             </div>
         </div>
     </div>
@@ -438,9 +438,9 @@ else
     <div class="modal-dialog modal-xl modal-dialog-scrollable">
         <div class="modal-content">
             <div class="modal-header">
-                <h5 class="modal-title"><i class="bi bi-database me-2"></i>Product Metadata</h5>
+                <h5 class="modal-title"><i class="bi bi-database me-2"></i>@T("Product Metadata")</h5>
                 <div class="ms-auto d-flex gap-2 align-items-center">
-                    <button type="button" class="btn btn-sm btn-outline-secondary" onclick="loadMetadataExplorer()" title="Reload list">
+                    <button type="button" class="btn btn-sm btn-outline-secondary" onclick="loadMetadataExplorer()" title="@T("Reload list")">
                         <i class="bi bi-arrow-clockwise"></i>
                     </button>
                     <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
@@ -448,15 +448,15 @@ else
             </div>
             <div class="modal-body">
                 <p class="text-muted small">
-                    Cached product info fetched from barcode lookups. <strong>Refresh</strong> re-fetches from the source API;
-                    <strong>delete</strong> unlinks it from any items and removes it from storage.
+                    @T("Cached product info fetched from barcode lookups.")
+                    @THtml("<strong>Refresh</strong> re-fetches from the source API; <strong>delete</strong> unlinks it from any items and removes it from storage.")
                 </p>
                 <div id="md-explorer-loading" class="text-center py-5">
                     <div class="spinner-border text-primary" role="status"></div>
                 </div>
                 <div id="md-explorer-empty" class="text-center py-5 text-muted d-none">
                     <i class="bi bi-database display-6 d-block mb-2 opacity-50"></i>
-                    No stored metadata yet. It is created automatically when you look up a barcode.
+                    @T("No stored metadata yet.") @T("It is created automatically when you look up a barcode.")
                 </div>
                 <div id="md-explorer-error" class="alert alert-danger d-none"></div>
                 <div id="md-explorer-table-wrap" class="table-responsive d-none">
@@ -465,15 +465,15 @@ else
                             <tr>
                                 <th style="width:96px"></th>
                                 <th style="width:48px"></th>
-                                <th>Barcode</th>
-                                <th>Source</th>
-                                <th>Name</th>
-                                <th>Brand</th>
-                                <th>Category</th>
-                                <th>Size</th>
-                                <th>Weight</th>
-                                <th class="text-end">Linked</th>
-                                <th class="text-nowrap">Fetched</th>
+                                <th>@T("Barcode")</th>
+                                <th>@T("Source")</th>
+                                <th>@T("Name")</th>
+                                <th>@T("Brand")</th>
+                                <th>@T("Category")</th>
+                                <th>@T("Size")</th>
+                                <th>@T("Weight")</th>
+                                <th class="text-end">@T("Linked")</th>
+                                <th class="text-nowrap">@T("Fetched")</th>
                             </tr>
                         </thead>
                         <tbody id="md-explorer-tbody"></tbody>
@@ -481,7 +481,7 @@ else
                 </div>
             </div>
             <div class="modal-footer">
-                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">@T("Close")</button>
             </div>
         </div>
     </div>
@@ -492,17 +492,17 @@ else
     <div class="modal-dialog modal-sm">
         <div class="modal-content">
             <div class="modal-header">
-                <h5 class="modal-title">Delete Item</h5>
+                <h5 class="modal-title">@T("Delete Item")</h5>
                 <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
             </div>
             <div class="modal-body">
-                <p>Delete <strong id="deleteItemName"></strong>? This cannot be undone.</p>
+                <p>@THtml("Delete {0}? This cannot be undone.", Html.Raw("<strong id=\"deleteItemName\"></strong>"))</p>
             </div>
             <div class="modal-footer">
-                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">@T("Cancel")</button>
                 <form method="post" asp-page-handler="Delete" id="deleteForm">
                     <input type="hidden" name="id" id="deleteItemId" />
-                    <button type="submit" class="btn btn-danger">Delete</button>
+                    <button type="submit" class="btn btn-danger">@T("Delete")</button>
                 </form>
             </div>
         </div>
@@ -574,31 +574,31 @@ async function lookupAddSds() {
     var btn = document.getElementById('add-sds-lookup-btn');
     _addSdsName = null;
     result.innerHTML = '';
-    if (!name) { status.innerHTML = '<span class="text-danger">Enter a chemical name first.</span>'; return; }
+    if (!name) { status.innerHTML = '<span class="text-danger">' + t('Enter a chemical name first.') + '</span>'; return; }
     btn.disabled = true;
-    status.innerHTML = '<span class="text-muted"><span class="spinner-border spinner-border-sm me-1"></span>Searching PubChem…</span>';
+    status.innerHTML = '<span class="text-muted"><span class="spinner-border spinner-border-sm me-1"></span>' + t('Searching PubChem…') + '</span>';
     try {
         var res = await fetch('/api/sds/lookup?itemId=0&name=' + encodeURIComponent(name));
-        if (!res.ok) { status.innerHTML = '<span class="text-danger">Lookup failed.</span>'; return; }
+        if (!res.ok) { status.innerHTML = '<span class="text-danger">' + t('Lookup failed.') + '</span>'; return; }
         var data = await res.json();
         if (!data.success) {
-            var html = '<span class="text-warning">' + escHtml(data.error || 'No data found.') + '</span>';
+            var html = '<span class="text-warning">' + escHtml(data.error || t('No data found.')) + '</span>';
             if (data.suggestions && data.suggestions.length) {
-                html += '<div class="mt-1"><span class="text-muted">Did you mean:</span> ' +
+                html += '<div class="mt-1"><span class="text-muted">' + t('Did you mean:') + '</span> ' +
                     data.suggestions.map(function (s) {
                         return '<button type="button" class="btn btn-sm btn-outline-secondary me-1 mb-1" data-name="' + escHtml(s) + '" onclick="addSdsSuggest(this.dataset.name)">' + escHtml(s) + '</button>';
                     }).join('') + '</div>';
             } else {
-                html += '<div class="text-muted small mt-1">Try a chemical name rather than a brand or product name.</div>';
+                html += '<div class="text-muted small mt-1">' + t('Try a chemical name rather than a brand or product name.') + '</div>';
             }
             status.innerHTML = html;
             return;
         }
         _addSdsName = name;
-        status.innerHTML = '<span class="text-success"><i class="bi bi-check-lg me-1"></i>Found. Will attach when you save.</span>';
+        status.innerHTML = '<span class="text-success"><i class="bi bi-check-lg me-1"></i>' + t('Found. Will attach when you save.') + '</span>';
         result.innerHTML = (data.sheets || []).map(sdsCardHtml).join('');
     } catch {
-        status.innerHTML = '<span class="text-danger">Network error.</span>';
+        status.innerHTML = '<span class="text-danger">' + t('Network error.') + '</span>';
     } finally { btn.disabled = false; }
 }
 
@@ -639,7 +639,7 @@ async function openAddItemModal() {
         if (res.ok) {
             const data = await res.json();
             const sel = document.getElementById('add-category');
-            sel.innerHTML = '<option value="">— None —</option>' +
+            sel.innerHTML = '<option value="">' + t('— None —') + '</option>' +
                 (data.categories || []).map(c => `<option value="${c.id}">${escHtml(c.name)}</option>`).join('');
             const dl = document.getElementById('add-location-list');
             dl.innerHTML = (data.locations || []).map(l => `<option value="${escHtml(l)}"></option>`).join('');
@@ -648,13 +648,13 @@ async function openAddItemModal() {
         } else {
             const alertEl = document.getElementById('add-alert');
             alertEl.className = 'alert alert-warning mb-3';
-            alertEl.textContent = 'Could not load categories. You can still save the item.';
+            alertEl.textContent = t('Could not load categories. You can still save the item.');
             alertEl.classList.remove('d-none');
         }
     } catch {
         const alertEl = document.getElementById('add-alert');
         alertEl.className = 'alert alert-warning mb-3';
-        alertEl.textContent = 'Could not load categories. You can still save the item.';
+        alertEl.textContent = t('Could not load categories. You can still save the item.');
         alertEl.classList.remove('d-none');
     }
 
@@ -668,7 +668,7 @@ function applyAddItemType() {
     var kitRadio = document.getElementById('add-type-kit');   // absent when the Kits module is off
     var isKit = kitRadio ? kitRadio.checked : false;
     document.getElementById('add-quantity-label').innerHTML =
-        (isReusable ? 'Total Quantity' : 'In Stock') + ' <span class="text-danger">*</span>';
+        (isReusable ? t('Total Quantity') : t('In Stock')) + ' <span class="text-danger">*</span>';
     // A kit holds no stock of its own — hide the quantity/expiry fields and show its options.
     document.getElementById('add-quantity').closest('.col-md-6').classList.toggle('d-none', isKit);
     document.getElementById('add-expiry-col').classList.toggle('d-none', isReusable || isKit);
@@ -715,7 +715,7 @@ function selectAddSwatch(btn) {
         var name = document.getElementById('add-new-cat-name').value.trim();
         var color = document.getElementById('add-new-cat-color').value;
         var errEl = document.getElementById('add-new-cat-error');
-        if (!name) { errEl.textContent = 'Name is required.'; errEl.classList.remove('d-none'); return; }
+        if (!name) { errEl.textContent = t('Name is required.'); errEl.classList.remove('d-none'); return; }
         this.disabled = true;
         errEl.classList.add('d-none');
         try {
@@ -734,10 +734,10 @@ function selectAddSwatch(btn) {
                 document.getElementById('add-new-cat-name').value = '';
                 document.getElementById('add-new-cat-color').value = '';
             } else {
-                errEl.textContent = await res.text() || 'Failed to create category.';
+                errEl.textContent = await res.text() || t('Failed to create category.');
                 errEl.classList.remove('d-none');
             }
-        } catch { errEl.textContent = 'Network error.'; errEl.classList.remove('d-none'); }
+        } catch { errEl.textContent = t('Network error.'); errEl.classList.remove('d-none'); }
         finally { this.disabled = false; }
     });
 }());
@@ -747,7 +747,7 @@ async function saveAddItem() {
     const alertEl = document.getElementById('add-alert');
     if (!name) {
         alertEl.className = 'alert alert-warning mb-3';
-        alertEl.textContent = 'Name is required.';
+        alertEl.textContent = t('Name is required.');
         alertEl.classList.remove('d-none');
         document.getElementById('add-name').focus();
         return;
@@ -786,16 +786,16 @@ async function saveAddItem() {
                 } catch {}
             }
             _addItemModal.hide();
-            showFlashToast('Item added.');
+            showFlashToast(t('Item added.'));
             location.reload();
         } else {
             alertEl.className = 'alert alert-danger mb-3';
-            alertEl.textContent = data.error || 'Failed to save item.';
+            alertEl.textContent = data.error || t('Failed to save item.');
             alertEl.classList.remove('d-none');
         }
     } catch {
         alertEl.className = 'alert alert-danger mb-3';
-        alertEl.textContent = 'Network error. Please try again.';
+        alertEl.textContent = t('Network error. Please try again.');
         alertEl.classList.remove('d-none');
     } finally { btn.disabled = false; }
 }
@@ -844,7 +844,7 @@ async function loadMetadataExplorer() {
         wrap.classList.remove('d-none');
     } catch {
         loading.classList.add('d-none');
-        errEl.textContent = 'Could not load metadata.';
+        errEl.textContent = t('Could not load metadata.');
         errEl.classList.remove('d-none');
     }
 }
@@ -854,11 +854,11 @@ function mdRowHtml(r) {
     var img = r.imageUrl
         ? `<img src="${escHtml(r.imageUrl)}" alt="" style="width:36px;height:36px;object-fit:contain;border-radius:4px" onerror="this.style.display='none'">`
         : '<i class="bi bi-image text-muted opacity-50"></i>';
-    var fetched = r.fetchedAt ? new Date(r.fetchedAt).toLocaleDateString() : '-';
+    var fetched = r.fetchedAt ? new Date(r.fetchedAt).toLocaleDateString(APP_LOCALE) : '-';
     return `<tr id="md-row-${r.id}">
         <td class="text-nowrap">
-            <button class="btn btn-sm btn-outline-primary" title="Refresh from source" onclick="mdRefresh(this)" data-id="${r.id}"><i class="bi bi-arrow-clockwise"></i></button>
-            <button class="btn btn-sm btn-outline-danger" title="Delete" onclick="mdDelete(this)" data-id="${r.id}" data-name="${escHtml(r.name || '')}"><i class="bi bi-trash"></i></button>
+            <button class="btn btn-sm btn-outline-primary" title="${escHtml(t('Refresh from source'))}" onclick="mdRefresh(this)" data-id="${r.id}"><i class="bi bi-arrow-clockwise"></i></button>
+            <button class="btn btn-sm btn-outline-danger" title="${escHtml(t('Delete'))}" onclick="mdDelete(this)" data-id="${r.id}" data-name="${escHtml(r.name || '')}"><i class="bi bi-trash"></i></button>
         </td>
         <td>${img}</td>
         <td class="text-muted small text-nowrap">${escHtml(r.barcode || '-')}</td>
@@ -884,14 +884,14 @@ async function mdRefresh(btn) {
         if (data.success && data.item) {
             var tr = document.getElementById('md-row-' + id);
             if (tr) tr.outerHTML = mdRowHtml(data.item);
-            showFlashToast('Metadata refreshed.');
+            showFlashToast(t('Metadata refreshed.'));
         } else {
-            showFlashToast(data.error || 'No data returned from the source.');
+            showFlashToast(data.error || t('No data returned from the source.'));
             btn.disabled = false;
             icon.classList.remove('spin');
         }
     } catch {
-        showFlashToast('Refresh failed.');
+        showFlashToast(t('Refresh failed.'));
         btn.disabled = false;
         icon.classList.remove('spin');
     }
@@ -903,7 +903,7 @@ function mdDelete(btn) {
         btn.dataset.armed = '1';
         btn.classList.remove('btn-outline-danger');
         btn.classList.add('btn-danger');
-        btn.innerHTML = '<i class="bi bi-exclamation-triangle me-1"></i>Confirm';
+        btn.innerHTML = '<i class="bi bi-exclamation-triangle me-1"></i>' + t('Confirm');
         btn._resetTimer = setTimeout(function () { mdDeleteReset(btn); }, 4000);
         return;
     }
@@ -927,19 +927,19 @@ async function mdDoDelete(btn) {
         if (data.success) {
             var tr = document.getElementById('md-row-' + id);
             if (tr) tr.remove();
-            var msg = data.unlinked > 0 ? `Deleted. Unlinked from ${data.unlinked} item(s).` : 'Deleted.';
+            var msg = data.unlinked > 0 ? tn(data.unlinked, 'Deleted. Unlinked from {0} item.', 'Deleted. Unlinked from {0} items.') : t('Deleted.');
             showFlashToast(msg);
             if (!document.querySelectorAll('#md-explorer-tbody tr').length) {
                 document.getElementById('md-explorer-table-wrap').classList.add('d-none');
                 document.getElementById('md-explorer-empty').classList.remove('d-none');
             }
         } else {
-            showFlashToast(data.error || 'Delete failed.');
+            showFlashToast(data.error || t('Delete failed.'));
             btn.disabled = false;
             mdDeleteReset(btn);
         }
     } catch {
-        showFlashToast('Delete failed.');
+        showFlashToast(t('Delete failed.'));
         btn.disabled = false;
         mdDeleteReset(btn);
     }

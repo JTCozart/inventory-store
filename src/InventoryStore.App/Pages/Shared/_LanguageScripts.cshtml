@@ -1,0 +1,6 @@
+@* Goes into the head of every page that has scripts, before all of them. *@
+@if (Texts.Current.Code != "en")
+{
+    <script src="/i18n/@(Texts.Current.Code).js?v=@Texts.CatalogVersion(Texts.Current.Code)"></script>
+}
+<script src="~/js/i18n.js" asp-append-version="true"></script>

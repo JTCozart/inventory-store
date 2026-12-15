@@ -49,7 +49,7 @@
                 '<span class="tag-input-pills d-flex flex-wrap gap-1"></span>' +
                 '<input type="text" class="tag-input-text border-0 flex-grow-1 p-0" ' +
                        'style="outline:none;background:transparent;min-width:80px" ' +
-                       'placeholder="Add a tag…" autocomplete="off" />' +
+                       'placeholder="' + escHtml(t('Add a tag…')) + '" autocomplete="off" />' +
             '</div>' +
             '<div class="tag-input-suggest position-absolute border rounded bg-body shadow-sm d-none" ' +
                  'style="z-index:1065;max-height:180px;overflow-y:auto;font-size:.875rem"></div>';
@@ -69,7 +69,7 @@
                     '" style="background:' + color + ';font-weight:500" data-tag="' + escHtml(name) + '">' +
                     escHtml(name) +
                     '<button type="button" class="btn-close ' + (DARK_TEXT[color] ? '' : 'btn-close-white ') +
-                        'ms-1" style="font-size:.55rem" aria-label="Remove ' + escHtml(name) + '"></button>' +
+                        'ms-1" style="font-size:.55rem" aria-label="' + escHtml(t('Remove {0}', name)) + '"></button>' +
                     '</span>';
             }).join('');
             pillsEl.querySelectorAll('.btn-close').forEach(function (b) {
@@ -114,8 +114,8 @@
             var exact = q && all.some(function (n) { return n.toLowerCase() === q; });
             if (q && !exact && !seen[q]) {
                 rows.push('<div class="px-2 py-1 text-primary tag-suggest-create" style="cursor:pointer;border-top:1px solid var(--bs-border-color)" ' +
-                    'data-name="' + escHtml(input.value.trim()) + '"><i class="bi bi-plus-lg me-1"></i>Create "' +
-                    escHtml(input.value.trim()) + '"</div>');
+                    'data-name="' + escHtml(input.value.trim()) + '"><i class="bi bi-plus-lg me-1"></i>' +
+                    t('Create "{0}"', escHtml(input.value.trim())) + '</div>');
             }
 
             if (!rows.length) { hideSuggest(); return; }

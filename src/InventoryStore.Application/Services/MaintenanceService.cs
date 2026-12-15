@@ -53,7 +53,7 @@ public class MaintenanceService : IMaintenanceService
     public async Task SaveScheduleAsync(SaveMaintenanceScheduleDto dto, int userId, string username)
     {
         var item = await _inventoryRepo.GetByIdAsync(dto.InventoryItemId)
-            ?? throw new KeyNotFoundException("Item not found.");
+            ?? throw new KeyNotFoundException(T("Item not found."));
 
         var existing = await _maintenanceRepo.GetScheduleAsync(dto.InventoryItemId);
         var schedule = existing ?? new MaintenanceSchedule { InventoryItemId = dto.InventoryItemId };
@@ -75,19 +75,19 @@ public class MaintenanceService : IMaintenanceService
         try
         {
             var item = await _inventoryRepo.GetByIdAsync(dto.InventoryItemId)
-                ?? throw new KeyNotFoundException("Item not found.");
+                ?? throw new KeyNotFoundException(T("Item not found."));
 
             if (item is not ReusableItem reusable)
-                throw new InvalidOperationException("Only reusable items can be sent out for maintenance.");
+                throw new InvalidOperationException(T("Only reusable items can be sent out for maintenance."));
 
             var existingOpen = await _maintenanceRepo.GetOpenVisitAsync(dto.InventoryItemId);
             if (existingOpen is not null)
-                throw new InvalidOperationException("This item is already out for maintenance.");
+                throw new InvalidOperationException(T("This item is already out for maintenance."));
 
             var qty = Math.Max(1, dto.Quantity);
             if (reusable.AvailableQuantity < qty)
                 throw new InvalidOperationException(
-                    $"Only {reusable.AvailableQuantity} available. Cannot send out {qty} for maintenance.");
+                    T("Only {0} available. Cannot send out {1} for maintenance.", reusable.AvailableQuantity, qty));
 
             string? vendorName = null;
             if (dto.VendorId is { } vid)
@@ -125,10 +125,10 @@ public class MaintenanceService : IMaintenanceService
         try
         {
             var item = await _inventoryRepo.GetByIdAsync(inventoryItemId)
-                ?? throw new KeyNotFoundException("Item not found.");
+                ?? throw new KeyNotFoundException(T("Item not found."));
 
             var visit = await _maintenanceRepo.GetOpenVisitAsync(inventoryItemId)
-                ?? throw new InvalidOperationException("This item is not currently out for maintenance.");
+                ?? throw new InvalidOperationException(T("This item is not currently out for maintenance."));
 
             visit.ReturnedAt = DateTime.UtcNow;
             if (!string.IsNullOrWhiteSpace(notes)) visit.Notes = notes.Trim();

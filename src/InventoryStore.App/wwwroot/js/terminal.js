@@ -107,8 +107,8 @@
         hideAllCards();
         $('term-picker-list').innerHTML = results.map(function (r) {
             var avail = r.availableQuantity > 0
-                ? '<span class="badge bg-success ms-2">' + r.availableQuantity + ' avail</span>'
-                : '<span class="badge bg-secondary ms-2">0 avail</span>';
+                ? '<span class="badge bg-success ms-2">' + t('{0} avail', r.availableQuantity) + '</span>'
+                : '<span class="badge bg-secondary ms-2">' + t('{0} avail', 0) + '</span>';
             var tags = (r.tags && r.tags.length && window.tagPillHtml)
                 ? '<div class="d-flex flex-wrap gap-1 mt-1">' +
                     r.tags.map(function (t) { return window.tagPillHtml(t); }).join('') + '</div>'
@@ -162,10 +162,10 @@
         // Prominent out-of-stock banner at the top of the card.
         if (outOfStock) {
             $('term-stock-warning-text').textContent = isKit
-                ? 'No complete kits available right now.'
+                ? t('No complete kits available right now.')
                 : isReusable
-                    ? 'Out of stock - no units are available to check out.'
-                    : 'Out of stock - there is nothing left to use.';
+                    ? t('Out of stock - no units are available to check out.')
+                    : t('Out of stock - there is nothing left to use.');
             $('term-stock-warning').classList.remove('d-none');
         } else {
             $('term-stock-warning').classList.add('d-none');
@@ -173,18 +173,18 @@
 
         if (isKit) {
             statsEl.innerHTML =
-                statCell(item.buildableQuantity, 'Kits', item.buildableQuantity > 0 ? 'text-success' : 'text-danger') +
-                statCell((item.components || []).length, 'Items', 'text-muted');
+                statCell(item.buildableQuantity, t('Kits'), item.buildableQuantity > 0 ? 'text-success' : 'text-danger') +
+                statCell((item.components || []).length, t('Items'), 'text-muted');
             $('term-reusable').classList.add('d-none');
             $('term-consumable').classList.add('d-none');
             $('term-kit').classList.remove('d-none');
             renderKitTerminal(item);
         } else if (isReusable) {
             var html =
-                statCell(item.quantity, 'Total', '') +
-                statCell(item.availableQuantity, 'Available', 'text-success') +
-                statCell(item.checkedOutCount, 'Out', 'text-warning');
-            if (item.lostCount > 0) html += statCell(item.lostCount, 'Lost', 'text-danger');
+                statCell(item.quantity, t('Total'), '') +
+                statCell(item.availableQuantity, t('Available'), 'text-success') +
+                statCell(item.checkedOutCount, t('Out'), 'text-warning');
+            if (item.lostCount > 0) html += statCell(item.lostCount, t('Lost'), 'text-danger');
             statsEl.innerHTML = html;
             $('term-reusable').classList.remove('d-none');
             $('term-consumable').classList.add('d-none');
@@ -196,8 +196,8 @@
         } else {
             var healthCls = item.quantity <= 0 ? 'text-danger' : (item.isLowStock ? 'text-warning' : '');
             statsEl.innerHTML =
-                statCell(item.quantity, 'In Stock', healthCls) +
-                statCell(item.minimumQuantity, 'Min Qty', 'text-muted');
+                statCell(item.quantity, t('In Stock'), healthCls) +
+                statCell(item.minimumQuantity, t('Min Qty'), 'text-muted');
             $('term-reusable').classList.add('d-none');
             $('term-consumable').classList.remove('d-none');
             $('term-kit').classList.add('d-none');
@@ -216,8 +216,8 @@
     function updateStockBadge(item) {
         var badge = $('term-stock-badge');
         var avail = (item.itemType === 1 || item.itemType === 2) ? item.availableQuantity : item.quantity;
-        if (avail <= 0) { badge.className = 'badge fs-6 bg-danger'; badge.textContent = 'Out of stock'; }
-        else if (item.isLowStock) { badge.className = 'badge fs-6 bg-warning text-dark'; badge.textContent = 'Low stock'; }
+        if (avail <= 0) { badge.className = 'badge fs-6 bg-danger'; badge.textContent = t('Out of stock'); }
+        else if (item.isLowStock) { badge.className = 'badge fs-6 bg-warning text-dark'; badge.textContent = t('Low stock'); }
         else { badge.className = 'badge fs-6 d-none'; badge.textContent = ''; }
     }
 
@@ -233,7 +233,7 @@
                 '<span class="text-muted ms-1">×' + c.quantity + '</span>' +
                 '<div class="text-muted small">' + window.fmtUtc(c.checkedOutAt, 'date') + '</div></div>' +
                 '<button class="btn btn-success term-btn px-3" onclick="termCheckin(' + c.id + ')">' +
-                '<i class="bi bi-box-arrow-in-down me-1"></i>Check In</button>' +
+                '<i class="bi bi-box-arrow-in-down me-1"></i>' + t('Check In') + '</button>' +
                 '</div>';
         }).join('');
     }
@@ -272,12 +272,12 @@
             credentials: 'include',
             body: JSON.stringify(body)
         }).then(function (r) {
-            if (!r.ok) return r.text().then(function (t) {
+            if (!r.ok) return r.text().then(function (text) {
                 // The API returns a plain friendly message on validation errors. Anything that
                 // looks like an HTML error page is swapped for a generic line so we never dump markup.
-                t = (t || '').trim();
-                if (!t || t.charAt(0) === '<') t = 'Something went wrong (' + r.status + ').';
-                throw t;
+                text = (text || '').trim();
+                if (!text || text.charAt(0) === '<') text = t('Something went wrong ({0}).', r.status);
+                throw text;
             });
             return r;
         }).finally(function () { if (btn) btn.disabled = false; });
@@ -288,26 +288,26 @@
         var name = $('term-client-input').value.trim();
         var clientId = parseInt($('term-client-id').value) || null;
         var qty = parseInt($('term-co-qty').value) || 1;
-        if (!name) { showAlert('Enter a borrower name first.', 'warning'); $('term-client-input').focus(); return; }
+        if (!name) { showAlert(t('Enter a borrower name first.'), 'warning'); $('term-client-input').focus(); return; }
         apiPost('/api/inventory/checkout',
             { itemId: currentItem.id, checkedOutBy: name, clientId: clientId, quantity: qty, notes: null, jobNumber: jobNumberFrom('term-co-job') },
             $('term-checkout-btn'))
-            .then(function () { clearJobNumber('term-co-job'); showAlert('Checked out to ' + name + '.', 'success'); refresh(); })
-            .catch(function (msg) { showAlert(msg || 'Check out failed.'); });
+            .then(function () { clearJobNumber('term-co-job'); showAlert(t('Checked out to {0}.', name), 'success'); refresh(); })
+            .catch(function (msg) { showAlert(msg || t('Check out failed.')); });
     };
 
     window.termCheckin = function (recordId) {
         apiPost('/api/inventory/checkin', { recordId: recordId, notes: null })
-            .then(function () { showAlert('Checked in.', 'success'); refresh(); })
-            .catch(function (msg) { showAlert(msg || 'Check in failed.'); });
+            .then(function () { showAlert(t('Checked in.'), 'success'); refresh(); })
+            .catch(function (msg) { showAlert(msg || t('Check in failed.')); });
     };
 
     window.termConsume = function () {
         if (!currentItem) return;
         var qty = parseInt($('term-adjust-qty').value) || 1;
         apiPost('/api/inventory/consume', { itemId: currentItem.id, quantity: qty, notes: null, jobNumber: jobNumberFrom('term-adjust-job') })
-            .then(function () { clearJobNumber('term-adjust-job'); showAlert('Consumed ' + qty + ' unit(s).', 'success'); refresh(); })
-            .catch(function (msg) { showAlert(msg || 'Consume failed.'); });
+            .then(function () { clearJobNumber('term-adjust-job'); showAlert(tn(qty, 'Consumed {0} unit.', 'Consumed {0} units.'), 'success'); refresh(); })
+            .catch(function (msg) { showAlert(msg || t('Consume failed.')); });
     };
 
     window.termRestock = function () {
@@ -315,8 +315,8 @@
         var qty = parseInt($('term-adjust-qty').value) || 1;
         clearJobNumber('term-adjust-job');
         apiPost('/api/inventory/restock', { itemId: currentItem.id, quantity: qty, notes: null })
-            .then(function () { showAlert('Restocked ' + qty + ' unit(s).', 'success'); refresh(); })
-            .catch(function (msg) { showAlert(msg || 'Restock failed.'); });
+            .then(function () { showAlert(tn(qty, 'Restocked {0} unit.', 'Restocked {0} units.'), 'success'); refresh(); })
+            .catch(function (msg) { showAlert(msg || t('Restock failed.')); });
     };
 
     // ── Client picker ─────────────────────────────────────────────────
@@ -342,7 +342,7 @@
         });
         rows.push('<div class="text-primary" style="cursor:pointer;border-top:1px solid var(--bs-border-color)" ' +
             'onmousedown="termQuickCreateClient(\'' + esc(query) + '\')">' +
-            '<i class="bi bi-person-plus me-1"></i>Create “' + esc(query) + '”</div>');
+            '<i class="bi bi-person-plus me-1"></i>' + t('Create “{0}”', esc(query)) + '</div>');
         dd.innerHTML = rows.join('');
         dd.classList.remove('d-none');
     }
@@ -363,7 +363,7 @@
         })
             .then(function (r) { return r.json(); })
             .then(function (c) { termSelectClient(c.id, c.displayName); })
-            .catch(function () { showAlert('Could not create borrower.'); });
+            .catch(function () { showAlert(t('Could not create borrower.')); });
     };
 
     // ── Kits ──────────────────────────────────────────────────────────
@@ -379,27 +379,27 @@
             return '<div class="d-flex justify-content-between border-bottom py-1">' +
                 '<span>' + esc(c.name) + '</span>' +
                 '<span class="' + (short ? 'text-danger fw-semibold' : 'text-muted') + '">' +
-                c.perKitQuantity + ' needed · ' + c.availableQuantity + ' avail</span></div>';
+                t('{0} needed · {1} avail', c.perKitQuantity, c.availableQuantity) + '</span></div>';
         }).join('');
 
-        var checkoutsHtml = checkouts.length ? '<div class="mt-3"><div class="fw-semibold fs-6 mb-1">Kits out</div>' +
+        var checkoutsHtml = checkouts.length ? '<div class="mt-3"><div class="fw-semibold fs-6 mb-1">' + t('Kits out') + '</div>' +
             checkouts.map(function (k) {
                 return '<div class="d-flex align-items-center justify-content-between border rounded p-2 mb-2 term-co-item">' +
                     '<div><span class="fw-semibold">' + esc(k.checkedOutBy) + '</span>' +
                     '<span class="text-muted ms-1">×' + k.quantity + '</span></div>' +
                     '<button class="btn btn-success term-btn px-3" onclick="termKitCheckin(' + k.id + ')">' +
-                    '<i class="bi bi-box-arrow-in-down me-1"></i>Check In</button></div>';
+                    '<i class="bi bi-box-arrow-in-down me-1"></i>' + t('Check In') + '</button></div>';
             }).join('') + '</div>' : '';
 
         $('term-kit').innerHTML =
             '<div id="term-kit-alert" class="alert d-none py-2 px-3 fs-6"></div>' +
-            '<div class="mb-2">' + (members || '<span class="text-muted">This kit has no items.</span>') + '</div>' +
-            '<label class="form-label fs-6 fw-semibold mb-1">Borrower</label>' +
-            '<input type="text" id="term-kit-by" class="form-control term-input mb-2" placeholder="Name" autocomplete="off">' +
+            '<div class="mb-2">' + (members || '<span class="text-muted">' + t('This kit has no items.') + '</span>') + '</div>' +
+            '<label class="form-label fs-6 fw-semibold mb-1">' + t('Borrower') + '</label>' +
+            '<input type="text" id="term-kit-by" class="form-control term-input mb-2" placeholder="' + esc(t('Name')) + '" autocomplete="off">' +
             (window.modules && window.modules.jobs
-                ? '<input type="text" id="term-kit-job" class="form-control term-input mb-2" maxlength="50" placeholder="Job number (optional)" aria-label="Job number" autocomplete="off">'
+                ? '<input type="text" id="term-kit-job" class="form-control term-input mb-2" maxlength="50" placeholder="' + esc(t('Job number (optional)')) + '" aria-label="' + esc(t('Job number')) + '" autocomplete="off">'
                 : '') +
-            '<label class="form-label fs-6 fw-semibold mb-1">Number of kits</label>' +
+            '<label class="form-label fs-6 fw-semibold mb-1">' + t('Number of kits') + '</label>' +
             '<div class="d-flex align-items-center gap-2 mb-2">' +
             '<div class="input-group" style="max-width:280px">' +
             '<button class="btn btn-outline-secondary term-step-btn" type="button" onclick="termStep(\'term-kit-co-qty\',-1)">−</button>' +
@@ -407,7 +407,7 @@
             '<button class="btn btn-outline-secondary term-step-btn" type="button" onclick="termStep(\'term-kit-co-qty\',1)">+</button>' +
             '</div></div>' +
             '<button class="btn btn-primary term-btn term-btn-lg w-100" onclick="termKitCheckout()" ' + (avail <= 0 ? 'disabled' : '') + '>' +
-            '<i class="bi bi-box-arrow-up-right me-1"></i> Check Out Kit</button>' +
+            '<i class="bi bi-box-arrow-up-right me-1"></i> ' + t('Check Out Kit') + '</button>' +
             checkoutsHtml;
     }
 
@@ -420,9 +420,9 @@
     }
 
     function kitShortageList(result) {
-        return '<div class="fw-semibold mb-1">Some items are short:</div><ul class="mb-0">' +
+        return '<div class="fw-semibold mb-1">' + t('Some items are short:') + '</div><ul class="mb-0">' +
             (result.shortages || []).map(function (s) {
-                return '<li>' + esc(s.name) + ': need ' + s.required + ', ' + s.available + ' avail</li>';
+                return '<li>' + t('{0}: need {1}, {2} avail', esc(s.name), s.required, s.available) + '</li>';
             }).join('') + '</ul>';
     }
 
@@ -433,26 +433,26 @@
             .then(function (result) {
                 if (result.needsConfirmation) {
                     if (!result.allowPartial) {
-                        kitAlert(kitShortageList(result) + '<div class="mt-1">This kit must be complete.</div>', 'danger');
+                        kitAlert(kitShortageList(result) + '<div class="mt-1">' + t('This kit must be complete.') + '</div>', 'danger');
                         return;
                     }
                     kitAlert(kitShortageList(result) +
                         '<div class="mt-2 d-flex gap-2">' +
-                        '<button class="btn btn-warning" id="term-kit-partial">Use what\'s available</button>' +
-                        '<button class="btn btn-outline-secondary" onclick="$id(\'term-kit-alert\').classList.add(\'d-none\')">Cancel</button>' +
+                        '<button class="btn btn-warning" id="term-kit-partial">' + t('Use what\'s available') + '</button>' +
+                        '<button class="btn btn-outline-secondary" onclick="$id(\'term-kit-alert\').classList.add(\'d-none\')">' + t('Cancel') + '</button>' +
                         '</div>', 'warning');
                     $('term-kit-partial').onclick = function () {
                         body.allowPartialFallback = true;
                         apiPost('/api/inventory/kit/' + path, body)
                             .then(function () { showAlert(okMsg, 'success'); refresh(); })
-                            .catch(function (m) { kitAlert(m || 'Action failed.', 'danger'); });
+                            .catch(function (m) { kitAlert(m || t('Action failed.'), 'danger'); });
                     };
                     return;
                 }
                 showAlert(okMsg, 'success');
                 refresh();
             })
-            .catch(function (m) { kitAlert(m || 'Action failed.', 'danger'); });
+            .catch(function (m) { kitAlert(m || t('Action failed.'), 'danger'); });
     }
 
     // Small helper so inline onclick can reach elements without polluting globals further.
@@ -462,15 +462,15 @@
         if (!currentItem) return;
         var by = ($('term-kit-by').value || '').trim();
         var qty = parseInt($('term-kit-co-qty').value) || 1;
-        if (!by) { kitAlert('Enter a borrower name first.', 'warning'); $('term-kit-by').focus(); return; }
-        runKitAction('checkout', { kitId: currentItem.id, quantity: qty, checkedOutBy: by, jobNumber: jobNumberFrom('term-kit-job') }, 'Kit checked out to ' + by + '.');
+        if (!by) { kitAlert(t('Enter a borrower name first.'), 'warning'); $('term-kit-by').focus(); return; }
+        runKitAction('checkout', { kitId: currentItem.id, quantity: qty, checkedOutBy: by, jobNumber: jobNumberFrom('term-kit-job') }, t('Kit checked out to {0}.', by));
     };
 
     function doKitCheckin(kitCheckoutId, usage) {
         var body = usage ? { kitCheckoutId: kitCheckoutId, usage: usage } : { kitCheckoutId: kitCheckoutId };
         return apiPost('/api/inventory/kit/checkin', body)
-            .then(function () { showAlert('Kit checked in.', 'success'); refresh(); })
-            .catch(function (m) { kitAlert(m || 'Check in failed.', 'danger'); });
+            .then(function () { showAlert(t('Kit checked in.'), 'success'); refresh(); })
+            .catch(function (m) { kitAlert(m || t('Check in failed.'), 'danger'); });
     }
 
     window.termKitCheckin = function (kitCheckoutId) {
@@ -492,7 +492,7 @@
         if (existing) existing.parentNode.removeChild(existing);
 
         var remainMode = (mode === 'remain');
-        var title = remainMode ? 'How many came back unused?' : 'How many did you use?';
+        var title = remainMode ? t('How many came back unused?') : t('How many did you use?');
 
         // Each consumable gets its own full-width stepper row. The name/allocated sit above the
         // stepper so the big touch buttons never crowd out the number field.
@@ -501,7 +501,7 @@
                 'data-id="' + l.consumableItemId + '" data-alloc="' + l.allocatedQuantity + '">' +
                 '<div class="d-flex justify-content-between align-items-baseline mb-2">' +
                 '<span class="fw-semibold fs-5">' + esc(l.name) + '</span>' +
-                '<span class="text-muted">' + l.allocatedQuantity + ' went out</span></div>' +
+                '<span class="text-muted">' + t('{0} went out', l.allocatedQuantity) + '</span></div>' +
                 '<div class="input-group">' +
                 '<button class="btn btn-outline-secondary term-step-btn" type="button" onclick="termReconStep(this,-1)">−</button>' +
                 '<input type="number" class="form-control term-step-input term-recon-input" value="0" min="0" max="' + l.allocatedQuantity + '">' +
@@ -512,11 +512,11 @@
         var html = '<div class="modal fade" id="term-recon-modal" tabindex="-1" aria-hidden="true">' +
             '<div class="modal-dialog modal-dialog-centered modal-lg"><div class="modal-content">' +
             '<div class="modal-header"><h5 class="modal-title fs-4">' + title + '</h5>' +
-            '<button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button></div>' +
+            '<button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="' + esc(t('Close')) + '"></button></div>' +
             '<div class="modal-body">' + rows + '</div>' +
             '<div class="modal-footer">' +
-            '<button type="button" class="btn btn-outline-secondary term-btn" id="term-recon-skip">Skip for now</button>' +
-            '<button type="button" class="btn btn-primary term-btn" id="term-recon-confirm">Confirm &amp; check in</button>' +
+            '<button type="button" class="btn btn-outline-secondary term-btn" id="term-recon-skip">' + t('Skip for now') + '</button>' +
+            '<button type="button" class="btn btn-primary term-btn" id="term-recon-confirm">' + esc(t('Confirm & check in')) + '</button>' +
             '</div></div></div></div>';
 
         var wrap = document.createElement('div');
@@ -551,7 +551,7 @@
 
     // ── Camera scanning ───────────────────────────────────────────────
     window.termStartScan = function () {
-        if (!window.isSecureContext) { showAlert('Camera needs HTTPS. Type the SKU instead.', 'warning'); return; }
+        if (!window.isSecureContext) { showAlert(t('Camera needs HTTPS. Type the SKU instead.'), 'warning'); return; }
         // The scan button stays visible at all times, so guard against starting a second
         // camera session if one is already running.
         if (scanCtl) return;
@@ -564,7 +564,7 @@
             },
             onError: function (err) {
                 termStopScan();
-                showAlert('Camera unavailable: ' + (err.message || err), 'warning');
+                showAlert(t('Camera unavailable: {0}', err.message || err), 'warning');
             }
         });
     };

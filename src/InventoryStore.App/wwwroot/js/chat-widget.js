@@ -96,7 +96,7 @@
             .then(function (r) { return r.json(); })
             .then(function (data) {
                 if (data.conversationId) localStorage.setItem(CONV_KEY, data.conversationId);
-                appendMessage('assistant', data.message || "Sorry, I couldn't answer that.");
+                appendMessage('assistant', data.message || t("Sorry, I couldn't answer that."));
                 scrollToBottom();
                 if (data.openUrl) {
                     localStorage.setItem(OPEN_KEY, '1'); // keep the panel open across the navigation
@@ -104,7 +104,7 @@
                 }
             })
             .catch(function () {
-                appendMessage('assistant', "The AI assistant hit a problem answering that — please try again.");
+                appendMessage('assistant', t("The AI assistant hit a problem answering that — please try again."));
                 scrollToBottom();
             })
             .finally(function () {

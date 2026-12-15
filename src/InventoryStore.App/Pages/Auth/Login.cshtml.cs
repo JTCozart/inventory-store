@@ -49,11 +49,11 @@ public class LoginModel : PageModel
         var password = Request.Form["password"].ToString();
 
         if (string.IsNullOrWhiteSpace(username) || string.IsNullOrWhiteSpace(password))
-            return BadRequest("Username and password are required.");
+            return BadRequest(T("Username and password are required."));
 
         var user = await _authService.ValidateCredentialsAsync(username, password);
         if (user is null)
-            return BadRequest("Invalid username or password.");
+            return BadRequest(T("Invalid username or password."));
 
         var claims = new List<Claim>
         {
@@ -84,10 +84,10 @@ public class LoginModel : PageModel
 
     public class LoginInputModel
     {
-        [Required]
+        [Required(ErrorMessage = "This field is required.")]
         public string Username { get; set; } = string.Empty;
 
-        [Required]
+        [Required(ErrorMessage = "This field is required.")]
         public string Password { get; set; } = string.Empty;
     }
 }

@@ -9,7 +9,7 @@ public class InsufficientQuantityException : InvalidOperationException
     public int Available { get; }
 
     public InsufficientQuantityException(int requested, int available)
-        : base($"Only {available} in stock. Cannot consume {requested}.")
+        : base(T("Only {0} in stock. Cannot consume {1}.", available, requested))
     {
         Requested = requested;
         Available = available;

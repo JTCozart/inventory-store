@@ -17,10 +17,10 @@ window.fmtUtc = function (utc, fmt) {
         default:               opts = { year: 'numeric', month: 'short', day: 'numeric' }; break; // 'date'
     }
     if (window.APP_TZ) opts.timeZone = window.APP_TZ;
-    try { return new Intl.DateTimeFormat(undefined, opts).format(d); }
+    try { return new Intl.DateTimeFormat(window.APP_LOCALE, opts).format(d); }
     catch (e) { /* invalid configured zone - fall back to the device zone */
         delete opts.timeZone;
-        return new Intl.DateTimeFormat(undefined, opts).format(d);
+        return new Intl.DateTimeFormat(window.APP_LOCALE, opts).format(d);
     }
 };
 
@@ -67,7 +67,7 @@ window.renderPictograms = function (el, pictogramsString, size) {
         if (!src || seen[src]) return;
         seen[src] = true;
         var img = document.createElement('img');
-        img.src = src; img.alt = name; img.title = name;
+        img.src = src; img.alt = t(name); img.title = t(name);
         img.width = px; img.height = px; img.className = 'ghs-pictogram';
         el.appendChild(img);
         count++;
@@ -79,7 +79,7 @@ window.renderPictograms = function (el, pictogramsString, size) {
 window.applySignalBadge = function (el, signal) {
     if (!el) return;
     if (!signal) { el.classList.add('d-none'); el.textContent = ''; return; }
-    el.textContent = signal;
+    el.textContent = t(signal);
     el.className = 'badge ' + (/danger/i.test(signal) ? 'text-bg-danger' : 'text-bg-warning');
     el.classList.remove('d-none');
 };
@@ -91,7 +91,7 @@ window.showToast = function(msg, type) {
     el.className = 'toast align-items-center text-bg-' + (type || 'success') + ' border-0';
     el.setAttribute('role', 'alert');
     el.innerHTML = '<div class="d-flex"><div class="toast-body">' + escHtml(msg) + '</div>' +
-        '<button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button></div>';
+        '<button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="' + escHtml(t('Close')) + '"></button></div>';
     container.appendChild(el);
     var bsToast = new bootstrap.Toast(el, { delay: 3500 });
     bsToast.show();
@@ -241,7 +241,7 @@ document.addEventListener('DOMContentLoaded', function () {
         var $prev  = document.getElementById(id + '-prev');
         var $next  = document.getElementById(id + '-next');
         var $bar   = document.getElementById(id + '-bar');
-        if ($range) $range.textContent = total > 0 ? ('Showing ' + (s + 1) + '–' + e + ' of ' + total) : '';
+        if ($range) $range.textContent = total > 0 ? t('Showing {0}–{1} of {2}', s + 1, e, total) : '';
         if ($lbl)   $lbl.textContent   = pages > 1 ? (p.page + ' / ' + pages) : '';
         if ($prev)  $prev.disabled     = p.page <= 1;
         if ($next)  $next.disabled     = p.page >= pages;

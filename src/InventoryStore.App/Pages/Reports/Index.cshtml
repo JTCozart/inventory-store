@@ -2,7 +2,7 @@
 @model InventoryStore.App.Pages.Reports.IndexModel
 @using InventoryStore.Domain.Enums
 @{
-    ViewData["Title"] = "Reports";
+    ViewData["Title"] = T("Reports");
     ViewData["ActivePage"] = "Reports";
     var genTime   = DateTime.UtcNow;
     var tStock    = Model.Tab == "stock"     ? "active" : string.Empty;
@@ -16,122 +16,122 @@
 }
 
 <div class="d-flex justify-content-between align-items-center mb-4 no-print">
-    <h1 class="h3 mb-0">Reports</h1>
+    <h1 class="h3 mb-0">@T("Reports")</h1>
     <div class="d-flex gap-2">
         <a href="/Reports?handler=@(Model.Tab == "jobs" ? "ExportJobsCsv" : "ExportCsv")" class="btn btn-sm btn-outline-success">
-            <i class="bi bi-download me-1"></i> Export CSV
+            <i class="bi bi-download me-1"></i> @T("Export CSV")
         </a>
         <button class="btn btn-sm btn-outline-secondary" onclick="printReport()">
-            <i class="bi bi-printer me-1"></i> Print
+            <i class="bi bi-printer me-1"></i> @T("Print")
         </button>
     </div>
 </div>
 
 <select class="form-select page-sidenav-select no-print" onchange="location.href=this.value">
-    <option value="/Reports?tab=stock"     selected="@(Model.Tab=="stock")">Stock Levels</option>
-    <option value="/Reports?tab=checkout"  selected="@(Model.Tab=="checkout")">Checked Out</option>
-    <option value="/Reports?tab=lost"      selected="@(Model.Tab=="lost")">Lost Items</option>
-    <option value="/Reports?tab=inventory" selected="@(Model.Tab=="inventory")">Take Inventory</option>
+    <option value="/Reports?tab=stock"     selected="@(Model.Tab=="stock")">@T("Stock Levels")</option>
+    <option value="/Reports?tab=checkout"  selected="@(Model.Tab=="checkout")">@T("Checked Out")</option>
+    <option value="/Reports?tab=lost"      selected="@(Model.Tab=="lost")">@T("Lost Items")</option>
+    <option value="/Reports?tab=inventory" selected="@(Model.Tab=="inventory")">@T("Take Inventory")</option>
     @if (Model.KitsEnabled)
     {
-        <option value="/Reports?tab=kits" selected="@(Model.Tab=="kits")">Incomplete Kits</option>
+        <option value="/Reports?tab=kits" selected="@(Model.Tab=="kits")">@T("Incomplete Kits")</option>
     }
     @if (Model.ReconcileEnabled)
     {
-        <option value="/Reports?tab=reconcile" selected="@(Model.Tab=="reconcile")">Reconciliation</option>
+        <option value="/Reports?tab=reconcile" selected="@(Model.Tab=="reconcile")">@T("Reconciliation")</option>
     }
-    <option value="/Reports?tab=expiry"    selected="@(Model.Tab=="expiry")">Expiry</option>
-    <option value="/Reports?tab=barcodes"  selected="@(Model.Tab=="barcodes")">Barcode Sheet</option>
-    <option value="/Reports?tab=activity"  selected="@(Model.Tab=="activity")">Activity Log</option>
+    <option value="/Reports?tab=expiry"    selected="@(Model.Tab=="expiry")">@T("Expiry")</option>
+    <option value="/Reports?tab=barcodes"  selected="@(Model.Tab=="barcodes")">@T("Barcode Sheet")</option>
+    <option value="/Reports?tab=activity"  selected="@(Model.Tab=="activity")">@T("Activity Log")</option>
     @if (Model.CostEnabled)
     {
-        <option value="/Reports?tab=valuation" selected="@(Model.Tab=="valuation")">Valuation</option>
+        <option value="/Reports?tab=valuation" selected="@(Model.Tab=="valuation")">@T("Valuation")</option>
     }
     @if (Model.ForecastEnabled)
     {
-        <option value="/Reports?tab=forecast" selected="@(Model.Tab=="forecast")">Forecast</option>
+        <option value="/Reports?tab=forecast" selected="@(Model.Tab=="forecast")">@T("Forecast")</option>
     }
     @if (Model.MaintenanceEnabled)
     {
-        <option value="/Reports?tab=maintenance" selected="@(Model.Tab=="maintenance")">Maintenance Due</option>
+        <option value="/Reports?tab=maintenance" selected="@(Model.Tab=="maintenance")">@T("Maintenance Due")</option>
     }
     @if (Model.JobsEnabled)
     {
-        <option value="/Reports?tab=jobs" selected="@(Model.Tab=="jobs")">Jobs</option>
+        <option value="/Reports?tab=jobs" selected="@(Model.Tab=="jobs")">@T("Jobs")</option>
     }
 </select>
 
 <div class="page-layout">
 <nav class="page-sidenav no-print">
-    <a href="/Reports?tab=stock"     class="nav-link @tStock">    <i class="bi bi-bar-chart"></i> Stock Levels</a>
-    <a href="/Reports?tab=checkout"  class="nav-link @tCheckout"> <i class="bi bi-box-arrow-up-right"></i> Checked Out</a>
-    <a href="/Reports?tab=lost"      class="nav-link @tLost">     <i class="bi bi-x-circle"></i> Lost Items</a>
-    <a href="/Reports?tab=inventory" class="nav-link @tInventory"><i class="bi bi-clipboard-check"></i> Take Inventory</a>
+    <a href="/Reports?tab=stock"     class="nav-link @tStock">    <i class="bi bi-bar-chart"></i> @T("Stock Levels")</a>
+    <a href="/Reports?tab=checkout"  class="nav-link @tCheckout"> <i class="bi bi-box-arrow-up-right"></i> @T("Checked Out")</a>
+    <a href="/Reports?tab=lost"      class="nav-link @tLost">     <i class="bi bi-x-circle"></i> @T("Lost Items")</a>
+    <a href="/Reports?tab=inventory" class="nav-link @tInventory"><i class="bi bi-clipboard-check"></i> @T("Take Inventory")</a>
     @if (Model.KitsEnabled)
     {
-        <a href="/Reports?tab=kits" class="nav-link @tKits"><i class="bi bi-box-seam"></i> Incomplete Kits</a>
+        <a href="/Reports?tab=kits" class="nav-link @tKits"><i class="bi bi-box-seam"></i> @T("Incomplete Kits")</a>
     }
     @if (Model.ReconcileEnabled)
     {
-        <a href="/Reports?tab=reconcile" class="nav-link @(Model.Tab == "reconcile" ? "active" : "")"><i class="bi bi-clipboard-check"></i> Reconciliation</a>
+        <a href="/Reports?tab=reconcile" class="nav-link @(Model.Tab == "reconcile" ? "active" : "")"><i class="bi bi-clipboard-check"></i> @T("Reconciliation")</a>
     }
-    <a href="/Reports?tab=expiry"    class="nav-link @tExpiry">   <i class="bi bi-calendar-x"></i> Expiry</a>
-    <a href="/Reports?tab=barcodes"  class="nav-link @tBarcodes"> <i class="bi bi-upc"></i> Barcode Sheet</a>
-    <a href="/Reports?tab=activity"  class="nav-link @tActivity"> <i class="bi bi-clock-history"></i> Activity Log</a>
+    <a href="/Reports?tab=expiry"    class="nav-link @tExpiry">   <i class="bi bi-calendar-x"></i> @T("Expiry")</a>
+    <a href="/Reports?tab=barcodes"  class="nav-link @tBarcodes"> <i class="bi bi-upc"></i> @T("Barcode Sheet")</a>
+    <a href="/Reports?tab=activity"  class="nav-link @tActivity"> <i class="bi bi-clock-history"></i> @T("Activity Log")</a>
     @if (Model.CostEnabled)
     {
-        <a href="/Reports?tab=valuation" class="nav-link @(Model.Tab == "valuation" ? "active" : "")"><i class="bi bi-cash-coin"></i> Valuation</a>
+        <a href="/Reports?tab=valuation" class="nav-link @(Model.Tab == "valuation" ? "active" : "")"><i class="bi bi-cash-coin"></i> @T("Valuation")</a>
     }
     @if (Model.ForecastEnabled)
     {
-        <a href="/Reports?tab=forecast" class="nav-link @(Model.Tab == "forecast" ? "active" : "")"><i class="bi bi-graph-down-arrow"></i> Forecast</a>
+        <a href="/Reports?tab=forecast" class="nav-link @(Model.Tab == "forecast" ? "active" : "")"><i class="bi bi-graph-down-arrow"></i> @T("Forecast")</a>
     }
     @if (Model.MaintenanceEnabled)
     {
-        <a href="/Reports?tab=maintenance" class="nav-link @(Model.Tab == "maintenance" ? "active" : "")"><i class="bi bi-tools"></i> Maintenance Due</a>
+        <a href="/Reports?tab=maintenance" class="nav-link @(Model.Tab == "maintenance" ? "active" : "")"><i class="bi bi-tools"></i> @T("Maintenance Due")</a>
     }
     @if (Model.JobsEnabled)
     {
-        <a href="/Reports?tab=jobs" class="nav-link @(Model.Tab == "jobs" ? "active" : "")"><i class="bi bi-hash"></i> Jobs</a>
+        <a href="/Reports?tab=jobs" class="nav-link @(Model.Tab == "jobs" ? "active" : "")"><i class="bi bi-hash"></i> @T("Jobs")</a>
     }
 </nav>
 <div class="page-content">
 
 @if (Model.Tab == "jobs")
 {
-    <div class="print-title d-none">Jobs Report</div>
+    <div class="print-title d-none">@T("Jobs Report")</div>
     @if (!Model.Jobs.Any())
     {
         <div class="text-center py-5 text-muted">
             <i class="bi bi-hash display-4"></i>
-            <p class="mt-2">Nothing has been checked out or used against a job number yet.</p>
+            <p class="mt-2">@T("Nothing has been checked out or used against a job number yet.")</p>
         </div>
     }
     else
     {
         <input type="search" id="job-report-filter" class="form-control form-control-sm mb-3 no-print" style="max-width:280px"
-               placeholder="Find a job number" aria-label="Find a job number" />
-        <p class="text-muted small d-none" id="job-report-none">No job number matches.</p>
+               placeholder="@T("Find a job number")" aria-label="@T("Find a job number")" />
+        <p class="text-muted small d-none" id="job-report-none">@T("No job number matches.")</p>
         foreach (var job in Model.Jobs)
         {
             <div class="card mb-3 job-card" data-job="@job.JobNumber">
                 <div class="card-header d-flex justify-content-between align-items-center flex-wrap gap-2">
-                    <span class="fw-semibold">Job @job.JobNumber</span>
+                    <span class="fw-semibold">@T("Job {0}", job.JobNumber)</span>
                     <span class="small text-muted">
                         @if (job.LostUnits > 0)
                         {
-                            <span class="badge bg-danger me-2">@job.LostUnits lost</span>
+                            <span class="badge bg-danger me-2">@T("{0} lost", job.LostUnits)</span>
                         }
-                        Last activity <utc-time value="@job.LastActivityAt" fmt="date" />
+                        @T("Last activity") <utc-time value="@job.LastActivityAt" fmt="date" />
                     </span>
                 </div>
                 <div class="card-body">
                     @if (job.Consumables.Any())
                     {
-                        <h6 class="fw-semibold">Consumables used</h6>
+                        <h6 class="fw-semibold">@T("Consumables used")</h6>
                         <div class="table-responsive">
                             <table class="table table-sm">
-                                <thead><tr><th>Item</th><th class="text-end">Quantity</th></tr></thead>
+                                <thead><tr><th>@T("Item")</th><th class="text-end">@T("Quantity")</th></tr></thead>
                                 <tbody>
                                     @foreach (var used in job.Consumables)
                                     {
@@ -143,18 +143,18 @@
                     }
                     @if (job.Reusables.Any())
                     {
-                        <h6 class="fw-semibold">Reusables checked out</h6>
+                        <h6 class="fw-semibold">@T("Reusables checked out")</h6>
                         foreach (var item in job.Reusables)
                         {
                             <div class="d-flex justify-content-between flex-wrap gap-2 mt-2">
                                 <span class="fw-semibold small">@item.ItemName</span>
                                 <span class="text-muted small">
-                                    @item.TimesCheckedOut checkout@(item.TimesCheckedOut == 1 ? "" : "s"), @InventoryStore.Application.Services.DurationText.Of(item.TotalTimeOut) in total
+                                    @Tn(item.TimesCheckedOut, "{0} checkout, {1} in total", "{0} checkouts, {1} in total", InventoryStore.Application.Services.DurationText.Of(item.TotalTimeOut))
                                 </span>
                             </div>
                             <div class="table-responsive">
                                 <table class="table table-sm small mb-0">
-                                    <thead><tr><th>Who</th><th class="text-end">Qty</th><th>Out</th><th>Ended</th><th>Duration</th><th>Status</th></tr></thead>
+                                    <thead><tr><th>@T("Who")</th><th class="text-end">@T("Qty")</th><th>@T("Out")</th><th>@T("Ended")</th><th>@T("Duration")</th><th>@T("Status")</th></tr></thead>
                                     <tbody>
                                         @foreach (var c in item.Checkouts)
                                         {
@@ -172,8 +172,8 @@
                                                         <span>-</span>
                                                     }
                                                 </td>
-                                                <td>@InventoryStore.Application.Services.DurationText.Of(c.Duration)@(c.EndedAt is null ? " so far" : "")</td>
-                                                <td>@c.Standing</td>
+                                                <td>@(c.EndedAt is null ? T("{0} so far", InventoryStore.Application.Services.DurationText.Of(c.Duration)) : InventoryStore.Application.Services.DurationText.Of(c.Duration))</td>
+                                                <td>@T(c.Standing)</td>
                                             </tr>
                                         }
                                     </tbody>
@@ -203,18 +203,18 @@
 {
     var mr = Model.MaintenanceReport;
     var todayD = DateOnly.FromDateTime(DateTime.Today);
-    <div class="print-title d-none">Maintenance Due Report - <utc-time value="@mr.GeneratedAt" fmt="date" /></div>
+    <div class="print-title d-none">@T("Maintenance Due Report") - <utc-time value="@mr.GeneratedAt" fmt="date" /></div>
     <div class="row g-2 g-sm-3 mb-4 no-print">
-        <div class="col-4"><div class="card text-center p-2 p-sm-3"><div class="fs-4 fw-bold text-danger">@mr.OverdueCount</div><div class="text-muted small">Overdue</div></div></div>
-        <div class="col-4"><div class="card text-center p-2 p-sm-3"><div class="fs-4 fw-bold text-warning">@mr.DueSoonCount</div><div class="text-muted small">Due Soon</div></div></div>
-        <div class="col-4"><div class="card text-center p-2 p-sm-3"><div class="fs-4 fw-bold text-info">@mr.OutCount</div><div class="text-muted small">Out for Maintenance</div></div></div>
+        <div class="col-4"><div class="card text-center p-2 p-sm-3"><div class="fs-4 fw-bold text-danger">@mr.OverdueCount</div><div class="text-muted small">@T("Overdue")</div></div></div>
+        <div class="col-4"><div class="card text-center p-2 p-sm-3"><div class="fs-4 fw-bold text-warning">@mr.DueSoonCount</div><div class="text-muted small">@T("Due Soon")</div></div></div>
+        <div class="col-4"><div class="card text-center p-2 p-sm-3"><div class="fs-4 fw-bold text-info">@mr.OutCount</div><div class="text-muted small">@T("Out for Maintenance")</div></div></div>
     </div>
 
     @if (!mr.Items.Any())
     {
         <div class="text-center py-5 text-muted">
             <i class="bi bi-tools display-4"></i>
-            <p class="mt-2">No items have a maintenance schedule or are out for service.</p>
+            <p class="mt-2">@T("No items have a maintenance schedule or are out for service.")</p>
         </div>
     }
     else
@@ -224,13 +224,13 @@
                 <table class="table table-sm mb-0">
                     <thead class="table-light">
                         <tr>
-                            <th>Name</th>
-                            <th class="d-none d-lg-table-cell">SKU</th>
-                            <th class="d-none d-md-table-cell">Location</th>
-                            <th class="d-none d-md-table-cell">Last Maintained</th>
-                            <th>Next Due</th>
-                            <th>Status</th>
-                            <th class="d-none d-lg-table-cell">Vendor</th>
+                            <th>@T("Name")</th>
+                            <th class="d-none d-lg-table-cell">@T("SKU")</th>
+                            <th class="d-none d-md-table-cell">@T("Location")</th>
+                            <th class="d-none d-md-table-cell">@T("Last Maintained")</th>
+                            <th>@T("Next Due")</th>
+                            <th>@T("Status")</th>
+                            <th class="d-none d-lg-table-cell">@T("Vendor")</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -240,24 +240,24 @@
                                 <td class="fw-semibold">@row.Name</td>
                                 <td class="text-muted small d-none d-lg-table-cell">@(row.SKU ?? "-")</td>
                                 <td class="text-muted small d-none d-md-table-cell">@(row.Location ?? "-")</td>
-                                <td class="text-muted small d-none d-md-table-cell">@(row.LastMaintainedDate?.ToString("MMM d, yyyy") ?? "Never")</td>
-                                <td class="small">@(row.NextDueDate?.ToString("MMM d, yyyy") ?? "Not scheduled")</td>
+                                <td class="text-muted small d-none d-md-table-cell">@(row.LastMaintainedDate is { } last ? ShortDate(last) : T("Never"))</td>
+                                <td class="small">@(row.NextDueDate is { } next ? ShortDate(next) : T("Not scheduled"))</td>
                                 <td>
                                     @if (row.IsOut)
                                     {
-                                        <span class="badge bg-info text-dark">Out for maintenance</span>
+                                        <span class="badge bg-info text-dark">@T("Out for maintenance")</span>
                                     }
                                     else if (row.IsOverdue)
                                     {
-                                        <span class="badge bg-danger">Overdue</span>
+                                        <span class="badge bg-danger">@T("Overdue")</span>
                                     }
                                     else if (row.IsDueSoon)
                                     {
-                                        <span class="badge bg-warning text-dark">Due soon</span>
+                                        <span class="badge bg-warning text-dark">@T("Due soon")</span>
                                     }
                                     else
                                     {
-                                        <span class="badge bg-success">OK</span>
+                                        <span class="badge bg-success">@T("OK")</span>
                                     }
                                 </td>
                                 <td class="text-muted small d-none d-lg-table-cell">@(row.VendorName ?? "-")</td>
@@ -267,35 +267,35 @@
                 </table>
             </div>
         </div>
-        <div class="text-muted small mt-2">@mr.Items.Count item@(mr.Items.Count == 1 ? "" : "s")</div>
+        <div class="text-muted small mt-2">@Tn(mr.Items.Count, "{0} item", "{0} items")</div>
     }
 }
 
 @if (Model.Tab == "stock" && Model.StockReport is not null)
 {
-    <div class="print-title d-none">Stock Levels Report - <utc-time value="@Model.StockReport.GeneratedAt" fmt="date" /></div>
+    <div class="print-title d-none">@T("Stock Levels Report") - <utc-time value="@Model.StockReport.GeneratedAt" fmt="date" /></div>
     <div class="row g-2 g-sm-3 mb-4 no-print">
-        <div class="col-4"><div class="card text-center p-2 p-sm-3"><div class="fs-4 fs-sm-1 fw-bold text-primary">@Model.StockReport.TotalItems</div><div class="text-muted small">Total Items</div></div></div>
-        <div class="col-4"><div class="card text-center p-2 p-sm-3"><div class="fs-4 fw-bold text-success">@Model.StockReport.TotalQuantity</div><div class="text-muted small">In Stock</div></div></div>
-        <div class="col-4"><div class="card text-center p-2 p-sm-3"><div class="fs-4 fw-bold text-warning">@Model.StockReport.LowStockCount</div><div class="text-muted small">Low Stock</div></div></div>
+        <div class="col-4"><div class="card text-center p-2 p-sm-3"><div class="fs-4 fs-sm-1 fw-bold text-primary">@Model.StockReport.TotalItems</div><div class="text-muted small">@T("Total Items")</div></div></div>
+        <div class="col-4"><div class="card text-center p-2 p-sm-3"><div class="fs-4 fw-bold text-success">@Model.StockReport.TotalQuantity</div><div class="text-muted small">@T("In Stock")</div></div></div>
+        <div class="col-4"><div class="card text-center p-2 p-sm-3"><div class="fs-4 fw-bold text-warning">@Model.StockReport.LowStockCount</div><div class="text-muted small">@T("Low Stock")</div></div></div>
     </div>
 
     <div class="row g-2 mb-3 no-print">
         <div class="col-12 col-sm-auto flex-sm-grow-1">
             <input type="search" id="f-stock-q" class="form-control form-control-sm w-100"
-                   placeholder="Search name, SKU, location...">
+                   placeholder="@T("Search name, SKU, location...")">
         </div>
         <div class="col-6 col-sm-auto">
             <select id="f-stock-type" class="form-select form-select-sm w-100">
-                <option value="">All Types</option>
-                <option value="Reusable">Reusable</option>
-                <option value="Consumable">Consumable</option>
+                <option value="">@T("All Types")</option>
+                <option value="Reusable">@T("Reusable")</option>
+                <option value="Consumable">@T("Consumable")</option>
             </select>
         </div>
         <div class="col-6 col-sm-auto d-flex align-items-center">
             <div class="form-check mb-0">
                 <input class="form-check-input" type="checkbox" id="f-stock-low">
-                <label class="form-check-label small" for="f-stock-low">Low Stock Only</label>
+                <label class="form-check-label small" for="f-stock-low">@T("Low Stock Only")</label>
             </div>
         </div>
         <div class="col-12 col-sm-auto ms-sm-auto">
@@ -308,16 +308,16 @@
             <table class="table table-sm mb-0" id="stock-table">
                 <thead class="table-light">
                     <tr>
-                        <th>Name</th>
-                        <th class="d-none d-md-table-cell">Type</th>
-                        <th class="d-none d-lg-table-cell">SKU</th>
-                        <th class="d-none d-md-table-cell">Location</th>
-                        <th class="text-end d-none d-lg-table-cell">Qty</th>
-                        <th class="text-end">Available</th>
-                        <th class="text-end d-none d-lg-table-cell">Out</th>
-                        <th class="text-end d-none d-lg-table-cell">Lost</th>
-                        <th class="d-none d-md-table-cell">Expiry</th>
-                        <th>Status</th>
+                        <th>@T("Name")</th>
+                        <th class="d-none d-md-table-cell">@T("Type")</th>
+                        <th class="d-none d-lg-table-cell">@T("SKU")</th>
+                        <th class="d-none d-md-table-cell">@T("Location")</th>
+                        <th class="text-end d-none d-lg-table-cell">@T("Qty")</th>
+                        <th class="text-end">@T("Available")</th>
+                        <th class="text-end d-none d-lg-table-cell">@T("Out")</th>
+                        <th class="text-end d-none d-lg-table-cell">@T("Lost")</th>
+                        <th class="d-none d-md-table-cell">@T("Expiry")</th>
+                        <th>@T("Status")</th>
                     </tr>
                 </thead>
                 <tbody id="stock-tbody">
@@ -328,7 +328,7 @@
                             data-low="@item.IsLowStock.ToString().ToLower()"
                             data-search="@item.Name @(item.SKU ?? "") @(item.Location ?? "")">
                             <td class="fw-semibold">@item.Name</td>
-                            <td class="d-none d-md-table-cell"><span class="badge @(item.ItemType == ItemType.Reusable ? "bg-info" : "bg-secondary")">@item.ItemType</span></td>
+                            <td class="d-none d-md-table-cell"><span class="badge @(item.ItemType == ItemType.Reusable ? "bg-info" : "bg-secondary")">@T(item.ItemType.ToString())</span></td>
                             <td class="text-muted small d-none d-lg-table-cell">@(item.SKU ?? "-")</td>
                             <td class="text-muted small d-none d-md-table-cell">@(item.Location ?? "-")</td>
                             <td class="text-end d-none d-lg-table-cell">@item.Quantity</td>
@@ -341,14 +341,14 @@
                                     if (item.ExpiryDate.HasValue)
                                     {
                                         var rDays = item.ExpiryDate.Value.DayNumber - rToday.DayNumber;
-                                        if (rDays < 0) { <span class="badge bg-danger">Expired</span> }
-                                        else if (rDays <= 30) { <span class="badge bg-warning text-dark">@item.ExpiryDate.Value.ToString("MMM d")</span> }
-                                        else { <text>@item.ExpiryDate.Value.ToString("MMM d, yyyy")</text> }
+                                        if (rDays < 0) { <span class="badge bg-danger">@T("Expired")</span> }
+                                        else if (rDays <= 30) { <span class="badge bg-warning text-dark">@DayMonth(item.ExpiryDate.Value)</span> }
+                                        else { <text>@ShortDate(item.ExpiryDate.Value)</text> }
                                     }
                                     else { <span class="text-muted">-</span> }
                                 }
                             </td>
-                            <td><span class="@(item.IsLowStock ? "badge bg-warning text-dark" : "badge bg-success")">@(item.IsLowStock ? "Low Stock" : "OK")</span></td>
+                            <td><span class="@(item.IsLowStock ? "badge bg-warning text-dark" : "badge bg-success")">@(item.IsLowStock ? T("Low Stock") : T("OK"))</span></td>
                         </tr>
                     }
                 </tbody>
@@ -358,10 +358,10 @@
             <span id="stock-pg-range"></span>
             <div class="d-flex align-items-center gap-1">
                 <select class="form-select form-select-sm py-0" style="width:auto" onchange="pgSz('stock-pg',this.value)">
-                    <option value="5">5 / page</option>
-                    <option value="10">10 / page</option>
-                    <option value="50" selected>50 / page</option>
-                    <option value="100">100 / page</option>
+                    <option value="5">@T("{0} / page", 5)</option>
+                    <option value="10">@T("{0} / page", 10)</option>
+                    <option value="50" selected>@T("{0} / page", 50)</option>
+                    <option value="100">@T("{0} / page", 100)</option>
                 </select>
                 <button class="btn btn-sm btn-outline-secondary py-0 px-2" id="stock-pg-prev" onclick="pgGo('stock-pg',-1)">&#8249;</button>
                 <span class="px-1" id="stock-pg-lbl"></span>
@@ -373,15 +373,15 @@
 
 @if (Model.Tab == "checkout" && Model.CheckedOut is not null)
 {
-    <div class="print-title d-none">Checked Out Items - <utc-time value="@Model.CheckedOut.GeneratedAt" fmt="date" /></div>
+    <div class="print-title d-none">@T("Checked Out Items") - <utc-time value="@Model.CheckedOut.GeneratedAt" fmt="date" /></div>
     <div class="alert @(Model.CheckedOut.TotalCheckedOut == 0 ? "alert-success" : "alert-warning") mb-4">
         @if (Model.CheckedOut.TotalCheckedOut == 0)
         {
-            <text><i class="bi bi-check-circle me-1"></i> <strong>All clear</strong>: no items currently checked out.</text>
+            <text><i class="bi bi-check-circle me-1"></i> @THtml("<strong>All clear</strong>: no items currently checked out.")</text>
         }
         else
         {
-            <text><i class="bi bi-exclamation-triangle me-1"></i> <strong>@Model.CheckedOut.TotalCheckedOut items</strong> currently checked out across @Model.CheckedOut.Items.Count() records.</text>
+            <text><i class="bi bi-exclamation-triangle me-1"></i> @THtml("<strong>{0} items</strong> currently checked out across {1} records.", Model.CheckedOut.TotalCheckedOut, Model.CheckedOut.Items.Count())</text>
         }
     </div>
     @if (Model.CheckedOut.Items.Any())
@@ -389,12 +389,12 @@
         <div class="row g-2 mb-3 no-print">
             <div class="col-12 col-sm-auto flex-sm-grow-1">
                 <input type="search" id="f-co-q" class="form-control form-control-sm w-100"
-                       placeholder="Search item or person...">
+                       placeholder="@T("Search item or person...")">
             </div>
             <div class="col-6 col-sm-auto d-flex align-items-center">
                 <div class="form-check mb-0">
                     <input class="form-check-input" type="checkbox" id="f-co-overdue">
-                    <label class="form-check-label small" for="f-co-overdue">Overdue Only (&gt;7 days)</label>
+                    <label class="form-check-label small" for="f-co-overdue">@T("Overdue Only (>7 days)")</label>
                 </div>
             </div>
             <div class="col-6 col-sm-auto ms-sm-auto">
@@ -406,14 +406,14 @@
                 <table class="table table-sm mb-0" id="checkout-table">
                     <thead class="table-light">
                         <tr>
-                            <th>Item</th>
-                            <th class="d-none d-md-table-cell">Location</th>
-                            <th class="d-none d-lg-table-cell">SKU</th>
-                            <th>Checked Out By</th>
-                            <th class="d-none d-md-table-cell">Client</th>
-                            <th class="text-end d-none d-sm-table-cell">Qty</th>
-                            <th class="d-none d-md-table-cell">Date Out</th>
-                            <th class="text-end">Days Out</th>
+                            <th>@T("Item")</th>
+                            <th class="d-none d-md-table-cell">@T("Location")</th>
+                            <th class="d-none d-lg-table-cell">@T("SKU")</th>
+                            <th>@T("Checked Out By")</th>
+                            <th class="d-none d-md-table-cell">@T("Client")</th>
+                            <th class="text-end d-none d-sm-table-cell">@T("Qty")</th>
+                            <th class="d-none d-md-table-cell">@T("Date Out")</th>
+                            <th class="text-end">@T("Days Out")</th>
                         </tr>
                     </thead>
                     <tbody id="rco-tbody">
@@ -439,10 +439,10 @@
                 <span id="rco-pg-range"></span>
                 <div class="d-flex align-items-center gap-1">
                     <select class="form-select form-select-sm py-0" style="width:auto" onchange="pgSz('rco-pg',this.value)">
-                        <option value="5">5 / page</option>
-                        <option value="10">10 / page</option>
-                        <option value="50" selected>50 / page</option>
-                        <option value="100">100 / page</option>
+                        <option value="5">@T("{0} / page", 5)</option>
+                        <option value="10">@T("{0} / page", 10)</option>
+                        <option value="50" selected>@T("{0} / page", 50)</option>
+                        <option value="100">@T("{0} / page", 100)</option>
                     </select>
                     <button class="btn btn-sm btn-outline-secondary py-0 px-2" id="rco-pg-prev" onclick="pgGo('rco-pg',-1)">&#8249;</button>
                     <span class="px-1" id="rco-pg-lbl"></span>
@@ -455,15 +455,15 @@
 
 @if (Model.Tab == "lost" && Model.LostItems is not null)
 {
-    <div class="print-title d-none">Lost Items Report - <utc-time value="@Model.LostItems.GeneratedAt" fmt="date" /></div>
+    <div class="print-title d-none">@T("Lost Items Report") - <utc-time value="@Model.LostItems.GeneratedAt" fmt="date" /></div>
     <div class="alert @(Model.LostItems.TotalLost == 0 ? "alert-success" : "alert-danger") mb-4">
         @if (Model.LostItems.TotalLost == 0)
         {
-            <text><i class="bi bi-check-circle me-1"></i> <strong>No lost items recorded.</strong></text>
+            <text><i class="bi bi-check-circle me-1"></i> <strong>@T("No lost items recorded.")</strong></text>
         }
         else
         {
-            <text><i class="bi bi-x-circle me-1"></i> <strong>@Model.LostItems.TotalLost items</strong> marked as lost.</text>
+            <text><i class="bi bi-x-circle me-1"></i> @THtml("<strong>{0} items</strong> marked as lost.", Model.LostItems.TotalLost)</text>
         }
     </div>
     @if (Model.LostItems.Items.Any())
@@ -471,7 +471,7 @@
         <div class="row g-2 mb-3 no-print">
             <div class="col-12 col-sm-auto flex-sm-grow-1">
                 <input type="search" id="f-lost-q" class="form-control form-control-sm w-100"
-                       placeholder="Search item or person...">
+                       placeholder="@T("Search item or person...")">
             </div>
             <div class="col-12 col-sm-auto ms-sm-auto">
                 <span class="text-muted small" id="f-lost-count"></span>
@@ -481,7 +481,7 @@
             <div class="table-responsive">
                 <table class="table table-sm mb-0" id="lost-table">
                     <thead class="table-light">
-                        <tr><th>Item</th><th>Location</th><th>Last With</th><th class="d-none d-md-table-cell">Client</th><th class="text-end">Qty</th><th>Date Lost</th></tr>
+                        <tr><th>@T("Item")</th><th>@T("Location")</th><th>@T("Last With")</th><th class="d-none d-md-table-cell">@T("Client")</th><th class="text-end">@T("Qty")</th><th>@T("Date Lost")</th></tr>
                     </thead>
                     <tbody id="rlost-tbody">
                         @foreach (var row in Model.LostItems.Items)
@@ -502,10 +502,10 @@
                 <span id="rlost-pg-range"></span>
                 <div class="d-flex align-items-center gap-1">
                     <select class="form-select form-select-sm py-0" style="width:auto" onchange="pgSz('rlost-pg',this.value)">
-                        <option value="5">5 / page</option>
-                        <option value="10">10 / page</option>
-                        <option value="50" selected>50 / page</option>
-                        <option value="100">100 / page</option>
+                        <option value="5">@T("{0} / page", 5)</option>
+                        <option value="10">@T("{0} / page", 10)</option>
+                        <option value="50" selected>@T("{0} / page", 50)</option>
+                        <option value="100">@T("{0} / page", 100)</option>
                     </select>
                     <button class="btn btn-sm btn-outline-secondary py-0 px-2" id="rlost-pg-prev" onclick="pgGo('rlost-pg',-1)">&#8249;</button>
                     <span class="px-1" id="rlost-pg-lbl"></span>
@@ -522,26 +522,26 @@
         .Select(i => i.Location).Where(l => !string.IsNullOrEmpty(l))
         .Distinct().OrderBy(l => l).ToList();
 
-    <div class="print-title">Take Inventory - <utc-time value="@Model.TakeInventory.GeneratedAt" fmt="datetime" /></div>
-    <p class="text-muted small no-print">Print this page and walk the warehouse to confirm quantities.</p>
+    <div class="print-title">@T("Take Inventory") - <utc-time value="@Model.TakeInventory.GeneratedAt" fmt="datetime" /></div>
+    <p class="text-muted small no-print">@T("Print this page and walk the warehouse to confirm quantities.")</p>
 
     <div class="row g-2 mb-3 no-print">
         <div class="col-12 col-sm-auto flex-sm-grow-1">
             <input type="search" id="f-inv-q" class="form-control form-control-sm w-100"
-                   placeholder="Search name or SKU...">
+                   placeholder="@T("Search name or SKU...")">
         </div>
         <div class="col-6 col-sm-auto">
             <select id="f-inv-type" class="form-select form-select-sm w-100">
-                <option value="">All Types</option>
-                <option value="Reusable">Reusable</option>
-                <option value="Consumable">Consumable</option>
+                <option value="">@T("All Types")</option>
+                <option value="Reusable">@T("Reusable")</option>
+                <option value="Consumable">@T("Consumable")</option>
             </select>
         </div>
         @if (invLocations.Any())
         {
             <div class="col-6 col-sm-auto">
                 <select id="f-inv-location" class="form-select form-select-sm w-100">
-                    <option value="">All Locations</option>
+                    <option value="">@T("All Locations")</option>
                     @foreach (var loc in invLocations)
                     {
                         <option value="@loc">@loc</option>
@@ -559,16 +559,16 @@
             <table class="table table-sm mb-0 take-inventory-table" id="inventory-table">
                 <thead class="table-light">
                     <tr>
-                        <th>Name</th>
-                        <th class="d-none d-md-table-cell">SKU</th>
-                        <th class="d-none d-md-table-cell">Location</th>
-                        <th class="d-none d-md-table-cell">Type</th>
-                        <th class="text-end d-none d-sm-table-cell">Expected</th>
-                        <th class="text-end">Available</th>
-                        <th class="text-end d-none d-lg-table-cell">Out</th>
-                        <th class="text-end d-none d-lg-table-cell">Lost</th>
-                        <th class="d-none d-print-table-cell" style="width:120px">Actual Count</th>
-                        <th class="d-none d-print-table-cell" style="width:160px">Notes</th>
+                        <th>@T("Name")</th>
+                        <th class="d-none d-md-table-cell">@T("SKU")</th>
+                        <th class="d-none d-md-table-cell">@T("Location")</th>
+                        <th class="d-none d-md-table-cell">@T("Type")</th>
+                        <th class="text-end d-none d-sm-table-cell">@T("Expected")</th>
+                        <th class="text-end">@T("Available")</th>
+                        <th class="text-end d-none d-lg-table-cell">@T("Out")</th>
+                        <th class="text-end d-none d-lg-table-cell">@T("Lost")</th>
+                        <th class="d-none d-print-table-cell" style="width:120px">@T("Actual Count")</th>
+                        <th class="d-none d-print-table-cell" style="width:160px">@T("Notes")</th>
                     </tr>
                 </thead>
                 <tbody id="rinv-tbody">
@@ -580,7 +580,7 @@
                             <td class="fw-semibold">@row.Name</td>
                             <td class="text-muted small d-none d-md-table-cell">@(row.SKU ?? "-")</td>
                             <td class="text-muted small d-none d-md-table-cell">@(row.Location ?? "-")</td>
-                            <td class="d-none d-md-table-cell"><span class="badge @(row.ItemType == "Reusable" ? "bg-info" : "bg-secondary") small">@row.ItemType</span></td>
+                            <td class="d-none d-md-table-cell"><span class="badge @(row.ItemType == "Reusable" ? "bg-info" : "bg-secondary") small">@T(row.ItemType)</span></td>
                             <td class="text-end d-none d-sm-table-cell">@row.ExpectedQuantity</td>
                             <td class="text-end">@row.AvailableQuantity</td>
                             <td class="text-end d-none d-lg-table-cell">@(row.CheckedOutCount > 0 ? row.CheckedOutCount.ToString() : "-")</td>
@@ -596,10 +596,10 @@
             <span id="rinv-pg-range"></span>
             <div class="d-flex align-items-center gap-1">
                 <select class="form-select form-select-sm py-0" style="width:auto" onchange="pgSz('rinv-pg',this.value)">
-                    <option value="5">5 / page</option>
-                    <option value="10">10 / page</option>
-                    <option value="50" selected>50 / page</option>
-                    <option value="100">100 / page</option>
+                    <option value="5">@T("{0} / page", 5)</option>
+                    <option value="10">@T("{0} / page", 10)</option>
+                    <option value="50" selected>@T("{0} / page", 50)</option>
+                    <option value="100">@T("{0} / page", 100)</option>
                 </select>
                 <button class="btn btn-sm btn-outline-secondary py-0 px-2" id="rinv-pg-prev" onclick="pgGo('rinv-pg',-1)">&#8249;</button>
                 <span class="px-1" id="rinv-pg-lbl"></span>
@@ -607,26 +607,26 @@
             </div>
         </div>
     </div>
-    <p class="text-muted small mt-3 no-print" id="f-inv-count-bottom">Total: @Model.TakeInventory.Items.Count() items</p>
+    <p class="text-muted small mt-3 no-print" id="f-inv-count-bottom">@T("Total: {0} items", Model.TakeInventory.Items.Count())</p>
 }
 
 @if (Model.Tab == "kits" && Model.IncompleteKits is not null)
 {
-    <div class="print-title">Incomplete Kits - <utc-time value="@Model.IncompleteKits.GeneratedAt" fmt="datetime" /></div>
-    <p class="text-muted small no-print">Kits that can't be assembled right now. Each one is missing stock for at least one of its items (or has no items yet).</p>
+    <div class="print-title">@T("Incomplete Kits") - <utc-time value="@Model.IncompleteKits.GeneratedAt" fmt="datetime" /></div>
+    <p class="text-muted small no-print">@T("Kits that can't be assembled right now. Each one is missing stock for at least one of its items (or has no items yet).")</p>
 
     @if (!Model.IncompleteKits.Items.Any())
     {
         <div class="card"><div class="card-body text-center text-muted py-5">
             <i class="bi bi-check-circle display-6 d-block mb-2 text-success opacity-75"></i>
-            All kits can be assembled. Nothing is incomplete.
+            @T("All kits can be assembled. Nothing is incomplete.")
         </div></div>
     }
     else
     {
         <div class="row g-2 g-sm-3 mb-4 no-print">
-            <div class="col-6"><div class="card text-center p-2 p-sm-3"><div class="fs-4 fw-bold text-danger">@Model.IncompleteKits.TotalIncomplete</div><div class="text-muted small">Incomplete Kits</div></div></div>
-            <div class="col-6"><div class="card text-center p-2 p-sm-3"><div class="fs-4 fw-bold text-warning">@Model.IncompleteKits.Items.Sum(k => k.Shortfalls.Count)</div><div class="text-muted small">Items Short</div></div></div>
+            <div class="col-6"><div class="card text-center p-2 p-sm-3"><div class="fs-4 fw-bold text-danger">@Model.IncompleteKits.TotalIncomplete</div><div class="text-muted small">@T("Incomplete Kits")</div></div></div>
+            <div class="col-6"><div class="card text-center p-2 p-sm-3"><div class="fs-4 fw-bold text-warning">@Model.IncompleteKits.Items.Sum(k => k.Shortfalls.Count)</div><div class="text-muted small">@T("Items Short")</div></div></div>
         </div>
 
         <div class="card">
@@ -634,11 +634,11 @@
                 <table class="table table-sm mb-0" id="kits-table">
                     <thead class="table-light">
                         <tr>
-                            <th>Kit</th>
-                            <th class="d-none d-md-table-cell">SKU</th>
-                            <th class="d-none d-md-table-cell">Location</th>
-                            <th class="text-end">Buildable</th>
-                            <th>Missing Items</th>
+                            <th>@T("Kit")</th>
+                            <th class="d-none d-md-table-cell">@T("SKU")</th>
+                            <th class="d-none d-md-table-cell">@T("Location")</th>
+                            <th class="text-end">@T("Buildable")</th>
+                            <th>@T("Missing Items")</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -652,7 +652,7 @@
                                 <td>
                                     @if (kit.MemberCount == 0)
                                     {
-                                        <span class="text-muted small">No items linked to this kit yet.</span>
+                                        <span class="text-muted small">@T("No items linked to this kit yet.")</span>
                                     }
                                     else
                                     {
@@ -660,10 +660,10 @@
                                             @foreach (var s in kit.Shortfalls)
                                             {
                                                 <li>
-                                                    <span class="badge @(s.ItemType == "Reusable" ? "bg-info" : "bg-secondary") me-1">@s.ItemType</span>
+                                                    <span class="badge @(s.ItemType == "Reusable" ? "bg-info" : "bg-secondary") me-1">@T(s.ItemType)</span>
                                                     <span class="fw-semibold">@s.ItemName</span>
-                                                    <span class="text-muted">- need @s.PerKit, @s.Available available</span>
-                                                    <span class="badge bg-danger-subtle text-danger border border-danger-subtle ms-1">short @s.Shortfall</span>
+                                                    <span class="text-muted">- @T("need {0}, {1} available", s.PerKit, s.Available)</span>
+                                                    <span class="badge bg-danger-subtle text-danger border border-danger-subtle ms-1">@T("short {0}", s.Shortfall)</span>
                                                 </li>
                                             }
                                         </ul>
@@ -675,20 +675,20 @@
                 </table>
             </div>
         </div>
-        <p class="text-muted small mt-3 no-print">@Model.IncompleteKits.TotalIncomplete incomplete kit@(Model.IncompleteKits.TotalIncomplete == 1 ? "" : "s")</p>
+        <p class="text-muted small mt-3 no-print">@Tn(Model.IncompleteKits.TotalIncomplete, "{0} incomplete kit", "{0} incomplete kits")</p>
     }
 }
 
 @if (Model.Tab == "reconcile")
 {
-    <div class="print-title d-none">Kit Reconciliation - <utc-time value="@genTime" fmt="date" /></div>
-    <p class="text-muted small no-print">Kits that were checked in without counting their consumables. Reconcile each to return the unused remainder to stock.</p>
+    <div class="print-title d-none">@T("Kit Reconciliation") - <utc-time value="@genTime" fmt="date" /></div>
+    <p class="text-muted small no-print">@T("Kits that were checked in without counting their consumables. Reconcile each to return the unused remainder to stock.")</p>
 
     @if (!Model.PendingReconciliations.Any())
     {
         <div class="card"><div class="card-body text-center text-muted py-5">
             <i class="bi bi-check-circle display-6 d-block mb-2 text-success opacity-75"></i>
-            Nothing to reconcile. Every checked-in kit has been accounted for.
+            @T("Nothing to reconcile. Every checked-in kit has been accounted for.")
         </div></div>
     }
     else
@@ -698,11 +698,11 @@
                 <table class="table table-sm mb-0">
                     <thead class="table-light">
                         <tr>
-                            <th>Kit</th>
-                            <th>Checked Out By</th>
-                            <th class="d-none d-md-table-cell">Checked In</th>
-                            <th class="text-end">Consumables</th>
-                            <th class="text-end no-print">Action</th>
+                            <th>@T("Kit")</th>
+                            <th>@T("Checked Out By")</th>
+                            <th class="d-none d-md-table-cell">@T("Checked In")</th>
+                            <th class="text-end">@T("Consumables")</th>
+                            <th class="text-end no-print">@T("Action")</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -717,7 +717,7 @@
                                 <td class="text-end align-middle">@r.Lines.Count</td>
                                 <td class="text-end align-middle no-print">
                                     <button type="button" class="btn btn-sm btn-primary" onclick="openReconcile(@r.KitCheckoutId)">
-                                        <i class="bi bi-clipboard-check me-1"></i>Reconcile
+                                        <i class="bi bi-clipboard-check me-1"></i>@T("Reconcile")
                                     </button>
                                 </td>
                             </tr>
@@ -726,7 +726,7 @@
                 </table>
             </div>
         </div>
-        <p class="text-muted small mt-3 no-print">@Model.PendingReconciliations.Count kit@(Model.PendingReconciliations.Count == 1 ? "" : "s") awaiting reconciliation</p>
+        <p class="text-muted small mt-3 no-print">@Tn(Model.PendingReconciliations.Count, "{0} kit awaiting reconciliation", "{0} kits awaiting reconciliation")</p>
     }
 
     <!-- Reconcile modal -->
@@ -734,17 +734,17 @@
         <div class="modal-dialog modal-dialog-centered">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h5 class="modal-title">Reconcile kit consumables</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    <h5 class="modal-title">@T("Reconcile kit consumables")</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="@T("Close")"></button>
                 </div>
                 <div class="modal-body">
-                    <p class="text-muted small mb-3">For each item, count how many came back unused. The leftover is returned to stock.</p>
+                    <p class="text-muted small mb-3">@T("For each item, count how many came back unused. The leftover is returned to stock.")</p>
                     <div id="rec-error" class="alert alert-danger d-none"></div>
                     <div id="rec-lines"></div>
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
-                    <button type="button" class="btn btn-primary" id="rec-confirm" onclick="submitReconcile()">Confirm</button>
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">@T("Cancel")</button>
+                    <button type="button" class="btn btn-primary" id="rec-confirm" onclick="submitReconcile()">@T("Confirm")</button>
                 </div>
             </div>
         </div>
@@ -754,16 +754,16 @@
 @if (Model.Tab == "expiry")
 {
     var expToday = DateOnly.FromDateTime(DateTime.Today);
-    <div class="print-title d-none">Expiry Report - @expToday.ToString("MMM d, yyyy")</div>
+    <div class="print-title d-none">@T("Expiry Report") - @ShortDate(expToday)</div>
 
     @if (Model.ExpiredItems.Any())
     {
-        <h5 class="text-danger mb-2"><i class="bi bi-x-circle me-1"></i>Expired (@Model.ExpiredItems.Count())</h5>
+        <h5 class="text-danger mb-2"><i class="bi bi-x-circle me-1"></i>@T("Expired") (@Model.ExpiredItems.Count())</h5>
         <div class="card mb-4">
             <div class="table-responsive">
                 <table class="table table-sm mb-0">
                     <thead class="table-light">
-                        <tr><th>Name</th><th>Category</th><th>Location</th><th>SKU</th><th class="text-end">Qty</th><th>Expired</th></tr>
+                        <tr><th>@T("Name")</th><th>@T("Category")</th><th>@T("Location")</th><th>@T("SKU")</th><th class="text-end">@T("Qty")</th><th>@T("Expired")</th></tr>
                     </thead>
                     <tbody id="rexp-tbody">
                         @foreach (var item in Model.ExpiredItems)
@@ -774,7 +774,7 @@
                                 <td class="small text-muted">@(item.Location ?? "-")</td>
                                 <td class="small text-muted">@(item.SKU ?? "-")</td>
                                 <td class="text-end">@item.Quantity</td>
-                                <td class="small"><span class="badge bg-danger">@item.ExpiryDate!.Value.ToString("MMM d, yyyy")</span></td>
+                                <td class="small"><span class="badge bg-danger">@ShortDate(item.ExpiryDate!.Value)</span></td>
                             </tr>
                         }
                     </tbody>
@@ -784,10 +784,10 @@
                 <span id="rexp-pg-range"></span>
                 <div class="d-flex align-items-center gap-1">
                     <select class="form-select form-select-sm py-0" style="width:auto" onchange="pgSz('rexp-pg',this.value)">
-                        <option value="5">5 / page</option>
-                        <option value="10">10 / page</option>
-                        <option value="50" selected>50 / page</option>
-                        <option value="100">100 / page</option>
+                        <option value="5">@T("{0} / page", 5)</option>
+                        <option value="10">@T("{0} / page", 10)</option>
+                        <option value="50" selected>@T("{0} / page", 50)</option>
+                        <option value="100">@T("{0} / page", 100)</option>
                     </select>
                     <button class="btn btn-sm btn-outline-secondary py-0 px-2" id="rexp-pg-prev" onclick="pgGo('rexp-pg',-1)">&#8249;</button>
                     <span class="px-1" id="rexp-pg-lbl"></span>
@@ -798,17 +798,17 @@
     }
     else
     {
-        <div class="alert alert-success"><i class="bi bi-check-circle me-1"></i>No expired items.</div>
+        <div class="alert alert-success"><i class="bi bi-check-circle me-1"></i>@T("No expired items.")</div>
     }
 
     @if (Model.ExpiringItems.Any())
     {
-        <h5 class="text-warning mb-2"><i class="bi bi-exclamation-triangle me-1"></i>Expiring within 90 days (@Model.ExpiringItems.Count())</h5>
+        <h5 class="text-warning mb-2"><i class="bi bi-exclamation-triangle me-1"></i>@T("Expiring within 90 days") (@Model.ExpiringItems.Count())</h5>
         <div class="card">
             <div class="table-responsive">
                 <table class="table table-sm mb-0">
                     <thead class="table-light">
-                        <tr><th>Name</th><th>Category</th><th>Location</th><th>SKU</th><th class="text-end">Qty</th><th>Expires</th><th>Days Left</th></tr>
+                        <tr><th>@T("Name")</th><th>@T("Category")</th><th>@T("Location")</th><th>@T("SKU")</th><th class="text-end">@T("Qty")</th><th>@T("Expires")</th><th>@T("Days Left")</th></tr>
                     </thead>
                     <tbody id="rexpiring-tbody">
                         @foreach (var item in Model.ExpiringItems)
@@ -820,8 +820,8 @@
                                 <td class="small text-muted">@(item.Location ?? "-")</td>
                                 <td class="small text-muted">@(item.SKU ?? "-")</td>
                                 <td class="text-end">@item.Quantity</td>
-                                <td class="small">@item.ExpiryDate.Value.ToString("MMM d, yyyy")</td>
-                                <td><span class="badge @(days <= 7 ? "bg-danger" : days <= 30 ? "bg-warning text-dark" : "bg-secondary")">@days days</span></td>
+                                <td class="small">@ShortDate(item.ExpiryDate.Value)</td>
+                                <td><span class="badge @(days <= 7 ? "bg-danger" : days <= 30 ? "bg-warning text-dark" : "bg-secondary")">@Tn(days, "{0} day", "{0} days")</span></td>
                             </tr>
                         }
                     </tbody>
@@ -831,10 +831,10 @@
                 <span id="rexpiring-pg-range"></span>
                 <div class="d-flex align-items-center gap-1">
                     <select class="form-select form-select-sm py-0" style="width:auto" onchange="pgSz('rexpiring-pg',this.value)">
-                        <option value="5">5 / page</option>
-                        <option value="10">10 / page</option>
-                        <option value="50" selected>50 / page</option>
-                        <option value="100">100 / page</option>
+                        <option value="5">@T("{0} / page", 5)</option>
+                        <option value="10">@T("{0} / page", 10)</option>
+                        <option value="50" selected>@T("{0} / page", 50)</option>
+                        <option value="100">@T("{0} / page", 100)</option>
                     </select>
                     <button class="btn btn-sm btn-outline-secondary py-0 px-2" id="rexpiring-pg-prev" onclick="pgGo('rexpiring-pg',-1)">&#8249;</button>
                     <span class="px-1" id="rexpiring-pg-lbl"></span>
@@ -851,22 +851,22 @@
         .Select(i => i.Location).Where(l => !string.IsNullOrEmpty(l))
         .Distinct().OrderBy(l => l).ToList();
 
-    <div class="print-title">Barcode Sheet - <utc-time value="@genTime" fmt="date" /></div>
+    <div class="print-title">@T("Barcode Sheet") - <utc-time value="@genTime" fmt="date" /></div>
     @if (!Model.BarcodeItems.Any())
     {
         <div class="alert alert-info">
-            No items have SKUs assigned. <a href="/Inventory">Add SKUs to inventory items</a> to generate barcodes.
+            @THtml("No items have SKUs assigned. <a href=\"/Inventory\">Add SKUs to inventory items</a> to generate barcodes.")
         </div>
     }
     else
     {
         <div class="d-flex gap-2 mb-3 align-items-center flex-wrap no-print">
             <input type="search" id="f-bc-q" class="form-control form-control-sm" style="max-width:220px"
-                   placeholder="Search name or SKU...">
+                   placeholder="@T("Search name or SKU...")">
             @if (barcodeLocations.Any())
             {
                 <select id="f-bc-location" class="form-select form-select-sm" style="max-width:180px">
-                    <option value="">All Locations</option>
+                    <option value="">@T("All Locations")</option>
                     @foreach (var loc in barcodeLocations)
                     {
                         <option value="@loc">@loc</option>
@@ -900,37 +900,43 @@
 @if (Model.Tab == "activity")
 {
     var activityActions = Model.ActivityLogs
-        .Select(l => l.Action).Distinct().OrderBy(a => a).ToList();
+        .Select(l => l.Action).Distinct().OrderBy(a => T(a)).ToList();
 
     var fromVal = Model.ActivityFrom?.ToString("yyyy-MM-dd") ?? string.Empty;
     var toVal   = Model.ActivityTo?.ToString("yyyy-MM-dd")   ?? string.Empty;
+    var results = Model.ActivityLogs.Count();
+    var resultText = (Model.ActivityFrom, Model.ActivityTo) switch
+    {
+        ({ } from, { } to) => Tn(results, "Showing {0} result from {1} to {2}", "Showing {0} results from {1} to {2}", ShortDate(from), ShortDate(to)),
+        ({ } from, null)   => Tn(results, "Showing {0} result from {1}", "Showing {0} results from {1}", ShortDate(from)),
+        (null, { } to)     => Tn(results, "Showing {0} result to {1}", "Showing {0} results to {1}", ShortDate(to)),
+        _                  => string.Empty
+    };
 
-    <div class="print-title d-none">Activity Log - <utc-time value="@genTime" fmt="date" /></div>
+    <div class="print-title d-none">@T("Activity Log") - <utc-time value="@genTime" fmt="date" /></div>
 
     <form method="get" class="card card-body py-2 mb-3 no-print">
         <input type="hidden" name="tab" value="activity" />
         <div class="d-flex gap-3 align-items-end flex-wrap">
             <div>
-                <label class="form-label small mb-1">From</label>
+                <label class="form-label small mb-1">@T("From")</label>
                 <input type="date" name="from" class="form-control form-control-sm" value="@fromVal" />
             </div>
             <div>
-                <label class="form-label small mb-1">To</label>
+                <label class="form-label small mb-1">@T("To")</label>
                 <input type="date" name="to" class="form-control form-control-sm" value="@toVal" />
             </div>
             <div class="d-flex gap-2">
-                <button type="submit" class="btn btn-sm btn-primary">Apply</button>
+                <button type="submit" class="btn btn-sm btn-primary">@T("Apply")</button>
                 @if (Model.ActivityFrom.HasValue || Model.ActivityTo.HasValue)
                 {
-                    <a href="/Reports?tab=activity" class="btn btn-sm btn-outline-secondary">Clear</a>
+                    <a href="/Reports?tab=activity" class="btn btn-sm btn-outline-secondary">@T("Clear")</a>
                 }
             </div>
             @if (Model.ActivityFrom.HasValue || Model.ActivityTo.HasValue)
             {
                 <span class="text-muted small align-self-center">
-                    Showing @Model.ActivityLogs.Count() result(s)
-                    @if (Model.ActivityFrom.HasValue) { <text>from @Model.ActivityFrom.Value.ToString("MMM d, yyyy")</text> }
-                    @if (Model.ActivityTo.HasValue)   { <text> to @Model.ActivityTo.Value.ToString("MMM d, yyyy")</text> }
+                    @resultText
                 </span>
             }
         </div>
@@ -938,14 +944,14 @@
 
     <div class="d-flex gap-2 mb-3 align-items-center flex-wrap no-print">
         <input type="search" id="f-act-q" class="form-control form-control-sm" style="max-width:260px"
-               placeholder="Search user or details...">
+               placeholder="@T("Search user or details...")">
         @if (activityActions.Any())
         {
             <select id="f-act-action" class="form-select form-select-sm" style="max-width:160px">
-                <option value="">All Actions</option>
+                <option value="">@T("All Actions")</option>
                 @foreach (var action in activityActions)
                 {
-                    <option value="@action">@action</option>
+                    <option value="@action">@T(action)</option>
                 }
             </select>
         }
@@ -956,7 +962,7 @@
         <div class="table-responsive">
             <table class="table table-sm mb-0" id="activity-table">
                 <thead class="table-light">
-                    <tr><th>Time</th><th>User</th><th>Action</th><th>Details</th></tr>
+                    <tr><th>@T("Time")</th><th>@T("User")</th><th>@T("Action")</th><th>@T("Details")</th></tr>
                 </thead>
                 <tbody id="ract-tbody">
                     @foreach (var log in Model.ActivityLogs)
@@ -965,7 +971,7 @@
                             data-search="@log.Username @log.Details">
                             <td class="text-muted small text-nowrap"><utc-time value="@log.Timestamp" fmt="date" /></td>
                             <td class="fw-semibold small">@log.Username</td>
-                            <td><span class="badge bg-secondary">@log.Action</span></td>
+                            <td><span class="badge bg-secondary">@T(log.Action)</span></td>
                             <td class="small">@log.Details</td>
                         </tr>
                     }
@@ -976,10 +982,10 @@
             <span id="ract-pg-range"></span>
             <div class="d-flex align-items-center gap-1">
                 <select class="form-select form-select-sm py-0" style="width:auto" onchange="pgSz('ract-pg',this.value)">
-                    <option value="5">5 / page</option>
-                    <option value="10">10 / page</option>
-                    <option value="50" selected>50 / page</option>
-                    <option value="100">100 / page</option>
+                    <option value="5">@T("{0} / page", 5)</option>
+                    <option value="10">@T("{0} / page", 10)</option>
+                    <option value="50" selected>@T("{0} / page", 50)</option>
+                    <option value="100">@T("{0} / page", 100)</option>
                 </select>
                 <button class="btn btn-sm btn-outline-secondary py-0 px-2" id="ract-pg-prev" onclick="pgGo('ract-pg',-1)">&#8249;</button>
                 <span class="px-1" id="ract-pg-lbl"></span>
@@ -991,13 +997,13 @@
 
 @if (Model.Tab == "valuation" && Model.CostEnabled)
 {
-    <div class="print-title d-none">Inventory Valuation</div>
+    <div class="print-title d-none">@T("Inventory Valuation")</div>
     <div id="val-error" class="alert alert-danger d-none"></div>
     <div id="val-summary" class="row g-3 mb-3"></div>
-    <div id="val-empty" class="text-center text-muted py-3 d-none">No item costs recorded yet.</div>
+    <div id="val-empty" class="text-center text-muted py-3 d-none">@T("No item costs recorded yet.")</div>
     <div class="table-responsive">
         <table class="table table-sm align-middle">
-            <thead><tr><th>Item</th><th>Category</th><th class="text-end">Qty</th><th class="text-end">Unit Cost</th><th class="text-end">Line Value</th><th class="text-end">Book Value</th></tr></thead>
+            <thead><tr><th>@T("Item")</th><th>@T("Category")</th><th class="text-end">@T("Qty")</th><th class="text-end">@T("Unit Cost")</th><th class="text-end">@T("Line Value")</th><th class="text-end">@T("Book Value")</th></tr></thead>
             <tbody id="val-tbody"></tbody>
         </table>
     </div>
@@ -1005,12 +1011,12 @@
 
 @if (Model.Tab == "forecast" && Model.ForecastEnabled)
 {
-    <div class="print-title d-none">Consumption Forecast</div>
+    <div class="print-title d-none">@T("Consumption Forecast")</div>
     <div id="fc-error" class="alert alert-danger d-none"></div>
-    <div id="fc-empty" class="text-center text-muted py-3 d-none">No consumption recorded yet in the forecast window.</div>
+    <div id="fc-empty" class="text-center text-muted py-3 d-none">@T("No consumption recorded yet in the forecast window.")</div>
     <div class="table-responsive">
         <table class="table table-sm align-middle">
-            <thead><tr><th>Item</th><th class="text-end">In Stock</th><th class="text-end">Avg/Day</th><th class="text-end">Days Left</th><th>Projected Run-out</th></tr></thead>
+            <thead><tr><th>@T("Item")</th><th class="text-end">@T("In Stock")</th><th class="text-end">@T("Avg/Day")</th><th class="text-end">@T("Days Left")</th><th>@T("Projected Run-out")</th></tr></thead>
             <tbody id="fc-tbody"></tbody>
         </table>
     </div>
@@ -1029,7 +1035,7 @@ async function openReconcile(kitCheckoutId) {
     var err = document.getElementById('rec-error');
     var box = document.getElementById('rec-lines');
     err.classList.add('d-none');
-    box.innerHTML = '<div class="text-muted small">Loading…</div>';
+    box.innerHTML = '<div class="text-muted small">' + t('Loading…') + '</div>';
     var modal = bootstrap.Modal.getOrCreateInstance(document.getElementById('reconcileModal'));
     modal.show();
     try {
@@ -1037,18 +1043,18 @@ async function openReconcile(kitCheckoutId) {
         if (!res.ok) throw new Error();
         var data = await res.json();
         var lines = data.lines || [];
-        if (!lines.length) { box.innerHTML = '<div class="text-muted">No consumables to reconcile.</div>'; return; }
+        if (!lines.length) { box.innerHTML = '<div class="text-muted">' + t('No consumables to reconcile.') + '</div>'; return; }
         box.innerHTML = lines.map(function (l) {
             return '<div class="d-flex align-items-center justify-content-between mb-2" data-id="' + l.consumableItemId + '" data-alloc="' + l.allocatedQuantity + '">' +
                 '<div><div class="fw-semibold">' + recEsc(l.name) + '</div>' +
-                '<div class="text-muted small">' + l.allocatedQuantity + ' went out</div></div>' +
+                '<div class="text-muted small">' + t('{0} went out', l.allocatedQuantity) + '</div></div>' +
                 '<div class="input-group input-group-sm" style="width:140px">' +
                 '<button type="button" class="btn btn-outline-secondary" onclick="recStep(this,-1)">&minus;</button>' +
                 '<input type="number" class="form-control text-center rec-input" value="0" min="0" max="' + l.allocatedQuantity + '" />' +
                 '<button type="button" class="btn btn-outline-secondary" onclick="recStep(this,1)">+</button>' +
                 '</div></div>';
-        }).join('') + '<div class="form-text">Enter how many of each item came back unused.</div>';
-    } catch { err.textContent = 'Could not load the kit.'; err.classList.remove('d-none'); box.innerHTML = ''; }
+        }).join('') + '<div class="form-text">' + t('Enter how many of each item came back unused.') + '</div>';
+    } catch { err.textContent = t('Could not load the kit.'); err.classList.remove('d-none'); box.innerHTML = ''; }
 }
 
 function recStep(btn, delta) {
@@ -1078,7 +1084,7 @@ async function submitReconcile() {
         location.reload();
     } catch (e) {
         var err = document.getElementById('rec-error');
-        err.textContent = (e && e.message) ? e.message : 'Could not reconcile.';
+        err.textContent = (e && e.message) ? e.message : t('Could not reconcile.');
         err.classList.remove('d-none');
         btn.disabled = false;
     }
@@ -1099,19 +1105,19 @@ function printReport() {
 {
 <script>
 function modEsc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
-function money(cur,n){ if(n==null||isNaN(n)) return '-'; return cur + Number(n).toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2}); }
+function money(cur,n){ if(n==null||isNaN(n)) return '-'; return cur + Number(n).toLocaleString(APP_LOCALE,{minimumFractionDigits:2,maximumFractionDigits:2}); }
 (async function(){
     var err=document.getElementById('val-error'), empty=document.getElementById('val-empty');
     var sum=document.getElementById('val-summary'), tbody=document.getElementById('val-tbody');
     try {
         var res=await fetch('/api/cost/valuation'); if(!res.ok) throw new Error();
         var d=await res.json(); var cur=d.currency||'$';
-        sum.innerHTML='<div class="col-auto"><div class="text-muted small">Total value</div><div class="fs-5 fw-semibold">'+money(cur,d.totalValue)+'</div></div>'+
-            '<div class="col-auto"><div class="text-muted small">Book value</div><div class="fs-5 fw-semibold">'+money(cur,d.totalBookValue)+'</div></div>'+
-            '<div class="col-auto"><div class="text-muted small">Items costed</div><div class="fs-5 fw-semibold">'+d.itemsCosted+'</div></div>';
+        sum.innerHTML='<div class="col-auto"><div class="text-muted small">'+t('Total value')+'</div><div class="fs-5 fw-semibold">'+money(cur,d.totalValue)+'</div></div>'+
+            '<div class="col-auto"><div class="text-muted small">'+t('Book value')+'</div><div class="fs-5 fw-semibold">'+money(cur,d.totalBookValue)+'</div></div>'+
+            '<div class="col-auto"><div class="text-muted small">'+t('Items costed')+'</div><div class="fs-5 fw-semibold">'+d.itemsCosted+'</div></div>';
         if(!d.items.length){ empty.classList.remove('d-none'); return; }
         tbody.innerHTML=d.items.map(function(r){return '<tr><td>'+modEsc(r.name)+'</td><td>'+modEsc(r.category)+'</td><td class="text-end">'+r.quantity+'</td><td class="text-end">'+money(cur,r.unitCost)+'</td><td class="text-end">'+money(cur,r.lineValue)+'</td><td class="text-end">'+money(cur,r.bookValue)+'</td></tr>';}).join('');
-    } catch { err.textContent='Could not load valuation.'; err.classList.remove('d-none'); }
+    } catch { err.textContent=t('Could not load valuation.'); err.classList.remove('d-none'); }
 })();
 </script>
 }
@@ -1127,11 +1133,11 @@ function fcEsc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){ret
         if(!rows.length){ empty.classList.remove('d-none'); return; }
         tbody.innerHTML=rows.map(function(r){
             var days=r.daysRemaining==null?'∞':Math.round(r.daysRemaining);
-            var runout=r.runOutDate?new Date(r.runOutDate).toLocaleDateString():'<span class="text-muted">-</span>';
+            var runout=r.runOutDate?new Date(r.runOutDate).toLocaleDateString(APP_LOCALE):'<span class="text-muted">-</span>';
             var cls=(r.daysRemaining!=null&&r.daysRemaining<=14)?' class="text-danger fw-semibold"':'';
-            return '<tr'+cls+'><td>'+fcEsc(r.name)+'</td><td class="text-end">'+r.quantity+'</td><td class="text-end">'+r.avgDailyUse.toFixed(2)+'</td><td class="text-end">'+days+'</td><td>'+runout+'</td></tr>';
+            return '<tr'+cls+'><td>'+fcEsc(r.name)+'</td><td class="text-end">'+r.quantity+'</td><td class="text-end">'+Number(r.avgDailyUse.toFixed(2)).toLocaleString(APP_LOCALE,{minimumFractionDigits:2,useGrouping:false})+'</td><td class="text-end">'+days+'</td><td>'+runout+'</td></tr>';
         }).join('');
-    } catch { err.textContent='Could not load forecast.'; err.classList.remove('d-none'); }
+    } catch { err.textContent=t('Could not load forecast.'); err.classList.remove('d-none'); }
 })();
 </script>
 }
@@ -1210,9 +1216,9 @@ function fcEsc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){ret
         }
         var countEl = document.getElementById(countId);
         if (countEl) {
-            countEl.textContent = visible === rows.length
-                ? rows.length + ' items'
-                : visible + ' of ' + rows.length + ' items';
+            countEl.textContent = tableId === 'activity-table'
+                ? visible === rows.length ? tn(rows.length, '{0} entry', '{0} entries') : t('{0} of {1} entries', visible, rows.length)
+                : visible === rows.length ? tn(rows.length, '{0} item', '{0} items') : t('{0} of {1} items', visible, rows.length);
         }
     }
 
@@ -1312,7 +1318,7 @@ function fcEsc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){ret
                 if (show) visible++;
             });
             var countEl = document.getElementById('f-bc-count');
-            if (countEl) countEl.textContent = visible + ' of ' + cards.length + ' items';
+            if (countEl) countEl.textContent = t('{0} of {1} items', visible, cards.length);
         }
         bcQ?.addEventListener('input', debounce(function() { applyBarcodes(); saveFilters(); }, 150));
         bcLoc?.addEventListener('change', function() { applyBarcodes(); saveFilters(); });
