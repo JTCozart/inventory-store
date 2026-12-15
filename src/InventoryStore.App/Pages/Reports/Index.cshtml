@@ -2,7 +2,31 @@
 @model InventoryStore.App.Pages.Reports.IndexModel
 @using InventoryStore.Domain.Enums
 @{
-    ViewData["Title"] = "Reports";
+    var reportTitle = Model.Tab switch
+    {
+        "stock"       => "Stock Levels Report",
+        "checkout"    => "Checked Out Items",
+        "lost"        => "Lost Items Report",
+        "inventory"   => "Take Inventory",
+        "kits"        => "Incomplete Kits",
+        "reconcile"   => "Kit Reconciliation",
+        "expiry"      => "Expiry Report",
+        "barcodes"    => "Barcode Sheet",
+        "activity"    => "Activity Log",
+        "valuation"   => "Inventory Valuation",
+        "forecast"    => "Consumption Forecast",
+        "maintenance" => "Maintenance Due Report",
+        "jobs"        => "Jobs Report",
+        _             => "Reports"
+    };
+    var activityRange = (Model.ActivityFrom, Model.ActivityTo) switch
+    {
+        ({ } from, { } to) => $"{from:MMM d, yyyy} to {to:MMM d, yyyy}",
+        ({ } from, null)   => $"From {from:MMM d, yyyy}",
+        (null, { } to)     => $"Until {to:MMM d, yyyy}",
+        _                  => $"Latest {InventoryStore.Application.Services.ReportService.ActivityLimit} entries"
+    };
+    ViewData["Title"] = reportTitle;
     ViewData["ActivePage"] = "Reports";
     var genTime   = DateTime.UtcNow;
     var tStock    = Model.Tab == "stock"     ? "active" : string.Empty;
@@ -97,9 +121,15 @@
 </nav>
 <div class="page-content">
 
+<div class="print-title">@reportTitle - <utc-time value="@genTime" fmt="@(Model.Tab is "inventory" or "kits" ? "datetime" : "date")" /></div>
+@if (Model.Tab == "activity")
+{
+    <p class="d-none d-print-block small mb-2">@activityRange</p>
+}
+<p class="d-none d-print-block small mb-2" id="print-filter" data-unit="@(Model.Tab switch { "jobs" => "jobs", "activity" => "entries", _ => "items" })"></p>
+
 @if (Model.Tab == "jobs")
 {
-    <div class="print-title d-none">Jobs Report</div>
     @if (!Model.Jobs.Any())
     {
         <div class="text-center py-5 text-muted">
@@ -110,7 +140,7 @@
     else
     {
         <input type="search" id="job-report-filter" class="form-control form-control-sm mb-3 no-print" style="max-width:280px"
-               placeholder="Find a job number" aria-label="Find a job number" />
+               placeholder="Find a job number" aria-label="Job number" autocomplete="off" />
         <p class="text-muted small d-none" id="job-report-none">No job number matches.</p>
         foreach (var job in Model.Jobs)
         {
@@ -203,7 +233,6 @@
 {
     var mr = Model.MaintenanceReport;
     var todayD = DateOnly.FromDateTime(DateTime.Today);
-    <div class="print-title d-none">Maintenance Due Report - <utc-time value="@mr.GeneratedAt" fmt="date" /></div>
     <div class="row g-2 g-sm-3 mb-4 no-print">
         <div class="col-4"><div class="card text-center p-2 p-sm-3"><div class="fs-4 fw-bold text-danger">@mr.OverdueCount</div><div class="text-muted small">Overdue</div></div></div>
         <div class="col-4"><div class="card text-center p-2 p-sm-3"><div class="fs-4 fw-bold text-warning">@mr.DueSoonCount</div><div class="text-muted small">Due Soon</div></div></div>
@@ -273,7 +302,6 @@
 
 @if (Model.Tab == "stock" && Model.StockReport is not null)
 {
-    <div class="print-title d-none">Stock Levels Report - <utc-time value="@Model.StockReport.GeneratedAt" fmt="date" /></div>
     <div class="row g-2 g-sm-3 mb-4 no-print">
         <div class="col-4"><div class="card text-center p-2 p-sm-3"><div class="fs-4 fs-sm-1 fw-bold text-primary">@Model.StockReport.TotalItems</div><div class="text-muted small">Total Items</div></div></div>
         <div class="col-4"><div class="card text-center p-2 p-sm-3"><div class="fs-4 fw-bold text-success">@Model.StockReport.TotalQuantity</div><div class="text-muted small">In Stock</div></div></div>
@@ -282,11 +310,11 @@
 
     <div class="row g-2 mb-3 no-print">
         <div class="col-12 col-sm-auto flex-sm-grow-1">
-            <input type="search" id="f-stock-q" class="form-control form-control-sm w-100"
+            <input type="search" id="f-stock-q" aria-label="Search" class="form-control form-control-sm w-100"
                    placeholder="Search name, SKU, location...">
         </div>
         <div class="col-6 col-sm-auto">
-            <select id="f-stock-type" class="form-select form-select-sm w-100">
+            <select id="f-stock-type" aria-label="Type" class="form-select form-select-sm w-100">
                 <option value="">All Types</option>
                 <option value="Reusable">Reusable</option>
                 <option value="Consumable">Consumable</option>
@@ -373,7 +401,6 @@
 
 @if (Model.Tab == "checkout" && Model.CheckedOut is not null)
 {
-    <div class="print-title d-none">Checked Out Items - <utc-time value="@Model.CheckedOut.GeneratedAt" fmt="date" /></div>
     <div class="alert @(Model.CheckedOut.TotalCheckedOut == 0 ? "alert-success" : "alert-warning") mb-4">
         @if (Model.CheckedOut.TotalCheckedOut == 0)
         {
@@ -388,7 +415,7 @@
     {
         <div class="row g-2 mb-3 no-print">
             <div class="col-12 col-sm-auto flex-sm-grow-1">
-                <input type="search" id="f-co-q" class="form-control form-control-sm w-100"
+                <input type="search" id="f-co-q" aria-label="Search" class="form-control form-control-sm w-100"
                        placeholder="Search item or person...">
             </div>
             <div class="col-6 col-sm-auto d-flex align-items-center">
@@ -455,7 +482,6 @@
 
 @if (Model.Tab == "lost" && Model.LostItems is not null)
 {
-    <div class="print-title d-none">Lost Items Report - <utc-time value="@Model.LostItems.GeneratedAt" fmt="date" /></div>
     <div class="alert @(Model.LostItems.TotalLost == 0 ? "alert-success" : "alert-danger") mb-4">
         @if (Model.LostItems.TotalLost == 0)
         {
@@ -470,7 +496,7 @@
     {
         <div class="row g-2 mb-3 no-print">
             <div class="col-12 col-sm-auto flex-sm-grow-1">
-                <input type="search" id="f-lost-q" class="form-control form-control-sm w-100"
+                <input type="search" id="f-lost-q" aria-label="Search" class="form-control form-control-sm w-100"
                        placeholder="Search item or person...">
             </div>
             <div class="col-12 col-sm-auto ms-sm-auto">
@@ -522,16 +548,15 @@
         .Select(i => i.Location).Where(l => !string.IsNullOrEmpty(l))
         .Distinct().OrderBy(l => l).ToList();
 
-    <div class="print-title">Take Inventory - <utc-time value="@Model.TakeInventory.GeneratedAt" fmt="datetime" /></div>
     <p class="text-muted small no-print">Print this page and walk the warehouse to confirm quantities.</p>
 
     <div class="row g-2 mb-3 no-print">
         <div class="col-12 col-sm-auto flex-sm-grow-1">
-            <input type="search" id="f-inv-q" class="form-control form-control-sm w-100"
+            <input type="search" id="f-inv-q" aria-label="Search" class="form-control form-control-sm w-100"
                    placeholder="Search name or SKU...">
         </div>
         <div class="col-6 col-sm-auto">
-            <select id="f-inv-type" class="form-select form-select-sm w-100">
+            <select id="f-inv-type" aria-label="Type" class="form-select form-select-sm w-100">
                 <option value="">All Types</option>
                 <option value="Reusable">Reusable</option>
                 <option value="Consumable">Consumable</option>
@@ -540,7 +565,7 @@
         @if (invLocations.Any())
         {
             <div class="col-6 col-sm-auto">
-                <select id="f-inv-location" class="form-select form-select-sm w-100">
+                <select id="f-inv-location" aria-label="Location" class="form-select form-select-sm w-100">
                     <option value="">All Locations</option>
                     @foreach (var loc in invLocations)
                     {
@@ -567,8 +592,8 @@
                         <th class="text-end">Available</th>
                         <th class="text-end d-none d-lg-table-cell">Out</th>
                         <th class="text-end d-none d-lg-table-cell">Lost</th>
-                        <th class="d-none d-print-table-cell" style="width:120px">Actual Count</th>
-                        <th class="d-none d-print-table-cell" style="width:160px">Notes</th>
+                        <th class="d-none d-print-table-cell" style="width:90px">Actual Count</th>
+                        <th class="d-none d-print-table-cell" style="width:100px">Notes</th>
                     </tr>
                 </thead>
                 <tbody id="rinv-tbody">
@@ -612,7 +637,6 @@
 
 @if (Model.Tab == "kits" && Model.IncompleteKits is not null)
 {
-    <div class="print-title">Incomplete Kits - <utc-time value="@Model.IncompleteKits.GeneratedAt" fmt="datetime" /></div>
     <p class="text-muted small no-print">Kits that can't be assembled right now. Each one is missing stock for at least one of its items (or has no items yet).</p>
 
     @if (!Model.IncompleteKits.Items.Any())
@@ -681,7 +705,6 @@
 
 @if (Model.Tab == "reconcile")
 {
-    <div class="print-title d-none">Kit Reconciliation - <utc-time value="@genTime" fmt="date" /></div>
     <p class="text-muted small no-print">Kits that were checked in without counting their consumables. Reconcile each to return the unused remainder to stock.</p>
 
     @if (!Model.PendingReconciliations.Any())
@@ -754,7 +777,6 @@
 @if (Model.Tab == "expiry")
 {
     var expToday = DateOnly.FromDateTime(DateTime.Today);
-    <div class="print-title d-none">Expiry Report - @expToday.ToString("MMM d, yyyy")</div>
 
     @if (Model.ExpiredItems.Any())
     {
@@ -851,7 +873,6 @@
         .Select(i => i.Location).Where(l => !string.IsNullOrEmpty(l))
         .Distinct().OrderBy(l => l).ToList();
 
-    <div class="print-title">Barcode Sheet - <utc-time value="@genTime" fmt="date" /></div>
     @if (!Model.BarcodeItems.Any())
     {
         <div class="alert alert-info">
@@ -861,11 +882,11 @@
     else
     {
         <div class="d-flex gap-2 mb-3 align-items-center flex-wrap no-print">
-            <input type="search" id="f-bc-q" class="form-control form-control-sm" style="max-width:220px"
+            <input type="search" id="f-bc-q" aria-label="Search" class="form-control form-control-sm" style="max-width:220px"
                    placeholder="Search name or SKU...">
             @if (barcodeLocations.Any())
             {
-                <select id="f-bc-location" class="form-select form-select-sm" style="max-width:180px">
+                <select id="f-bc-location" aria-label="Location" class="form-select form-select-sm" style="max-width:180px">
                     <option value="">All Locations</option>
                     @foreach (var loc in barcodeLocations)
                     {
@@ -905,8 +926,6 @@
     var fromVal = Model.ActivityFrom?.ToString("yyyy-MM-dd") ?? string.Empty;
     var toVal   = Model.ActivityTo?.ToString("yyyy-MM-dd")   ?? string.Empty;
 
-    <div class="print-title d-none">Activity Log - <utc-time value="@genTime" fmt="date" /></div>
-
     <form method="get" class="card card-body py-2 mb-3 no-print">
         <input type="hidden" name="tab" value="activity" />
         <div class="d-flex gap-3 align-items-end flex-wrap">
@@ -937,11 +956,11 @@
     </form>
 
     <div class="d-flex gap-2 mb-3 align-items-center flex-wrap no-print">
-        <input type="search" id="f-act-q" class="form-control form-control-sm" style="max-width:260px"
+        <input type="search" id="f-act-q" aria-label="Search" class="form-control form-control-sm" style="max-width:260px"
                placeholder="Search user or details...">
         @if (activityActions.Any())
         {
-            <select id="f-act-action" class="form-select form-select-sm" style="max-width:160px">
+            <select id="f-act-action" aria-label="Action" class="form-select form-select-sm" style="max-width:160px">
                 <option value="">All Actions</option>
                 @foreach (var action in activityActions)
                 {
@@ -991,7 +1010,6 @@
 
 @if (Model.Tab == "valuation" && Model.CostEnabled)
 {
-    <div class="print-title d-none">Inventory Valuation</div>
     <div id="val-error" class="alert alert-danger d-none"></div>
     <div id="val-summary" class="row g-3 mb-3"></div>
     <div id="val-empty" class="text-center text-muted py-3 d-none">No item costs recorded yet.</div>
@@ -1005,7 +1023,6 @@
 
 @if (Model.Tab == "forecast" && Model.ForecastEnabled)
 {
-    <div class="print-title d-none">Consumption Forecast</div>
     <div id="fc-error" class="alert alert-danger d-none"></div>
     <div id="fc-empty" class="text-center text-muted py-3 d-none">No consumption recorded yet in the forecast window.</div>
     <div class="table-responsive">
@@ -1087,13 +1104,25 @@ async function submitReconcile() {
 }
 <script>
 function printReport() {
-    if (typeof pgPrintAll === 'function') pgPrintAll();
-    window.addEventListener('afterprint', function _restore() {
-        window.removeEventListener('afterprint', _restore);
-        if (typeof pgRestoreAll === 'function') pgRestoreAll();
-    });
     window.print();
 }
+
+// Names the active filter on paper, so that a partial list does not look complete.
+// Runs after the print handler in site.js, when every matching row is visible.
+window.addEventListener('beforeprint', function () {
+    var active = [];
+    document.querySelectorAll('input[id^="f-"], select[id^="f-"], #job-report-filter').forEach(function (el) {
+        if (el.type === 'checkbox') {
+            if (el.checked) active.push(el.labels[0].textContent);
+        } else if (el.value.trim()) {
+            active.push(el.getAttribute('aria-label') + ': ' + (el.selectedOptions ? el.selectedOptions[0].text : el.value.trim()));
+        }
+    });
+    var rows  = Array.from(document.querySelectorAll('.page-content tbody[id] tr, .barcode-card, .job-card'));
+    var shown = rows.filter(function (row) { return getComputedStyle(row).display !== 'none'; }).length;
+    var line  = document.getElementById('print-filter');
+    line.textContent = active.length ? shown + ' of ' + rows.length + ' ' + line.dataset.unit + ' - ' + active.join(', ') : '';
+});
 </script>
 @if (Model.Tab == "valuation" && Model.CostEnabled)
 {

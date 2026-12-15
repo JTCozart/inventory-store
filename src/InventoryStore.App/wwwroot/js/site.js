@@ -249,6 +249,27 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 }());
 
+// ── Printing ─────────────────────────────────────────────────────────────────
+// Paper gets the light theme and every row, no matter if Print or Ctrl+P started it.
+(function () {
+    var wasDark = false;
+
+    window.addEventListener('beforeprint', function () {
+        var root = document.documentElement;
+        if (root.getAttribute('data-bs-theme') === 'dark') {
+            wasDark = true;
+            root.setAttribute('data-bs-theme', 'light');
+        }
+        window.pgPrintAll();
+    });
+
+    window.addEventListener('afterprint', function () {
+        if (wasDark) document.documentElement.setAttribute('data-bs-theme', 'dark');
+        wasDark = false;
+        window.pgRestoreAll();
+    });
+}());
+
 // Job Numbers module: the boxes are only rendered while it is on, so a missing one means no job number.
 window.jobNumberFrom = function (inputId) {
     var input = document.getElementById(inputId);

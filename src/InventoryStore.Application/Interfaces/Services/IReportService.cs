@@ -10,6 +10,6 @@ public interface IReportService
     Task<TakeInventoryReportDto> GetTakeInventoryReportAsync();
     Task<IncompleteKitsReportDto> GetIncompleteKitsReportAsync();
     Task<MaintenanceReportDto>  GetMaintenanceDueReportAsync();
-    Task<IEnumerable<ActivityLogDto>> GetActivityReportAsync(DateTime? fromUtc = null, DateTime? toUtc = null);
+    Task<IEnumerable<ActivityLogDto>> GetActivityReportAsync(DateTime? fromDay = null, DateTime? toDay = null);
     Task<DashboardSummaryDto>   GetDashboardSummaryAsync();
 }
