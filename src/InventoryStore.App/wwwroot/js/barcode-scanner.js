@@ -51,9 +51,9 @@
             s.src = ZBAR_URL;
             s.async = true;
             s.onload = function () {
-                window.zbarWasm ? resolve(window.zbarWasm) : reject(new Error('Barcode engine unavailable.'));
+                window.zbarWasm ? resolve(window.zbarWasm) : reject(new Error(t('Barcode engine unavailable.')));
             };
-            s.onerror = function () { reject(new Error('Could not load the barcode engine.')); };
+            s.onerror = function () { reject(new Error(t('Could not load the barcode engine.'))); };
             document.head.appendChild(s);
         });
         return _zbarPromise;

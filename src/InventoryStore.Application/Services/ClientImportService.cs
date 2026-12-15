@@ -8,7 +8,8 @@ namespace InventoryStore.Application.Services;
 
 public class ClientImportService : IClientImportService
 {
-    private static readonly string[] DateFormats = ["yyyy-MM-dd", "M/d/yyyy"];
+    // Four digits for the year: in a date of birth, 45 could be 1945 or 2045.
+    private static readonly string[] DateFormats = ["yyyy-M-d", "d.M.yyyy", "M/d/yyyy"];
 
     private readonly IClientRepository _clients;
 
@@ -19,7 +20,7 @@ public class ClientImportService : IClientImportService
         var records = CsvRecordReader.Read(await csv.ReadToEndAsync()).ToList();
         var columns = records.Count == 0 ? new Dictionary<string, int>() : MapColumns(records[0]);
         if (!columns.ContainsKey("name") && !columns.ContainsKey("firstname"))
-            return new ClientImportResultDto(0, 0, ["The first row must be a header with a Name or FirstName column."]);
+            return new ClientImportResultDto(0, 0, [T("The first row must be a header with a Name or FirstName column.")]);
 
         var imported = 0;
         var skipped = 0;
@@ -38,7 +39,7 @@ public class ClientImportService : IClientImportService
             var (firstName, lastName) = NameFrom(Value("firstname"), Value("lastname"), Value("name"));
             if (firstName is null)
             {
-                errors.Add($"Row {i + 1}: no name.");
+                errors.Add(T("Row {0}: no name.", i + 1));
                 continue;
             }
 
@@ -47,7 +48,7 @@ public class ClientImportService : IClientImportService
             if (birthText is not null && !DateOnly.TryParseExact(
                     birthText, DateFormats, CultureInfo.InvariantCulture, DateTimeStyles.None, out birth))
             {
-                errors.Add($"Row {i + 1}: date of birth must look like 1990-04-02 or 4/2/1990.");
+                errors.Add(T("Row {0}: date of birth must look like 1990-04-02 or 4/2/1990.", i + 1));
                 continue;
             }
 

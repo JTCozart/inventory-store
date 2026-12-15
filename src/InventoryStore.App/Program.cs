@@ -4,6 +4,7 @@ using InventoryStore.App.Logging;
 using InventoryStore.App.Services;
 using InventoryStore.App.Modules;
 using InventoryStore.Application.Interfaces.Services;
+using InventoryStore.Application.Localization;
 using InventoryStore.Domain.Interfaces.Repositories;
 using InventoryStore.Infrastructure.Data;
 using InventoryStore.Infrastructure.Extensions;
@@ -307,6 +308,13 @@ internal class Program
     [STAThread]
     static void Main(string[] args)
     {
+#if !LINUX
+        var windowsLanguage = System.Globalization.CultureInfo.CurrentUICulture;
+#endif
+        // Work outside a request (logs, background jobs) stays English, whatever the language of the computer.
+        System.Globalization.CultureInfo.DefaultThreadCurrentUICulture = System.Globalization.CultureInfo.GetCultureInfo("en");
+        // .NET names all time zones in the language of the first lookup. Without this, the first visitor decides it for everybody.
+        _ = Utilities.TimeZones.Options;
 
 #if LINUX
         // Linux runs headless as a systemd service, no tray companion.
@@ -325,7 +333,7 @@ internal class Program
         }
         else
         {
-            RunAsTrayApplication(args);
+            RunAsTrayApplication(args, windowsLanguage);
         }
 #endif
     }
@@ -339,7 +347,7 @@ internal class Program
             .Run();
     }
 
-    static void RunAsTrayApplication(string[] args)
+    static void RunAsTrayApplication(string[] args, System.Globalization.CultureInfo language)
     {
         WinForms.Application.EnableVisualStyles();
         WinForms.Application.SetCompatibleTextRenderingDefault(false);
@@ -350,6 +358,7 @@ internal class Program
         _ = Task.Run(() => host.RunAsync(cts.Token));
         Thread.Sleep(800);
 
+        System.Globalization.CultureInfo.CurrentUICulture = language;
         WinForms.Application.Run(new TrayApplicationContext(host.Services, cts));
 
         cts.Cancel();
@@ -472,7 +481,9 @@ internal class Program
         // Emit every DateTime as explicit UTC (trailing 'Z') so the browser (the single authority
         // for time-zone rendering) parses them correctly. Covers MVC/Razor JsonResult responses…
         services.AddRazorPages().AddJsonOptions(o =>
-            o.JsonSerializerOptions.Converters.Add(new InventoryStore.App.Infrastructure.UtcDateTimeConverter()));
+            o.JsonSerializerOptions.Converters.Add(new InventoryStore.App.Infrastructure.UtcDateTimeConverter()))
+            .AddDataAnnotationsLocalization(o =>
+                o.DataAnnotationLocalizerProvider = (_, _) => new InventoryStore.App.Infrastructure.TextsLocalizer());
         // …and the minimal-API endpoints that return via Results.Ok.
         services.ConfigureHttpJsonOptions(o =>
             o.SerializerOptions.Converters.Add(new InventoryStore.App.Infrastructure.UtcDateTimeConverter()));
@@ -687,6 +698,20 @@ internal class Program
         }
 
         app.UseStaticFiles();
+
+        // The visitor's language: their choice (cookie), else the browser's, else English. The public API
+        // is for other systems and always answers in English.
+        var languages = Texts.Languages.Select(l => l.Code).ToArray();
+        app.UseWhen(ctx => !ctx.Request.Path.StartsWithSegments("/api/v1"), branch => branch.UseRequestLocalization(o =>
+        {
+            o.SetDefaultCulture("en").AddSupportedCultures(languages).AddSupportedUICultures(languages);
+            o.RequestCultureProviders =
+            [
+                new Microsoft.AspNetCore.Localization.CookieRequestCultureProvider(),
+                new Microsoft.AspNetCore.Localization.AcceptLanguageHeaderRequestCultureProvider()
+            ];
+        }));
+
         app.UseRouting();
         app.UseAuthentication();
         app.UseAuthorization();
@@ -716,6 +741,7 @@ internal class Program
         app.UseEndpoints(endpoints =>
         {
             endpoints.MapHealthEndpoint();
+            endpoints.MapLanguages();
             endpoints.MapJobHistory();
             endpoints.MapRazorPages();
 
@@ -882,13 +908,13 @@ internal class Program
                 var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
 
                 var row = await db.ProductMetadata.FindAsync(id);
-                if (row is null) return Results.NotFound(new { error = "Metadata not found." });
+                if (row is null) return Results.NotFound(new { error = T("Metadata not found.") });
 
                 var http = httpFactory.CreateClient("barcode");
                 var fresh = await BarcodeMetadataFetcher.FetchAsync(http, row.Barcode);
                 var match = fresh.FirstOrDefault(f => string.Equals(f.Source, row.Source, StringComparison.OrdinalIgnoreCase));
                 if (match is null)
-                    return Results.Ok(new { success = false, error = "No data returned from the source." });
+                    return Results.Ok(new { success = false, error = T("No data returned from the source.") });
 
                 row.Name = match.Name;
                 row.Description = match.Description;
@@ -920,7 +946,7 @@ internal class Program
                 var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
 
                 var row = await db.ProductMetadata.FindAsync(id);
-                if (row is null) return Results.NotFound(new { error = "Metadata not found." });
+                if (row is null) return Results.NotFound(new { error = T("Metadata not found.") });
 
                 // Unlink any items pointing at this metadata before removing it.
                 var linked = await db.InventoryItems.Where(i => i.SelectedMetadataId == id).ToListAsync();
@@ -966,7 +992,7 @@ internal class Program
                     return Results.Ok(new
                     {
                         success = false,
-                        error = $"No exact chemical match for \"{name}\".",
+                        error = T("No exact chemical match for \"{0}\".", name),
                         suggestions
                     });
                 }
@@ -999,7 +1025,7 @@ internal class Program
                 return Results.Ok(rows.Select(s => new
                 {
                     s.Id, s.InventoryItemId,
-                    ItemName = nameMap.TryGetValue(s.InventoryItemId, out var nm) ? nm : "(deleted item)",
+                    ItemName = nameMap.TryGetValue(s.InventoryItemId, out var nm) ? nm : T("(deleted item)"),
                     s.Source, s.ChemicalName, s.Cid, s.CasNumber, s.SignalWord,
                     s.Pictograms, s.HazardStatements, s.PrecautionaryStatements, s.SdsUrl, s.FetchedAt
                 }));
@@ -1040,7 +1066,7 @@ internal class Program
                 // still "thinking". ChatModel's HttpClient has its own timeout (ChatOptions.
                 // RequestTimeoutSeconds) so a genuinely hung call still can't run forever.
                 var (answer, conversationId) = await orchestrator.AskAsync(request.ConversationId, message, CancellationToken.None);
-                return Results.Ok(new InventoryStore.App.Ai.ChatAskResponse(answer.Text, answer.Succeeded, conversationId, answer.OpenUrl));
+                return Results.Ok(new InventoryStore.App.Ai.ChatAskResponse(T(answer.Text), answer.Succeeded, conversationId, answer.OpenUrl));
             });
 
             endpoints.MapGet("/api/ai/chat/history/{conversationId:int}", [Authorize] async (
@@ -1054,7 +1080,7 @@ internal class Program
                     .Select(m => new InventoryStore.App.Ai.ChatHistoryItem(m.Role, m.Content, m.CreatedAt))
                     .ToListAsync();
 
-                return Results.Ok(messages);
+                return Results.Ok(messages.Select(m => m.Role == InventoryStore.Domain.Enums.ChatRole.Assistant ? m with { Content = T(m.Content) } : m));
             });
 
             // ── Cost & Valuation module ───────────────────────────────────
@@ -1073,8 +1099,8 @@ internal class Program
                 int itemId, CostInput body, IModuleRegistry modules, IItemCostRepository costRepo) =>
             {
                 if (!await modules.IsEnabledAsync("cost")) return Results.NotFound();
-                if (body.UnitCost < 0) return Results.BadRequest(new { error = "Unit cost cannot be negative." });
-                DateOnly? purchase = DateOnly.TryParse(body.PurchaseDate, out var d) ? d : null;
+                if (body.UnitCost < 0) return Results.BadRequest(new { error = T("Unit cost cannot be negative.") });
+                var purchase = DateInput.Parse(body.PurchaseDate);
                 await costRepo.UpsertAsync(itemId, body.UnitCost, purchase, body.UsefulLifeMonths);
                 return Results.Ok(new { success = true });
             });
@@ -1113,7 +1139,7 @@ internal class Program
                     }
                     totalBookValue += bookValue;
 
-                    var catName = item.Category?.Name ?? "Uncategorized";
+                    var catName = item.Category?.Name ?? T("Uncategorized");
                     byCategory[catName] = byCategory.GetValueOrDefault(catName) + lineValue;
 
                     rows.Add((lineValue, new
@@ -1188,7 +1214,7 @@ internal class Program
             {
                 if (!await modules.IsEnabledAsync("webhooks")) return Results.NotFound();
                 if (string.IsNullOrWhiteSpace(body.Url) || !Uri.TryCreate(body.Url, UriKind.Absolute, out _))
-                    return Results.BadRequest(new { error = "A valid absolute URL is required." });
+                    return Results.BadRequest(new { error = T("A valid absolute URL is required.") });
                 var created = await repo.CreateAsync(new WebhookEndpoint
                 {
                     Url = body.Url.Trim(),
@@ -1248,7 +1274,7 @@ internal class Program
             endpoints.MapPost("/api/inventory/quick-add", [Authorize(Roles = "Admin,Manager")] async (HttpContext ctx, IInventoryService inv, ICheckoutService checkout) =>
             {
                 var dto = await ctx.Request.ReadFromJsonAsync<QuickAddRequest>();
-                if (dto is null || string.IsNullOrWhiteSpace(dto.Name)) return Results.BadRequest(new { error = "Name is required." });
+                if (dto is null || string.IsNullOrWhiteSpace(dto.Name)) return Results.BadRequest(new { error = T("Name is required.") });
                 var (uid, uname) = HttpContextExtensions.GetUser(ctx);
                 var itemType = dto.ItemType == 0 ? InventoryStore.Domain.Enums.ItemType.Consumable : InventoryStore.Domain.Enums.ItemType.Reusable;
                 var created = await inv.CreateItemAsync(
@@ -1352,7 +1378,7 @@ internal class Program
                 var dto = await ctx.Request.ReadFromJsonAsync<KitActionRequest>();
                 if (dto is null) return Results.BadRequest();
                 if (string.IsNullOrWhiteSpace(dto.CheckedOutBy))
-                    return Results.Text("Enter a borrower name first.", "text/plain", null, StatusCodes.Status400BadRequest);
+                    return Results.Text(T("Enter a borrower name first."), "text/plain", null, StatusCodes.Status400BadRequest);
                 var (uid, uname) = HttpContextExtensions.GetUser(ctx);
                 try
                 {
@@ -1471,7 +1497,7 @@ internal class Program
             {
                 var dto = await ctx.Request.ReadFromJsonAsync<Application.DTOs.CreateClientDto>();
                 if (dto is null || string.IsNullOrWhiteSpace(dto.FirstName))
-                    return Results.BadRequest(new { error = "FirstName is required." });
+                    return Results.BadRequest(new { error = T("FirstName is required.") });
                 var client = await svc.CreateAsync(dto);
                 return Results.Ok(client);
             });
@@ -1480,7 +1506,7 @@ internal class Program
             {
                 var dto = await ctx.Request.ReadFromJsonAsync<Application.DTOs.UpdateClientDto>();
                 if (dto is null || string.IsNullOrWhiteSpace(dto.FirstName))
-                    return Results.BadRequest(new { error = "FirstName is required." });
+                    return Results.BadRequest(new { error = T("FirstName is required.") });
                 try { await svc.UpdateAsync(id, dto); return Results.Ok(); }
                 catch (KeyNotFoundException) { return Results.NotFound(); }
             });
@@ -1495,7 +1521,7 @@ internal class Program
             {
                 var body = await ctx.Request.ReadFromJsonAsync<QuickCreateClientRequest>();
                 if (body is null || string.IsNullOrWhiteSpace(body.Name))
-                    return Results.BadRequest(new { error = "Name is required." });
+                    return Results.BadRequest(new { error = T("Name is required.") });
                 var client = await svc.QuickCreateAsync(body.Name);
                 return Results.Ok(client);
             });
@@ -1528,7 +1554,7 @@ internal class Program
             {
                 var dto = await ctx.Request.ReadFromJsonAsync<Application.DTOs.CreateVendorDto>();
                 if (dto is null || string.IsNullOrWhiteSpace(dto.Name))
-                    return Results.BadRequest(new { error = "Name is required." });
+                    return Results.BadRequest(new { error = T("Name is required.") });
                 var vendor = await svc.CreateAsync(dto);
                 return Results.Ok(vendor);
             });
@@ -1537,7 +1563,7 @@ internal class Program
             {
                 var dto = await ctx.Request.ReadFromJsonAsync<Application.DTOs.UpdateVendorDto>();
                 if (dto is null || string.IsNullOrWhiteSpace(dto.Name))
-                    return Results.BadRequest(new { error = "Name is required." });
+                    return Results.BadRequest(new { error = T("Name is required.") });
                 try { await svc.UpdateAsync(id, dto); return Results.Ok(); }
                 catch (KeyNotFoundException) { return Results.NotFound(); }
             });
@@ -1552,7 +1578,7 @@ internal class Program
             {
                 var body = await ctx.Request.ReadFromJsonAsync<QuickCreateVendorRequest>();
                 if (body is null || string.IsNullOrWhiteSpace(body.Name))
-                    return Results.BadRequest(new { error = "Name is required." });
+                    return Results.BadRequest(new { error = T("Name is required.") });
                 var vendor = await svc.QuickCreateAsync(body.Name);
                 return Results.Ok(vendor);
             });
@@ -1573,7 +1599,7 @@ internal class Program
                 var dto = await ctx.Request.ReadFromJsonAsync<MaintenanceScheduleRequest>();
                 if (dto is null) return Results.BadRequest();
                 var (uid, uname) = HttpContextExtensions.GetUser(ctx);
-                DateOnly? last = DateOnly.TryParse(dto.LastMaintainedDate, out var d) ? d : null;
+                var last = DateInput.Parse(dto.LastMaintainedDate);
                 var unit = Enum.IsDefined(typeof(InventoryStore.Domain.Enums.MaintenanceIntervalUnit), dto.IntervalUnit)
                     ? (InventoryStore.Domain.Enums.MaintenanceIntervalUnit)dto.IntervalUnit
                     : InventoryStore.Domain.Enums.MaintenanceIntervalUnit.Months;

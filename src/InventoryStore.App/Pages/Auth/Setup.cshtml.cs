@@ -43,7 +43,7 @@ public class SetupModel : PageModel
 
         if (Input.Password != Input.ConfirmPassword)
         {
-            ErrorMessage = "Passwords do not match.";
+            ErrorMessage = T("Passwords do not match.");
             return Page();
         }
 
@@ -84,16 +84,16 @@ public class SetupModel : PageModel
         public string? FirstName { get; set; }
         public string? LastName { get; set; }
 
-        [Required, MinLength(3), MaxLength(100)]
+        [Required(ErrorMessage = "This field is required."), MinLength(3, ErrorMessage = "Use at least {1} characters."), MaxLength(100, ErrorMessage = "Use at most {1} characters.")]
         public string Username { get; set; } = string.Empty;
 
-        [EmailAddress]
+        [EmailAddress(ErrorMessage = "Enter a valid email address.")]
         public string? Email { get; set; }
 
-        [Required, MinLength(8)]
+        [Required(ErrorMessage = "This field is required."), MinLength(8, ErrorMessage = "Use at least {1} characters.")]
         public string Password { get; set; } = string.Empty;
 
-        [Required]
+        [Required(ErrorMessage = "This field is required.")]
         public string ConfirmPassword { get; set; } = string.Empty;
 
         // IANA time zone id for the account's location (empty = use each viewer's device zone).

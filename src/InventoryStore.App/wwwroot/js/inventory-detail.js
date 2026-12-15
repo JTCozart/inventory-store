@@ -24,7 +24,7 @@ document.addEventListener('DOMContentLoaded', () => {
         _detailModal = new bootstrap.Modal(el);
         _canWrite = el.dataset.canWrite === '1';
         el.addEventListener('hidden.bs.modal', () => {
-            if (_needsReload) { showFlashToast('Changes saved.'); location.reload(); }
+            if (_needsReload) { showFlashToast(t('Changes saved.')); location.reload(); }
         });
     }
 });
@@ -50,7 +50,7 @@ async function refreshModal() {
         populateView(status);
         setLoading(false);
     } catch (e) {
-        showAlert('modal-alert', 'Failed to load item details.', 'danger');
+        showAlert('modal-alert', t('Failed to load item details.'), 'danger');
         setLoading(false);
     }
 }
@@ -64,7 +64,7 @@ function populateView(s) {
     // Header
     document.getElementById('modal-item-name').textContent = s.name;
     const typeBadge = document.getElementById('modal-type-badge');
-    typeBadge.textContent = s.itemType;
+    typeBadge.textContent = t(s.itemType);
     typeBadge.className = `badge ms-2 ${isReusable ? 'bg-info' : isKit ? 'bg-dark' : 'bg-secondary'}`;
     // Title stock badge: red when nothing is available, yellow when low.
     const stockBadge = document.getElementById('modal-stock-badge');
@@ -72,11 +72,11 @@ function populateView(s) {
     const availForBadge = (isReusable || isKit) ? s.availableQuantity : s.quantity;
     if (availForBadge <= 0) {
         stockBadge.className = 'badge bg-danger ms-1';
-        stockBadge.textContent = 'Out of Stock';
+        stockBadge.textContent = t('Out of Stock');
         stockBadge.classList.remove('d-none');
     } else if (s.isLowStock) {
         stockBadge.className = 'badge bg-warning text-dark ms-1';
-        stockBadge.textContent = 'Low Stock';
+        stockBadge.textContent = t('Low Stock');
         stockBadge.classList.remove('d-none');
     } else {
         stockBadge.classList.add('d-none');
@@ -100,7 +100,7 @@ function populateView(s) {
     // quantity is "In Stock"; reusables break it into Total/Available/Out/Lost.
     // Kits show their buildable count as the headline number; consumables/reusables show stock.
     document.getElementById('modal-stat-qty').textContent = isKit ? s.buildableQuantity : s.quantity;
-    document.getElementById('modal-stat-qty-label').textContent = isReusable ? 'Total' : isKit ? 'Kits Available' : 'In Stock';
+    document.getElementById('modal-stat-qty-label').textContent = isReusable ? t('Total') : isKit ? t('Kits Available') : t('In Stock');
     document.getElementById('modal-stat-min').textContent = s.minimumQuantity;
 
     const availCol = document.getElementById('stat-available-col');
@@ -229,12 +229,12 @@ function populateView(s) {
 function buildActiveCheckouts(checkouts) {
     const list = document.getElementById('active-checkouts-list');
     if (!checkouts.length) {
-        list.innerHTML = '<p class="text-muted small">No active checkouts.</p>';
+        list.innerHTML = '<p class="text-muted small">' + t('No active checkouts.') + '</p>';
         return;
     }
     list.innerHTML = checkouts.map(c => {
         const daysOut = Math.floor((Date.now() - new Date(c.checkedOutAt)) / 86400000);
-        const dayLabel = daysOut === 0 ? 'today' : daysOut === 1 ? '1 day ago' : `${daysOut} days ago`;
+        const dayLabel = daysOut === 0 ? t('today') : tn(daysOut, '{0} day ago', '{0} days ago');
         return `
         <div class="border rounded p-2 mb-2">
             <div class="d-flex justify-content-between align-items-start flex-wrap gap-2">
@@ -242,20 +242,20 @@ function buildActiveCheckouts(checkouts) {
                     <strong>${esc(c.checkedOutBy)}</strong>
                     <span class="badge bg-secondary ms-1">x${c.quantity}</span>
                     <span class="text-muted small ms-2">${dayLabel}</span>
-                    ${c.jobNumber ? `<span class="badge text-bg-light border ms-2">Job ${esc(c.jobNumber)}</span>` : ''}
+                    ${c.jobNumber ? `<span class="badge text-bg-light border ms-2">${t('Job {0}', esc(c.jobNumber))}</span>` : ''}
                     ${c.notes ? `<span class="text-muted small ms-2">${esc(c.notes)}</span>` : ''}
                 </div>
                 ${_canWrite ? `
                 <div class="d-flex gap-2 align-items-center flex-wrap">
                     <input type="text" id="ci-notes-${c.id}" class="form-control form-control-sm"
-                           style="width:140px" placeholder="Notes">
+                           style="width:140px" placeholder="${esc(t('Notes'))}">
                     <button class="btn btn-sm btn-outline-success"
                             onclick="handleCheckIn(${c.id})">
-                        <i class="bi bi-box-arrow-in-down me-1"></i>Check In
+                        <i class="bi bi-box-arrow-in-down me-1"></i>${t('Check In')}
                     </button>
                     <button class="btn btn-sm btn-outline-danger"
                             onclick="handleMarkLost(${c.id})">
-                        <i class="bi bi-x-circle me-1"></i>Mark Lost
+                        <i class="bi bi-x-circle me-1"></i>${t('Mark Lost')}
                     </button>
                 </div>` : ''}
             </div>
@@ -280,17 +280,17 @@ function buildLostCheckouts(checkouts) {
                 <div>
                     <strong>${esc(c.checkedOutBy)}</strong>
                     <span class="badge bg-secondary ms-1">x${c.quantity}</span>
-                    <span class="text-muted small ms-2">lost ${lostAt}</span>
-                    ${c.jobNumber ? `<span class="badge text-bg-light border ms-2">Job ${esc(c.jobNumber)}</span>` : ''}
+                    <span class="text-muted small ms-2">${t('lost {0}', lostAt)}</span>
+                    ${c.jobNumber ? `<span class="badge text-bg-light border ms-2">${t('Job {0}', esc(c.jobNumber))}</span>` : ''}
                     ${c.notes ? `<span class="text-muted small ms-2">${esc(c.notes)}</span>` : ''}
                 </div>
                 ${_canWrite ? `
                 <div class="d-flex gap-2 align-items-center flex-wrap">
                     <input type="text" id="found-notes-${c.id}" class="form-control form-control-sm"
-                           style="width:140px" placeholder="Notes">
+                           style="width:140px" placeholder="${esc(t('Notes'))}">
                     <button class="btn btn-sm btn-outline-success"
                             onclick="handleMarkFound(${c.id})">
-                        <i class="bi bi-check-circle me-1"></i>Mark Found
+                        <i class="bi bi-check-circle me-1"></i>${t('Mark Found')}
                     </button>
                 </div>` : ''}
             </div>
@@ -325,11 +325,11 @@ async function handleCheckOut() {
         document.getElementById('co-notes').value = '';
         clearJobNumber('co-job');
         document.getElementById('co-qty').value = '1';
-        showAlert('modal-alert', 'Checked out successfully.', 'success');
+        showAlert('modal-alert', t('Checked out successfully.'), 'success');
         _needsReload = true;
         await refreshModal();
     } else {
-        showAlert('modal-alert', res.error || 'Check out failed.', 'danger');
+        showAlert('modal-alert', res.error || t('Check out failed.'), 'danger');
     }
 }
 
@@ -337,11 +337,11 @@ async function handleCheckIn(recordId) {
     const notes = (document.getElementById(`ci-notes-${recordId}`)?.value || '').trim();
     const res = await apiPost('CheckInItem', { recordId, notes });
     if (res.success) {
-        showAlert('modal-alert', 'Checked in successfully.', 'success');
+        showAlert('modal-alert', t('Checked in successfully.'), 'success');
         _needsReload = true;
         await refreshModal();
     } else {
-        showAlert('modal-alert', res.error || 'Check in failed.', 'danger');
+        showAlert('modal-alert', res.error || t('Check in failed.'), 'danger');
     }
 }
 
@@ -349,11 +349,11 @@ async function handleMarkLost(recordId) {
     const notes = (document.getElementById(`ci-notes-${recordId}`)?.value || '').trim();
     const res = await apiPost('MarkLostItem', { recordId, notes });
     if (res.success) {
-        showAlert('modal-alert', 'Marked as lost.', 'success');
+        showAlert('modal-alert', t('Marked as lost.'), 'success');
         _needsReload = true;
         await refreshModal();
     } else {
-        showAlert('modal-alert', res.error || 'Action failed.', 'danger');
+        showAlert('modal-alert', res.error || t('Action failed.'), 'danger');
     }
 }
 
@@ -361,11 +361,11 @@ async function handleMarkFound(recordId) {
     const notes = (document.getElementById(`found-notes-${recordId}`)?.value || '').trim();
     const res = await apiPost('MarkFoundItem', { recordId, notes });
     if (res.success) {
-        showAlert('modal-alert', 'Marked as found.', 'success');
+        showAlert('modal-alert', t('Marked as found.'), 'success');
         _needsReload = true;
         await refreshModal();
     } else {
-        showAlert('modal-alert', res.error || 'Action failed.', 'danger');
+        showAlert('modal-alert', res.error || t('Action failed.'), 'danger');
     }
 }
 
@@ -383,7 +383,7 @@ async function handleConsume() {
         // Glow the stock number red instead of a banner that shifts the buttons.
         flashStat('modal-stat-qty', 'down');
     } else {
-        showAlert('modal-alert', res.error || 'Consume failed.', 'danger');
+        showAlert('modal-alert', res.error || t('Consume failed.'), 'danger');
     }
 }
 
@@ -400,7 +400,7 @@ async function handleRestock() {
         // Glow the stock number green instead of a banner that shifts the buttons.
         flashStat('modal-stat-qty', 'up');
     } else {
-        showAlert('modal-alert', res.error || 'Restock failed.', 'danger');
+        showAlert('modal-alert', res.error || t('Restock failed.'), 'danger');
     }
 }
 
@@ -415,8 +415,8 @@ function populateKitView(s) {
 
     const memberRows = comps.length ? comps.map(c => {
         const typeBadge = c.itemType === 'Reusable'
-            ? '<span class="badge bg-info">Reusable</span>'
-            : '<span class="badge bg-secondary">Consumable</span>';
+            ? `<span class="badge bg-info">${t('Reusable')}</span>`
+            : `<span class="badge bg-secondary">${t('Consumable')}</span>`;
         const short = c.availableQuantity < c.perKitQuantity;
         return `<tr>
             <td>${esc(c.name)}</td>
@@ -424,21 +424,21 @@ function populateKitView(s) {
             <td class="text-end">${c.perKitQuantity}</td>
             <td class="text-end ${short ? 'text-danger fw-semibold' : ''}">${c.availableQuantity}</td>
         </tr>`;
-    }).join('') : '<tr><td colspan="4" class="text-muted">No items in this kit yet. Use Edit to add some.</td></tr>';
+    }).join('') : `<tr><td colspan="4" class="text-muted">${t('No items in this kit yet. Use Edit to add some.')}</td></tr>`;
 
     const membersTable = `
-        <h6 class="fw-semibold mb-2">Kit Contents</h6>
+        <h6 class="fw-semibold mb-2">${t('Kit Contents')}</h6>
         <div class="table-responsive mb-3">
             <table class="table table-sm align-middle mb-0">
                 <thead class="table-light"><tr>
-                    <th>Item</th><th>Type</th><th class="text-end">Per Kit</th><th class="text-end">Available</th>
+                    <th>${t('Item')}</th><th>${t('Type')}</th><th class="text-end">${t('Per Kit')}</th><th class="text-end">${t('Available')}</th>
                 </tr></thead>
                 <tbody>${memberRows}</tbody>
             </table>
         </div>`;
 
     const checkoutsHtml = checkouts.length ? `
-        <h6 class="fw-semibold mb-2">Checked-out Kits</h6>
+        <h6 class="fw-semibold mb-2">${t('Checked-out Kits')}</h6>
         <div class="mb-3">${checkouts.map(k => {
             const when = window.fmtUtc(k.checkedOutAt, 'date');
             return `<div class="border rounded p-2 mb-2 d-flex justify-content-between align-items-center flex-wrap gap-2">
@@ -446,24 +446,24 @@ function populateKitView(s) {
                     <span class="badge bg-secondary ms-1">x${k.quantity}</span>
                     <span class="text-muted small ms-2">${when}</span></div>
                 ${canWrite ? `<div class="d-flex gap-2">
-                    <button class="btn btn-sm btn-outline-success" onclick="handleKitCheckin(${k.id})"><i class="bi bi-box-arrow-in-down me-1"></i>Check In</button>
-                    <button class="btn btn-sm btn-outline-danger" onclick="handleKitLost(${k.id})"><i class="bi bi-x-circle me-1"></i>Mark Lost</button>
+                    <button class="btn btn-sm btn-outline-success" onclick="handleKitCheckin(${k.id})"><i class="bi bi-box-arrow-in-down me-1"></i>${t('Check In')}</button>
+                    <button class="btn btn-sm btn-outline-danger" onclick="handleKitLost(${k.id})"><i class="bi bi-x-circle me-1"></i>${t('Mark Lost')}</button>
                 </div>` : ''}
             </div>`;
         }).join('')}</div>` : '';
 
     const actionPanel = canWrite ? `
         <div id="kit-shortage" class="alert alert-warning d-none"></div>
-        <h6 class="fw-semibold mb-2">Check Out Kit</h6>
-        ${window.modules && window.modules.jobs ? `<div class="mb-2"><label class="form-label small mb-1" for="kit-co-job">Job number</label>
-            <input type="text" id="kit-co-job" class="form-control form-control-sm" maxlength="50" placeholder="Optional" autocomplete="off"></div>` : ''}
+        <h6 class="fw-semibold mb-2">${t('Check Out Kit')}</h6>
+        ${window.modules && window.modules.jobs ? `<div class="mb-2"><label class="form-label small mb-1" for="kit-co-job">${t('Job number')}</label>
+            <input type="text" id="kit-co-job" class="form-control form-control-sm" maxlength="50" placeholder="${esc(t('Optional'))}" autocomplete="off"></div>` : ''}
         <div class="row g-2 mb-3 align-items-end">
-            <div class="col"><label class="form-label small mb-1">Borrower</label>
-                <input type="text" id="kit-co-by" class="form-control form-control-sm" placeholder="Name"></div>
-            <div class="col-2"><label class="form-label small mb-1">Kits</label>
+            <div class="col"><label class="form-label small mb-1">${t('Borrower')}</label>
+                <input type="text" id="kit-co-by" class="form-control form-control-sm" placeholder="${esc(t('Name'))}"></div>
+            <div class="col-2"><label class="form-label small mb-1">${t('Kits')}</label>
                 <input type="number" id="kit-co-qty" class="form-control form-control-sm" value="1" min="1"></div>
             <div class="col-auto"><button class="btn btn-sm btn-primary" onclick="handleKitCheckout()">
-                <i class="bi bi-box-arrow-up-right me-1"></i>Check Out</button></div>
+                <i class="bi bi-box-arrow-up-right me-1"></i>${t('Check Out')}</button></div>
         </div>
     ` : '';
 
@@ -480,9 +480,9 @@ async function kitApiPost(path, body) {
         body: JSON.stringify(body)
     });
     if (!res.ok) {
-        let t = (await res.text() || '').trim();
-        if (!t || t.charAt(0) === '<') t = 'Something went wrong (' + res.status + ').';
-        throw t;
+        let text = (await res.text() || '').trim();
+        if (!text || text.charAt(0) === '<') text = t('Something went wrong ({0}).', res.status);
+        throw text;
     }
     try { return await res.json(); } catch { return {}; }
 }
@@ -495,8 +495,8 @@ async function kitApiGet(path) {
 
 function kitShortageHtml(result) {
     const lines = (result.shortages || []).map(sh =>
-        `<li>${esc(sh.name)}: need ${sh.required}, ${sh.available} available</li>`).join('');
-    return `<div class="fw-semibold mb-1"><i class="bi bi-exclamation-triangle me-1"></i>Some items are short</div>
+        `<li>${t('{0}: need {1}, {2} available', esc(sh.name), sh.required, sh.available)}</li>`).join('');
+    return `<div class="fw-semibold mb-1"><i class="bi bi-exclamation-triangle me-1"></i>${t('Some items are short')}</div>
         <ul class="mb-0 small">${lines}</ul>`;
 }
 
@@ -511,7 +511,7 @@ async function runKitAction(path, body, successMsg) {
                 // Whole-only kit: block and explain. Cancel is the only way out.
                 box.className = 'alert alert-danger';
                 box.innerHTML = kitShortageHtml(result) +
-                    '<div class="small mt-1">This kit must be complete to proceed.</div>';
+                    `<div class="small mt-1">${t('This kit must be complete to proceed.')}</div>`;
                 box.classList.remove('d-none');
                 return;
             }
@@ -519,8 +519,8 @@ async function runKitAction(path, body, successMsg) {
             box.className = 'alert alert-warning';
             box.innerHTML = kitShortageHtml(result) +
                 `<div class="mt-2 d-flex gap-2">
-                    <button class="btn btn-sm btn-warning" id="kit-partial-go"><i class="bi bi-check2 me-1"></i>Proceed with available</button>
-                    <button class="btn btn-sm btn-outline-secondary" onclick="document.getElementById('kit-shortage').classList.add('d-none')">Cancel</button>
+                    <button class="btn btn-sm btn-warning" id="kit-partial-go"><i class="bi bi-check2 me-1"></i>${t('Proceed with available')}</button>
+                    <button class="btn btn-sm btn-outline-secondary" onclick="document.getElementById('kit-shortage').classList.add('d-none')">${t('Cancel')}</button>
                 </div>`;
             box.classList.remove('d-none');
             document.getElementById('kit-partial-go').onclick = async () => {
@@ -530,7 +530,7 @@ async function runKitAction(path, body, successMsg) {
                     showAlert('modal-alert', successMsg, 'success');
                     _needsReload = true;
                     await refreshModal();
-                } catch (msg) { showAlert('modal-alert', msg || 'Action failed.', 'danger'); }
+                } catch (msg) { showAlert('modal-alert', msg || t('Action failed.'), 'danger'); }
             };
             return;
         }
@@ -539,24 +539,24 @@ async function runKitAction(path, body, successMsg) {
         _needsReload = true;
         await refreshModal();
     } catch (msg) {
-        showAlert('modal-alert', msg || 'Action failed.', 'danger');
+        showAlert('modal-alert', msg || t('Action failed.'), 'danger');
     }
 }
 
 window.handleKitCheckout = function () {
     const by  = (document.getElementById('kit-co-by').value || '').trim();
     const qty = parseInt(document.getElementById('kit-co-qty').value) || 1;
-    if (!by) { showAlert('modal-alert', 'Enter a borrower name first.', 'warning'); return; }
-    runKitAction('checkout', { kitId: _currentItemId, quantity: qty, checkedOutBy: by, jobNumber: jobNumberFrom('kit-co-job') }, 'Kit checked out.');
+    if (!by) { showAlert('modal-alert', t('Enter a borrower name first.'), 'warning'); return; }
+    runKitAction('checkout', { kitId: _currentItemId, quantity: qty, checkedOutBy: by, jobNumber: jobNumberFrom('kit-co-job') }, t('Kit checked out.'));
 };
 
 async function doKitCheckin(kitCheckoutId, usage) {
     try {
         await kitApiPost('checkin', usage ? { kitCheckoutId, usage } : { kitCheckoutId });
-        showAlert('modal-alert', 'Kit checked in.', 'success');
+        showAlert('modal-alert', t('Kit checked in.'), 'success');
         _needsReload = true;
         await refreshModal();
-    } catch (msg) { showAlert('modal-alert', msg || 'Check in failed.', 'danger'); }
+    } catch (msg) { showAlert('modal-alert', msg || t('Check in failed.'), 'danger'); }
 }
 
 window.handleKitCheckin = async function (kitCheckoutId) {
@@ -574,12 +574,12 @@ function showKitReconcileModal(kitCheckoutId, mode, lines) {
     if (existing) existing.parentNode.removeChild(existing);
 
     const remainMode = (mode === 'remain');
-    const title = remainMode ? 'How many came back unused?' : 'How many did you use?';
+    const title = remainMode ? t('How many came back unused?') : t('How many did you use?');
 
     const rows = lines.map(l =>
         `<div class="d-flex align-items-center justify-content-between border-bottom py-2" data-id="${l.consumableItemId}" data-alloc="${l.allocatedQuantity}">
             <div class="me-2"><div class="fw-semibold">${esc(l.name)}</div>
-            <div class="text-muted small">${l.allocatedQuantity} went out</div></div>
+            <div class="text-muted small">${t('{0} went out', l.allocatedQuantity)}</div></div>
             <div class="input-group input-group-sm" style="width:150px">
                 <button class="btn btn-outline-secondary" type="button" onclick="kitReconStep(this,-1)">&minus;</button>
                 <input type="number" class="form-control text-center kit-recon-input" value="0" min="0" max="${l.allocatedQuantity}">
@@ -590,11 +590,11 @@ function showKitReconcileModal(kitCheckoutId, mode, lines) {
         `<div class="modal fade" id="kit-recon-modal" tabindex="-1" aria-hidden="true">
             <div class="modal-dialog modal-dialog-centered"><div class="modal-content">
                 <div class="modal-header"><h5 class="modal-title">${title}</h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button></div>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="${esc(t('Close'))}"></button></div>
                 <div class="modal-body">${rows}</div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-outline-secondary" id="kit-recon-skip">Skip for now</button>
-                    <button type="button" class="btn btn-primary" id="kit-recon-confirm">Confirm &amp; check in</button>
+                    <button type="button" class="btn btn-outline-secondary" id="kit-recon-skip">${t('Skip for now')}</button>
+                    <button type="button" class="btn btn-primary" id="kit-recon-confirm">${esc(t('Confirm & check in'))}</button>
                 </div></div></div></div>`;
 
     const wrap = document.createElement('div');
@@ -630,10 +630,10 @@ window.kitReconStep = function (btn, delta) {
 window.handleKitLost = async function (kitCheckoutId) {
     try {
         await kitApiPost('lost', { kitCheckoutId });
-        showAlert('modal-alert', 'Kit marked as lost.', 'success');
+        showAlert('modal-alert', t('Kit marked as lost.'), 'success');
         _needsReload = true;
         await refreshModal();
-    } catch (msg) { showAlert('modal-alert', msg || 'Action failed.', 'danger'); }
+    } catch (msg) { showAlert('modal-alert', msg || t('Action failed.'), 'danger'); }
 };
 
 async function apiPost(handler, data) {
@@ -647,8 +647,8 @@ async function apiPost(handler, data) {
         },
         body: body.toString()
     });
-    if (!res.ok) return { success: false, error: `Server error (${res.status})` };
-    try { return await res.json(); } catch { return { success: false, error: 'Invalid response' }; }
+    if (!res.ok) return { success: false, error: t('Server error ({0})', res.status) };
+    try { return await res.json(); } catch { return { success: false, error: t('Invalid response') }; }
 }
 
 function setLoading(show) {
@@ -695,12 +695,12 @@ function formatExpiry(dateStr) {
     if (isNaN(d)) return esc(dateStr);
     const today = new Date(); today.setHours(0, 0, 0, 0);
     const daysLeft = Math.round((d - today) / 86400000);
-    const pretty = d.toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' });
+    const pretty = d.toLocaleDateString(APP_LOCALE, { year: 'numeric', month: 'short', day: 'numeric' });
     if (daysLeft < 0) {
-        return `<span class="badge bg-danger">Expired</span> <span class="text-muted small">${esc(pretty)}</span>`;
+        return `<span class="badge bg-danger">${t('Expired')}</span> <span class="text-muted small">${esc(pretty)}</span>`;
     }
     if (daysLeft <= 30) {
-        return `<span class="badge bg-warning text-dark">Expires in ${daysLeft} day${daysLeft === 1 ? '' : 's'}</span> <span class="text-muted small">${esc(pretty)}</span>`;
+        return `<span class="badge bg-warning text-dark">${tn(daysLeft, 'Expires in {0} day', 'Expires in {0} days')}</span> <span class="text-muted small">${esc(pretty)}</span>`;
     }
     return esc(pretty);
 }
@@ -734,7 +734,7 @@ function showCoClientDd(clients, query) {
     rows.push('<div class="px-2 py-1 text-primary" style="cursor:pointer;border-top:1px solid var(--bs-border-color)" ' +
         'onmousedown="quickCreateCoClient(\'' + escH(query).replace(/'/g,"&#39;") + '\')"' +
         'onmouseover="this.classList.add(\'bg-body-secondary\')" onmouseout="this.classList.remove(\'bg-body-secondary\')">' +
-        '<i class="bi bi-person-plus me-1"></i>Create "' + escH(query) + '"</div>');
+        '<i class="bi bi-person-plus me-1"></i>' + t('Create "{0}"', escH(query)) + '</div>');
     dd.innerHTML = rows.join('');
     dd.classList.remove('d-none');
 }
@@ -783,11 +783,11 @@ async function openEditModal(id) {
             document.getElementById('edit-loading').classList.add('d-none');
             document.getElementById('edit-form').classList.remove('d-none');
         } else {
-            showEditAlert(data.error || 'Failed to load item.', 'danger');
+            showEditAlert(data.error || t('Failed to load item.'), 'danger');
             document.getElementById('edit-loading').classList.add('d-none');
         }
     } catch {
-        showEditAlert('Network error loading item.', 'danger');
+        showEditAlert(t('Network error loading item.'), 'danger');
         document.getElementById('edit-loading').classList.add('d-none');
     }
 }
@@ -801,41 +801,40 @@ function populateEditForm(data) {
     const isReusable = item.itemType === 'Reusable';
     const isKit = item.itemType === 'Kit';
     typeDisplay.innerHTML = isKit
-        ? '<span class="badge bg-dark fs-6"><i class="bi bi-box-seam me-1"></i>Kit</span>'
+        ? `<span class="badge bg-dark fs-6"><i class="bi bi-box-seam me-1"></i>${t('Kit')}</span>`
         : isReusable
-            ? '<span class="badge bg-info fs-6"><i class="bi bi-arrow-repeat me-1"></i>Reusable</span>'
-            : '<span class="badge bg-secondary fs-6"><i class="bi bi-box me-1"></i>Consumable</span>';
+            ? `<span class="badge bg-info fs-6"><i class="bi bi-arrow-repeat me-1"></i>${t('Reusable')}</span>`
+            : `<span class="badge bg-secondary fs-6"><i class="bi bi-box me-1"></i>${t('Consumable')}</span>`;
     // Kits never convert to another type, so skip the convert affordance for them.
     if (isKit) {
-        typeDisplay.innerHTML += '<p class="text-muted small mt-1 mb-0">A kit is a bundle of other items; its type cannot be changed.</p>';
+        typeDisplay.innerHTML += `<p class="text-muted small mt-1 mb-0">${t('A kit is a bundle of other items; its type cannot be changed.')}</p>`;
     } else if (_canWrite) {
         const targetType = isReusable ? 'Consumable' : 'Reusable';
         const out  = isReusable ? (item.checkedOutCount || 0) : 0;
         const lost = isReusable ? (item.lostCount       || 0) : 0;
         const blocking = [];
-        if (out  > 0) blocking.push(`${out} checked out`);
-        if (lost > 0) blocking.push(`${lost} lost`);
+        if (out  > 0) blocking.push(t('{0} checked out', out));
+        if (lost > 0) blocking.push(t('{0} lost', lost));
         if (blocking.length) {
             typeDisplay.innerHTML +=
                 `<p class="text-muted small mt-1 mb-0">
-                    <i class="bi bi-arrow-left-right me-1"></i>Convert to ${targetType}
-                    &mdash; check in all units first (${blocking.join(', ')})
+                    <i class="bi bi-arrow-left-right me-1"></i>${t('Convert to {0} — check in all units first ({1})', t(targetType), blocking.join(', '))}
                  </p>`;
         } else {
             typeDisplay.innerHTML +=
                 `<div class="mt-2"><button type="button" class="btn btn-sm btn-outline-secondary"
                          id="convert-type-btn" data-target-type="${targetType}"
                          onclick="handleConvertTypeClick()">
-                     <i class="bi bi-arrow-left-right me-1"></i>Convert to ${targetType}
+                     <i class="bi bi-arrow-left-right me-1"></i>${t('Convert to {0}', t(targetType))}
                  </button></div>`;
         }
     } else {
-        typeDisplay.innerHTML += '<p class="text-muted small mt-1 mb-0">Item type cannot be changed after creation.</p>';
+        typeDisplay.innerHTML += `<p class="text-muted small mt-1 mb-0">${t('Item type cannot be changed after creation.')}</p>`;
     }
 
     // Type-aware fields: reusables track a total pool; expiry only applies to consumables.
     // Kits hold no stock of their own, so they hide quantity and expiry entirely.
-    document.getElementById('edit-quantity-label').textContent = isReusable ? 'Total Quantity' : 'In Stock';
+    document.getElementById('edit-quantity-label').textContent = isReusable ? t('Total Quantity') : t('In Stock');
     document.getElementById('edit-quantity-col').classList.toggle('d-none', isKit);
     document.getElementById('edit-expiry-col').classList.toggle('d-none', isReusable || isKit);
     setupEditKit(item, isKit);
@@ -846,7 +845,7 @@ function populateEditForm(data) {
     if (isReusable) {
         const out  = item.checkedOutCount || 0;
         const lost = item.lostCount || 0;
-        qtyHelp.textContent = `${out} checked out · ${lost} lost · ${item.availableQuantity} available`;
+        qtyHelp.textContent = t('{0} checked out · {1} lost · {2} available', out, lost, item.availableQuantity);
         qtyHelp.classList.remove('d-none');
     } else {
         qtyHelp.textContent = '';
@@ -872,7 +871,7 @@ function populateEditForm(data) {
     locList.innerHTML = (data.locations || []).map(l => `<option value="${esc(l)}"></option>`).join('');
 
     const catSel = document.getElementById('edit-category');
-    catSel.innerHTML = '<option value="">-- None --</option>' +
+    catSel.innerHTML = `<option value="">${t('-- None --')}</option>` +
         (data.categories || []).map(c =>
             `<option value="${c.id}"${item.categoryId === c.id ? ' selected' : ''}>${esc(c.name)}</option>`
         ).join('');
@@ -888,7 +887,7 @@ function initEditCategoryWidget() {
     const swatchContainer = document.getElementById('edit-new-cat-swatches');
     if (!swatchContainer.dataset.built) {
         swatchContainer.dataset.built = '1';
-        const none = `<button type="button" class="swatch-btn" data-color="" title="None" style="width:28px;height:28px;border-radius:4px;background:#f8f9fa;border:2px solid #dee2e6;"></button>`;
+        const none = `<button type="button" class="swatch-btn" data-color="" title="${esc(t('None'))}" style="width:28px;height:28px;border-radius:4px;background:#f8f9fa;border:2px solid #dee2e6;"></button>`;
         const swatches = _SWATCH_COLORS.map(c =>
             `<button type="button" class="swatch-btn" data-color="${c}" title="${c}" style="width:28px;height:28px;border-radius:4px;background:${c};border:2px solid transparent;"></button>`
         ).join('');
@@ -943,7 +942,7 @@ function initEditCategoryWidget() {
 
     newSave.addEventListener('click', async () => {
         const name = nameInput.value.trim();
-        if (!name) { errorEl.textContent = 'Name is required.'; errorEl.classList.remove('d-none'); return; }
+        if (!name) { errorEl.textContent = t('Name is required.'); errorEl.classList.remove('d-none'); return; }
         newSave.disabled = true;
         errorEl.classList.add('d-none');
         try {
@@ -959,11 +958,11 @@ function initEditCategoryWidget() {
                 select.value = cat.id;
                 resetCatForm();
             } else {
-                errorEl.textContent = await res.text() || 'Failed to create category.';
+                errorEl.textContent = await res.text() || t('Failed to create category.');
                 errorEl.classList.remove('d-none');
             }
         } catch {
-            errorEl.textContent = 'Network error.';
+            errorEl.textContent = t('Network error.');
             errorEl.classList.remove('d-none');
         } finally {
             newSave.disabled = false;
@@ -988,14 +987,14 @@ function kitMemberTypeBadge(type) {
     // type may arrive as a string ('Reusable') from the edit payload or a number from search.
     const reusable = type === 'Reusable' || type === 1;
     return reusable
-        ? '<span class="badge bg-info">Reusable</span>'
-        : '<span class="badge bg-secondary">Consumable</span>';
+        ? `<span class="badge bg-info">${t('Reusable')}</span>`
+        : `<span class="badge bg-secondary">${t('Consumable')}</span>`;
 }
 
 function renderKitMembers(components) {
     const el = document.getElementById('edit-kit-members');
     if (!components.length) {
-        el.innerHTML = '<div class="text-muted">No items yet. Search above to add some.</div>';
+        el.innerHTML = `<div class="text-muted">${t('No items yet. Search above to add some.')}</div>`;
         return;
     }
     el.innerHTML = components.map(c => `
@@ -1003,8 +1002,8 @@ function renderKitMembers(components) {
             <span class="flex-grow-1">${esc(c.name)} ${kitMemberTypeBadge(c.itemType)}</span>
             <input type="number" class="form-control form-control-sm" style="width:72px" value="${c.perKitQuantity}" min="1"
                    onchange="changeKitMemberQty(${c.componentItemId}, this.value)">
-            <span class="text-muted small">per kit</span>
-            <button class="btn btn-sm btn-outline-danger" title="Remove" onclick="removeKitMember(${c.componentItemId})"><i class="bi bi-x"></i></button>
+            <span class="text-muted small">${t('per kit')}</span>
+            <button class="btn btn-sm btn-outline-danger" title="${esc(t('Remove'))}" onclick="removeKitMember(${c.componentItemId})"><i class="bi bi-x"></i></button>
         </div>`).join('');
 }
 
@@ -1053,20 +1052,20 @@ window.addKitMember = async function (componentItemId) {
     document.getElementById('edit-kit-search').value = '';
     const res = await apiPost('KitLink', { kitId: _editItemId, componentItemId, quantity: 1 });
     if (res.success) { await refreshKitMembers(); }
-    else { showEditAlert(res.error || 'Could not add item to kit.', 'danger'); }
+    else { showEditAlert(res.error || t('Could not add item to kit.'), 'danger'); }
 };
 
 window.removeKitMember = async function (componentItemId) {
     const res = await apiPost('KitUnlink', { kitId: _editItemId, componentItemId });
     if (res.success) { await refreshKitMembers(); }
-    else { showEditAlert(res.error || 'Could not remove item.', 'danger'); }
+    else { showEditAlert(res.error || t('Could not remove item.'), 'danger'); }
 };
 
 window.changeKitMemberQty = async function (componentItemId, value) {
     const qty = Math.max(1, parseInt(value) || 1);
     const res = await apiPost('KitSetQty', { kitId: _editItemId, componentItemId, quantity: qty });
     if (res.success) { await refreshKitMembers(); }
-    else { showEditAlert(res.error || 'Could not update quantity.', 'danger'); }
+    else { showEditAlert(res.error || t('Could not update quantity.'), 'danger'); }
 };
 
 async function saveEditItem() {
@@ -1075,7 +1074,7 @@ async function saveEditItem() {
 
     const name = document.getElementById('edit-name').value.trim();
     if (!name) {
-        showEditAlert('Name is required.', 'danger');
+        showEditAlert(t('Name is required.'), 'danger');
         saveBtn.disabled = false;
         return;
     }
@@ -1114,11 +1113,11 @@ async function saveEditItem() {
             });
             _editModal.hide();
         } else {
-            showEditAlert(data.error || 'Save failed.', 'danger');
+            showEditAlert(data.error || t('Save failed.'), 'danger');
             saveBtn.disabled = false;
         }
     } catch {
-        showEditAlert('Network error.', 'danger');
+        showEditAlert(t('Network error.'), 'danger');
         saveBtn.disabled = false;
     }
 }
@@ -1143,18 +1142,18 @@ async function fetchItemSds(itemId) {
 // Shared SDS card markup, used by the edit panel, the view modal and lookups.
 function sdsCardHtml(s) {
     const signal = s.signalWord
-        ? `<span class="badge ${/danger/i.test(s.signalWord) ? 'bg-danger' : 'bg-warning text-dark'} me-2">${esc(s.signalWord)}</span>`
+        ? `<span class="badge ${/danger/i.test(s.signalWord) ? 'bg-danger' : 'bg-warning text-dark'} me-2">${esc(t(s.signalWord))}</span>`
         : '';
     const cas = s.casNumber
         ? `<div class="small mb-1"><span class="text-muted">CAS:</span> ${esc(s.casNumber)}</div>` : '';
     const pics = s.pictograms
-        ? `<div class="small mb-1"><span class="text-muted">Pictograms:</span> ${esc(s.pictograms)}</div>` : '';
+        ? `<div class="small mb-1"><span class="text-muted">${t('Pictograms:')}</span> ${esc(s.pictograms.split(';').map(p => t(p.trim())).join('; '))}</div>` : '';
     const hazards = s.hazardStatements
-        ? `<div class="small mb-1"><span class="text-muted">Hazards:</span><br>${esc(s.hazardStatements).replace(/\n/g, '<br>')}</div>` : '';
+        ? `<div class="small mb-1"><span class="text-muted">${t('Hazards:')}</span><br>${esc(s.hazardStatements).replace(/\n/g, '<br>')}</div>` : '';
     const precaution = s.precautionaryStatements
-        ? `<div class="small mb-1"><span class="text-muted">Precautions:</span><br>${esc(s.precautionaryStatements).replace(/\n/g, '<br>')}</div>` : '';
+        ? `<div class="small mb-1"><span class="text-muted">${t('Precautions:')}</span><br>${esc(s.precautionaryStatements).replace(/\n/g, '<br>')}</div>` : '';
     const link = s.sdsUrl
-        ? `<a href="${esc(s.sdsUrl)}" target="_blank" class="btn btn-sm btn-outline-secondary mt-1"><i class="bi bi-box-arrow-up-right me-1"></i>Open in PubChem</a>` : '';
+        ? `<a href="${esc(s.sdsUrl)}" target="_blank" class="btn btn-sm btn-outline-secondary mt-1"><i class="bi bi-box-arrow-up-right me-1"></i>${t('Open in PubChem')}</a>` : '';
     return `<div class="border rounded p-2 mb-2">
         <div class="d-flex align-items-center mb-1">${signal}<strong>${esc(s.chemicalName)}</strong></div>
         ${cas}${pics}${hazards}${precaution}${link}
@@ -1179,7 +1178,7 @@ function renderEditSds(rows) {
     if (!el) return;
     el.innerHTML = (rows && rows.length)
         ? rows.map(sdsCardHtml).join('')
-        : '<div class="text-muted small">No SDS attached yet.</div>';
+        : `<div class="text-muted small">${t('No SDS attached yet.')}</div>`;
 }
 
 // Look up safety data from PubChem and attach it to the current item (persists immediately).
@@ -1187,31 +1186,31 @@ async function lookupSds() {
     const name   = (document.getElementById('edit-sds-name').value || '').trim();
     const status = document.getElementById('edit-sds-status');
     const btn    = document.getElementById('edit-sds-lookup-btn');
-    if (!name) { status.innerHTML = '<span class="text-danger">Enter a chemical name first.</span>'; return; }
+    if (!name) { status.innerHTML = `<span class="text-danger">${t('Enter a chemical name first.')}</span>`; return; }
     btn.disabled = true;
-    status.innerHTML = '<span class="text-muted"><span class="spinner-border spinner-border-sm me-1"></span>Searching PubChem…</span>';
+    status.innerHTML = `<span class="text-muted"><span class="spinner-border spinner-border-sm me-1"></span>${t('Searching PubChem…')}</span>`;
     try {
         const res = await fetch(`/api/sds/lookup?itemId=${_editItemId}&name=${encodeURIComponent(name)}`);
-        if (!res.ok) { status.innerHTML = '<span class="text-danger">Lookup failed.</span>'; return; }
+        if (!res.ok) { status.innerHTML = `<span class="text-danger">${t('Lookup failed.')}</span>`; return; }
         const data = await res.json();
         if (!data.success) {
-            let html = `<span class="text-warning">${esc(data.error || 'No data found.')}</span>`;
+            let html = `<span class="text-warning">${esc(data.error || t('No data found.'))}</span>`;
             if (data.suggestions && data.suggestions.length) {
-                html += '<div class="mt-1"><span class="text-muted">Did you mean:</span> ' +
+                html += `<div class="mt-1"><span class="text-muted">${t('Did you mean:')}</span> ` +
                     data.suggestions.map(s =>
                         `<button type="button" class="btn btn-sm btn-outline-secondary me-1 mb-1" data-name="${esc(s)}" onclick="sdsSuggest(this.dataset.name)">${esc(s)}</button>`
                     ).join('') + '</div>';
             } else {
-                html += '<div class="text-muted small mt-1">Try a chemical name (e.g. “sodium hypochlorite”) rather than a brand or product name.</div>';
+                html += `<div class="text-muted small mt-1">${t('Try a chemical name (e.g. “sodium hypochlorite”) rather than a brand or product name.')}</div>`;
             }
             status.innerHTML = html;
             renderEditSds([]);
             return;
         }
-        status.innerHTML = '<span class="text-success"><i class="bi bi-check-lg me-1"></i>Safety data attached.</span>';
+        status.innerHTML = `<span class="text-success"><i class="bi bi-check-lg me-1"></i>${t('Safety data attached.')}</span>`;
         renderEditSds(data.sheets);
     } catch {
-        status.innerHTML = '<span class="text-danger">Network error.</span>';
+        status.innerHTML = `<span class="text-danger">${t('Network error.')}</span>`;
     } finally {
         btn.disabled = false;
     }
@@ -1248,7 +1247,7 @@ function viewSds() {
     const body = document.getElementById('sds-info-body');
     body.innerHTML = (_currentSdsRows && _currentSdsRows.length)
         ? _currentSdsRows.map(sdsCardHtml).join('')
-        : '<div class="text-muted">No safety data attached.</div>';
+        : `<div class="text-muted">${t('No safety data attached.')}</div>`;
     bootstrap.Modal.getOrCreateInstance(document.getElementById('sdsInfoModal')).show();
 }
 
@@ -1258,7 +1257,7 @@ function moduleCurrency() { return window.costCurrency || '$'; }
 
 function fmtMoney(n) {
     if (n == null || isNaN(n)) return '-';
-    return moduleCurrency() + Number(n).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    return moduleCurrency() + Number(n).toLocaleString(APP_LOCALE, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 }
 
 function setupEditCost(item) {
@@ -1284,7 +1283,7 @@ async function saveCost() {
     const status = document.getElementById('edit-cost-status');
     const btn    = document.getElementById('edit-cost-save-btn');
     const unit   = parseFloat(document.getElementById('edit-cost-unit').value);
-    if (isNaN(unit) || unit < 0) { status.innerHTML = '<span class="text-danger">Enter a valid unit cost.</span>'; return; }
+    if (isNaN(unit) || unit < 0) { status.innerHTML = `<span class="text-danger">${t('Enter a valid unit cost.')}</span>`; return; }
     const payload = {
         unitCost: unit,
         purchaseDate: document.getElementById('edit-cost-purchase').value || null,
@@ -1297,10 +1296,10 @@ async function saveCost() {
             method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload)
         });
         status.innerHTML = res.ok
-            ? '<span class="text-success"><i class="bi bi-check-lg me-1"></i>Saved.</span>'
-            : '<span class="text-danger">Save failed.</span>';
+            ? `<span class="text-success"><i class="bi bi-check-lg me-1"></i>${t('Saved.')}</span>`
+            : `<span class="text-danger">${t('Save failed.')}</span>`;
     } catch {
-        status.innerHTML = '<span class="text-danger">Network error.</span>';
+        status.innerHTML = `<span class="text-danger">${t('Network error.')}</span>`;
     } finally {
         btn.disabled = false;
     }
@@ -1315,12 +1314,12 @@ function handleConvertTypeClick() {
         btn.dataset.armed = '1';
         btn.classList.remove('btn-outline-secondary');
         btn.classList.add('btn-danger');
-        btn.innerHTML = `<i class="bi bi-exclamation-triangle me-1"></i>Confirm convert to ${btn.dataset.targetType}?`;
+        btn.innerHTML = `<i class="bi bi-exclamation-triangle me-1"></i>${t('Confirm convert to {0}?', t(btn.dataset.targetType))}`;
         btn._resetTimer = setTimeout(() => {
             btn.dataset.armed = '';
             btn.classList.remove('btn-danger');
             btn.classList.add('btn-outline-secondary');
-            btn.innerHTML = `<i class="bi bi-arrow-left-right me-1"></i>Convert to ${btn.dataset.targetType}`;
+            btn.innerHTML = `<i class="bi bi-arrow-left-right me-1"></i>${t('Convert to {0}', t(btn.dataset.targetType))}`;
         }, 4000);
         return;
     }
@@ -1341,13 +1340,13 @@ async function doConvertType() {
         });
         _editModal.hide();
     } else {
-        showEditAlert(res.error || 'Conversion failed.', 'danger');
+        showEditAlert(res.error || t('Conversion failed.'), 'danger');
         if (btn) {
             btn.disabled = false;
             btn.dataset.armed = '';
             btn.classList.remove('btn-danger');
             btn.classList.add('btn-outline-secondary');
-            btn.innerHTML = `<i class="bi bi-arrow-left-right me-1"></i>Convert to ${btn.dataset.targetType}`;
+            btn.innerHTML = `<i class="bi bi-arrow-left-right me-1"></i>${t('Convert to {0}', t(btn.dataset.targetType))}`;
         }
     }
 }
@@ -1385,7 +1384,7 @@ function fmtMaintDate(dateStr) {
     if (!dateStr) return null;
     const d = new Date(dateStr + 'T00:00:00');
     if (isNaN(d)) return esc(dateStr);
-    return d.toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' });
+    return d.toLocaleDateString(APP_LOCALE, { year: 'numeric', month: 'short', day: 'numeric' });
 }
 
 // Top-of-modal banner: out for maintenance, or due/overdue. Driven by the status fields.
@@ -1397,18 +1396,18 @@ function applyMaintenanceBanner(s) {
     if (!(window.modules && window.modules.maintenance)) return;
     if (s.maintenanceOut) {
         banner.className = 'alert alert-info d-flex align-items-start gap-2 mb-3';
-        text.innerHTML = '<strong>Out for maintenance.</strong> This item is currently being serviced.';
+        text.innerHTML = `<strong>${t('Out for maintenance.')}</strong> ${t('This item is currently being serviced.')}`;
         banner.classList.remove('d-none');
         return;
     }
     const state = maintenanceDueState(s.nextMaintenanceDue);
     if (state === 'overdue') {
         banner.className = 'alert alert-danger d-flex align-items-start gap-2 mb-3';
-        text.innerHTML = '<strong>Maintenance overdue.</strong> Service was due ' + fmtMaintDate(s.nextMaintenanceDue) + '.';
+        text.innerHTML = `<strong>${t('Maintenance overdue.')}</strong> ${t('Service was due {0}.', fmtMaintDate(s.nextMaintenanceDue))}`;
         banner.classList.remove('d-none');
     } else if (state === 'due') {
         banner.className = 'alert alert-warning d-flex align-items-start gap-2 mb-3';
-        text.innerHTML = '<strong>Maintenance due.</strong> Service is due ' + fmtMaintDate(s.nextMaintenanceDue) + '.';
+        text.innerHTML = `<strong>${t('Maintenance due.')}</strong> ${t('Service is due {0}.', fmtMaintDate(s.nextMaintenanceDue))}`;
         banner.classList.remove('d-none');
     }
 }
@@ -1432,8 +1431,8 @@ function setupViewMaintenance(s) {
 function maintNextBadge(dateStr) {
     const state = maintenanceDueState(dateStr);
     const pretty = fmtMaintDate(dateStr);
-    if (state === 'overdue') return `<span class="badge bg-danger">Overdue</span> <span class="text-muted small">${pretty}</span>`;
-    if (state === 'due')     return `<span class="badge bg-warning text-dark">Due soon</span> <span class="text-muted small">${pretty}</span>`;
+    if (state === 'overdue') return `<span class="badge bg-danger">${t('Overdue')}</span> <span class="text-muted small">${pretty}</span>`;
+    if (state === 'due')     return `<span class="badge bg-warning text-dark">${t('Due soon')}</span> <span class="text-muted small">${pretty}</span>`;
     return esc(pretty);
 }
 
@@ -1443,46 +1442,46 @@ function renderViewMaintenance(s, m) {
     const visit = m.openVisit;
 
     document.getElementById('modal-maint-last').textContent =
-        sched && sched.lastMaintainedDate ? fmtMaintDate(sched.lastMaintainedDate) : 'Never';
+        sched && sched.lastMaintainedDate ? fmtMaintDate(sched.lastMaintainedDate) : t('Never');
     document.getElementById('modal-maint-next').innerHTML =
-        sched && sched.nextDueDate ? maintNextBadge(sched.nextDueDate) : 'Not scheduled';
+        sched && sched.nextDueDate ? maintNextBadge(sched.nextDueDate) : t('Not scheduled');
 
     const actions = document.getElementById('modal-maintenance-actions');
     if (visit) {
         const since  = window.fmtUtc(visit.outForMaintenanceAt, 'date');
-        const vendor = visit.vendorName ? ` to <strong>${esc(visit.vendorName)}</strong>` : '';
+        const out    = visit.vendorName ? t('Out for maintenance to <strong>{0}</strong>', esc(visit.vendorName)) : t('Out for maintenance');
         actions.innerHTML = `
             <div class="border rounded p-2 mb-2 d-flex justify-content-between align-items-center flex-wrap gap-2">
-                <div><i class="bi bi-tools me-1"></i>Out for maintenance${vendor}
+                <div><i class="bi bi-tools me-1"></i>${out}
                     <span class="badge bg-secondary ms-1">x${visit.quantity}</span>
-                    <span class="text-muted small ms-2">since ${since}</span></div>
+                    <span class="text-muted small ms-2">${t('since {0}', since)}</span></div>
                 ${canWrite ? `<button class="btn btn-sm btn-outline-success" onclick="handleMaintenanceReturn()">
-                    <i class="bi bi-box-arrow-in-down me-1"></i>Return from maintenance</button>` : ''}
+                    <i class="bi bi-box-arrow-in-down me-1"></i>${t('Return from maintenance')}</button>` : ''}
             </div>`;
         return;
     }
 
-    if (!canWrite) { actions.innerHTML = '<p class="text-muted small mb-0">This item is not out for maintenance.</p>'; return; }
+    if (!canWrite) { actions.innerHTML = `<p class="text-muted small mb-0">${t('This item is not out for maintenance.')}</p>`; return; }
     if (s.availableQuantity <= 0) {
-        actions.innerHTML = '<p class="text-muted small mb-0">No units available to send out for maintenance.</p>';
+        actions.innerHTML = `<p class="text-muted small mb-0">${t('No units available to send out for maintenance.')}</p>`;
         return;
     }
 
     actions.innerHTML = `
-        <h6 class="fw-semibold mb-2">Send Out for Maintenance</h6>
+        <h6 class="fw-semibold mb-2">${t('Send Out for Maintenance')}</h6>
         <div class="mb-2">
-            <label class="form-label small mb-1">Vendor <span class="text-muted">(optional)</span></label>
+            <label class="form-label small mb-1">${t('Vendor')} <span class="text-muted">${t('(optional)')}</span></label>
             <div class="position-relative">
-                <input type="text" id="maint-vendor-input" class="form-control form-control-sm" placeholder="Search vendors…" oninput="onMaintVendorInput()" autocomplete="off" />
+                <input type="text" id="maint-vendor-input" class="form-control form-control-sm" placeholder="${esc(t('Search vendors…'))}" oninput="onMaintVendorInput()" autocomplete="off" />
                 <input type="hidden" id="maint-vendor-id" />
                 <div id="maint-vendor-dd" class="d-none position-absolute w-100 border rounded bg-body shadow-sm"
                      style="top:100%;z-index:1060;max-height:180px;overflow-y:auto;font-size:.875rem"></div>
             </div>
         </div>
         <div class="row g-2 mb-1 align-items-end">
-            <div class="col-3"><label class="form-label small mb-1">Qty</label><input type="number" id="maint-qty" class="form-control form-control-sm" value="1" min="1" max="${s.availableQuantity}"></div>
-            <div class="col"><label class="form-label small mb-1">Notes</label><input type="text" id="maint-notes" class="form-control form-control-sm" placeholder="Optional"></div>
-            <div class="col-auto"><button class="btn btn-sm btn-primary" onclick="handleMaintenanceOut()"><i class="bi bi-tools me-1"></i>Send Out</button></div>
+            <div class="col-3"><label class="form-label small mb-1">${t('Qty')}</label><input type="number" id="maint-qty" class="form-control form-control-sm" value="1" min="1" max="${s.availableQuantity}"></div>
+            <div class="col"><label class="form-label small mb-1">${t('Notes')}</label><input type="text" id="maint-notes" class="form-control form-control-sm" placeholder="${esc(t('Optional'))}"></div>
+            <div class="col-auto"><button class="btn btn-sm btn-primary" onclick="handleMaintenanceOut()"><i class="bi bi-tools me-1"></i>${t('Send Out')}</button></div>
         </div>`;
 }
 
@@ -1494,9 +1493,9 @@ async function maintApiPost(path, body) {
         body: JSON.stringify(body)
     });
     if (!res.ok) {
-        let t = (await res.text() || '').trim();
-        if (!t || t.charAt(0) === '<') t = 'Something went wrong (' + res.status + ').';
-        throw t;
+        let text = (await res.text() || '').trim();
+        if (!text || text.charAt(0) === '<') text = t('Something went wrong ({0}).', res.status);
+        throw text;
     }
     return res;
 }
@@ -1507,19 +1506,19 @@ window.handleMaintenanceOut = async function () {
     const notes    = (document.getElementById('maint-notes').value || '').trim();
     try {
         await maintApiPost('out', { itemId: _currentItemId, quantity: qty, vendorId, notes });
-        showAlert('modal-alert', 'Sent out for maintenance.', 'success');
+        showAlert('modal-alert', t('Sent out for maintenance.'), 'success');
         _needsReload = true;
         await refreshModal();
-    } catch (msg) { showAlert('modal-alert', msg || 'Action failed.', 'danger'); }
+    } catch (msg) { showAlert('modal-alert', msg || t('Action failed.'), 'danger'); }
 };
 
 window.handleMaintenanceReturn = async function () {
     try {
         await maintApiPost('return', { itemId: _currentItemId });
-        showAlert('modal-alert', 'Returned from maintenance.', 'success');
+        showAlert('modal-alert', t('Returned from maintenance.'), 'success');
         _needsReload = true;
         await refreshModal();
-    } catch (msg) { showAlert('modal-alert', msg || 'Action failed.', 'danger'); }
+    } catch (msg) { showAlert('modal-alert', msg || t('Action failed.'), 'danger'); }
 };
 
 // Vendor typeahead for the out-for-maintenance panel (mirrors the client typeahead).
@@ -1549,7 +1548,7 @@ function showMaintVendorDd(vendors, query) {
     rows.push('<div class="px-2 py-1 text-primary" style="cursor:pointer;border-top:1px solid var(--bs-border-color)" ' +
         'onmousedown="quickCreateMaintVendor(\'' + escH(query).replace(/'/g,"&#39;") + '\')" ' +
         'onmouseover="this.classList.add(\'bg-body-secondary\')" onmouseout="this.classList.remove(\'bg-body-secondary\')">' +
-        '<i class="bi bi-plus-circle me-1"></i>Create "' + escH(query) + '"</div>');
+        '<i class="bi bi-plus-circle me-1"></i>' + t('Create "{0}"', escH(query)) + '</div>');
     dd.innerHTML = rows.join('');
     dd.classList.remove('d-none');
 }
@@ -1617,7 +1616,7 @@ function updateEditMaintNext() {
     if (unit === '0') d.setDate(d.getDate() + val);
     else if (unit === '1') d.setMonth(d.getMonth() + val);
     else d.setFullYear(d.getFullYear() + val);
-    el.textContent = 'Next due: ' + d.toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' });
+    el.textContent = t('Next due: {0}', d.toLocaleDateString(APP_LOCALE, { year: 'numeric', month: 'short', day: 'numeric' }));
 }
 
 async function saveMaintenance() {
@@ -1637,11 +1636,11 @@ async function saveMaintenance() {
             method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'include', body: JSON.stringify(payload)
         });
         status.innerHTML = res.ok
-            ? '<span class="text-success"><i class="bi bi-check-lg me-1"></i>Saved.</span>'
-            : '<span class="text-danger">Save failed.</span>';
+            ? `<span class="text-success"><i class="bi bi-check-lg me-1"></i>${t('Saved.')}</span>`
+            : `<span class="text-danger">${t('Save failed.')}</span>`;
         if (res.ok) { updateEditMaintNext(); _needsReload = true; }
     } catch {
-        status.innerHTML = '<span class="text-danger">Network error.</span>';
+        status.innerHTML = `<span class="text-danger">${t('Network error.')}</span>`;
     } finally {
         btn.disabled = false;
     }
@@ -1661,11 +1660,11 @@ async function setupViewJobs(s) {
     }
     _jobHistory = [];
     document.getElementById('jobs-summary').innerHTML = '';
-    document.getElementById('jobs-list').innerHTML = '<p class="text-muted small">Loading...</p>';
+    document.getElementById('jobs-list').innerHTML = `<p class="text-muted small">${t('Loading...')}</p>`;
     const res = await fetch('/api/jobs/item/' + s.id);
     if (s.id !== _currentItemId) return;
     if (!res.ok) {
-        document.getElementById('jobs-list').innerHTML = '<p class="text-danger small">Could not load job history.</p>';
+        document.getElementById('jobs-list').innerHTML = `<p class="text-danger small">${t('Could not load job history.')}</p>`;
         return;
     }
     _jobHistory = await res.json();
@@ -1688,11 +1687,11 @@ window.renderJobHistory = function () {
     const rows = _jobHistory.filter(e => !query || `${e.jobNumber} ${e.who}`.toLowerCase().includes(query));
     document.getElementById('jobs-list').innerHTML = rows.length
         ? `<table class="table table-sm small mb-0">
-            <thead><tr><th>Job</th><th>Date</th><th>Who</th><th>Action</th><th class="text-end">Qty</th></tr></thead>
+            <thead><tr><th>${t('Job')}</th><th>${t('Date')}</th><th>${t('Who')}</th><th>${t('Action')}</th><th class="text-end">${t('Qty')}</th></tr></thead>
             <tbody>${rows.map(e => `<tr><td>${esc(e.jobNumber)}</td><td>${window.fmtUtc(e.at, 'date')}</td>
-                <td>${esc(e.who)}</td><td>${esc(e.action)}</td><td class="text-end">${e.quantity}</td></tr>`).join('')}</tbody>
+                <td>${esc(e.who)}</td><td>${esc(t(e.action))}</td><td class="text-end">${e.quantity}</td></tr>`).join('')}</tbody>
           </table>`
-        : `<p class="text-muted small">${_jobHistory.length ? 'No matching entries.' : 'No job numbers recorded for this item yet.'}</p>`;
+        : `<p class="text-muted small">${_jobHistory.length ? t('No matching entries.') : t('No job numbers recorded for this item yet.')}</p>`;
 };
 
 // Show/hide a nav-tab list item by id, used to gate module tabs (Safety, Cost)

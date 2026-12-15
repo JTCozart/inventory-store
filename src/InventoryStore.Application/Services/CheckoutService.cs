@@ -67,14 +67,14 @@ public class CheckoutService : ICheckoutService
         try
         {
             var item = await _inventoryRepo.GetByIdAsync(dto.InventoryItemId)
-                ?? throw new KeyNotFoundException("Item not found.");
+                ?? throw new KeyNotFoundException(T("Item not found."));
 
             if (item is not ReusableItem reusable)
-                throw new InvalidOperationException("Only reusable items can be checked out.");
+                throw new InvalidOperationException(T("Only reusable items can be checked out."));
 
             if (reusable.AvailableQuantity < dto.Quantity)
                 throw new InvalidOperationException(
-                    $"Only {reusable.AvailableQuantity} available. Cannot check out {dto.Quantity}.");
+                    T("Only {0} available. Cannot check out {1}.", reusable.AvailableQuantity, dto.Quantity));
 
             var jobNumber = JobNumberFormat.Normalize(dto.JobNumber);
             var record = new CheckoutRecord
@@ -115,19 +115,19 @@ public class CheckoutService : ICheckoutService
     public async Task<CheckoutRecordDto> CheckInAsync(CheckInItemDto dto, int userId, string username)
     {
         var record = await _checkoutRepo.GetByIdAsync(dto.CheckoutRecordId)
-            ?? throw new KeyNotFoundException("Checkout record not found.");
+            ?? throw new KeyNotFoundException(T("Checkout record not found."));
 
         if (record.IsCheckedIn)
-            throw new InvalidOperationException("This item is already checked in.");
+            throw new InvalidOperationException(T("This item is already checked in."));
 
         if (record.IsLost)
-            throw new InvalidOperationException("This item was marked lost and cannot be checked in.");
+            throw new InvalidOperationException(T("This item was marked lost and cannot be checked in."));
 
         var item = await _inventoryRepo.GetByIdAsync(record.InventoryItemId)
-            ?? throw new KeyNotFoundException("Item not found.");
+            ?? throw new KeyNotFoundException(T("Item not found."));
 
         if (item is not ReusableItem reusable)
-            throw new InvalidOperationException("Expected a reusable item for this checkout record.");
+            throw new InvalidOperationException(T("Expected a reusable item for this checkout record."));
 
         record.CheckedInAt = DateTime.UtcNow;
         record.Notes       = dto.Notes ?? record.Notes;
@@ -153,16 +153,16 @@ public class CheckoutService : ICheckoutService
     public async Task<CheckoutRecordDto> MarkLostAsync(MarkLostDto dto, int userId, string username)
     {
         var record = await _checkoutRepo.GetByIdAsync(dto.CheckoutRecordId)
-            ?? throw new KeyNotFoundException("Checkout record not found.");
+            ?? throw new KeyNotFoundException(T("Checkout record not found."));
 
         if (record.IsCheckedIn)
-            throw new InvalidOperationException("Cannot mark a returned item as lost.");
+            throw new InvalidOperationException(T("Cannot mark a returned item as lost."));
 
         var item = await _inventoryRepo.GetByIdAsync(record.InventoryItemId)
-            ?? throw new KeyNotFoundException("Item not found.");
+            ?? throw new KeyNotFoundException(T("Item not found."));
 
         if (item is not ReusableItem reusable)
-            throw new InvalidOperationException("Expected a reusable item for this checkout record.");
+            throw new InvalidOperationException(T("Expected a reusable item for this checkout record."));
 
         record.IsLost      = true;
         record.CheckedInAt = DateTime.UtcNow;
@@ -230,10 +230,10 @@ public class CheckoutService : ICheckoutService
         try
         {
             var item = await _inventoryRepo.GetByIdAsync(dto.InventoryItemId)
-                ?? throw new KeyNotFoundException("Item not found.");
+                ?? throw new KeyNotFoundException(T("Item not found."));
 
             if (item is not ConsumableItem consumable)
-                throw new InvalidOperationException("Use checkout/checkin for reusable items.");
+                throw new InvalidOperationException(T("Use checkout/checkin for reusable items."));
 
             if (consumable.Quantity < dto.Quantity)
                 throw new InsufficientQuantityException(dto.Quantity, consumable.Quantity);
@@ -279,10 +279,10 @@ public class CheckoutService : ICheckoutService
     public async Task RestockAsync(RestockItemDto dto, int? userId, string username)
     {
         var item = await _inventoryRepo.GetByIdAsync(dto.InventoryItemId)
-            ?? throw new KeyNotFoundException("Item not found.");
+            ?? throw new KeyNotFoundException(T("Item not found."));
 
         if (item is not ConsumableItem consumable)
-            throw new InvalidOperationException("Restock is only for consumable items. Edit quantity directly for reusable items.");
+            throw new InvalidOperationException(T("Restock is only for consumable items. Edit quantity directly for reusable items."));
 
         consumable.Quantity += dto.Quantity;
         consumable.UpdatedAt = DateTime.UtcNow;
@@ -313,7 +313,7 @@ public class CheckoutService : ICheckoutService
         foreach (var r in records)
         {
             var item = await _inventoryRepo.GetByIdAsync(r.InventoryItemId);
-            result.Add(MapRecord(r, item?.Name ?? "Unknown"));
+            result.Add(MapRecord(r, item?.Name ?? T("Unknown")));
         }
         return result;
     }
@@ -336,7 +336,7 @@ public class CheckoutService : ICheckoutService
             if (!itemCache.TryGetValue(r.InventoryItemId, out var name))
             {
                 var item = await _inventoryRepo.GetByIdAsync(r.InventoryItemId);
-                name = item?.Name ?? "Unknown";
+                name = item?.Name ?? T("Unknown");
                 itemCache[r.InventoryItemId] = name;
             }
             result.Add(MapRecord(r, name));

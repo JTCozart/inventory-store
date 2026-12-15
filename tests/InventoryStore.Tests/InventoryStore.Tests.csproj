@@ -16,6 +16,7 @@
 
   <ItemGroup>
     <Using Include="Xunit" />
+    <Using Include="InventoryStore.Application.Localization.Texts" Static="true" />
   </ItemGroup>
 
   <!-- Domain and Application only. InventoryStore.App targets net9.0-windows on a plain build (WinForms tray),

@@ -48,7 +48,7 @@ public sealed class EmailSender(IHttpClientFactory httpFactory, ISettingsService
         var fromName = overrides?.FromName ?? await settings.GetAsync(FromNameSettingKey);
 
         if (string.IsNullOrWhiteSpace(apiKey) || string.IsNullOrWhiteSpace(secretKey) || string.IsNullOrWhiteSpace(fromEmail))
-            return EmailResult.Fail("Email is not configured. Set the Mailjet API key, secret key, and sender address.");
+            return EmailResult.Fail(T("Email is not configured. Set the Mailjet API key, secret key, and sender address."));
 
         var payload = new
         {
@@ -82,13 +82,13 @@ public sealed class EmailSender(IHttpClientFactory httpFactory, ISettingsService
             // (e.g. a password-reset link), which is worth surfacing to the Windows Event Log.
             logger.LogError("Mailjet send failed ({Status}): {Body}", (int)response.StatusCode, body);
             var status = (int)response.StatusCode;
-            var hint = status == 401 ? "Check the API key and secret key." : ExtractError(body);
-            return EmailResult.Fail($"Mailjet rejected the request (HTTP {status}). {hint}");
+            var hint = status == 401 ? T("Check the API key and secret key.") : ExtractError(body);
+            return EmailResult.Fail(T("Mailjet rejected the request (HTTP {0}).", status) + " " + hint);
         }
         catch (Exception ex)
         {
             logger.LogError(ex, "Mailjet send threw for {To}", toEmail);
-            return EmailResult.Fail($"Could not reach Mailjet: {ex.Message}");
+            return EmailResult.Fail(T("Could not reach Mailjet: {0}", ex.Message));
         }
     }
 
@@ -114,11 +114,11 @@ public sealed class EmailSender(IHttpClientFactory httpFactory, ISettingsService
                 var relatedTo = err.TryGetProperty("ErrorRelatedTo", out var rel) && rel.ValueKind == JsonValueKind.Array
                     && rel.GetArrayLength() > 0 ? rel[0].GetString() : null;
                 if (!string.IsNullOrEmpty(message))
-                    return relatedTo is null ? message : $"{message} (field: {relatedTo})";
+                    return relatedTo is null ? message : T("{0} (field: {1})", message, relatedTo);
             }
         }
         catch { /* not JSON -- fall through */ }
-        return "Check the API key, secret key, and that the sender address is a verified Mailjet sender.";
+        return T("Check the API key, secret key, and that the sender address is a verified Mailjet sender.");
     }
 
     // Crude HTML-to-text fallback for the plain-text alternative part.

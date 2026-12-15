@@ -277,9 +277,10 @@ public sealed class ChatOrchestrationService(
             "search_clients", "get_users", "get_recent_activity", "search_help"
         };
 
-    private const string FallbackNoAnswer = "I couldn't find an answer to that in your inventory data.";
-    private const string FallbackUnavailable = "The AI assistant hit a problem answering that -- please try again.";
-    private const string ScopeRefusalText = "I can only help with questions about your inventory system.";
+    // Kept in English in the conversation, the endpoints translate them: the model is asked to repeat ScopeRefusalText.
+    private static readonly string FallbackNoAnswer = N("I couldn't find an answer to that in your inventory data.");
+    private static readonly string FallbackUnavailable = N("The AI assistant hit a problem answering that -- please try again.");
+    private static readonly string ScopeRefusalText = N("I can only help with questions about your inventory system.");
 
     public async Task<(ChatAnswer Answer, int ConversationId)> AskAsync(int? conversationId, string userMessage, CancellationToken cancellationToken)
     {

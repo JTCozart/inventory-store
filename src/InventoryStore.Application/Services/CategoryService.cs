@@ -26,11 +26,11 @@ public class CategoryService : ICategoryService
     public async Task<CategoryDto> CreateAsync(CreateCategoryDto dto)
     {
         if (string.IsNullOrWhiteSpace(dto.Name))
-            throw new ArgumentException("Category name is required.");
+            throw new ArgumentException(T("Category name is required."));
 
         var existing = await _repo.GetByNameAsync(dto.Name.Trim());
         if (existing is not null)
-            throw new InvalidOperationException($"A category named '{dto.Name.Trim()}' already exists.");
+            throw new InvalidOperationException(T("A category named '{0}' already exists.", dto.Name.Trim()));
 
         var created = await _repo.CreateAsync(new Category
         {
@@ -43,14 +43,14 @@ public class CategoryService : ICategoryService
     public async Task UpdateAsync(int id, UpdateCategoryDto dto)
     {
         if (string.IsNullOrWhiteSpace(dto.Name))
-            throw new ArgumentException("Category name is required.");
+            throw new ArgumentException(T("Category name is required."));
 
         var category = await _repo.GetByIdAsync(id)
-            ?? throw new KeyNotFoundException($"Category {id} not found.");
+            ?? throw new KeyNotFoundException(T("Category {0} not found.", id));
 
         var existing = await _repo.GetByNameAsync(dto.Name.Trim());
         if (existing is not null && existing.Id != id)
-            throw new InvalidOperationException($"A category named '{dto.Name.Trim()}' already exists.");
+            throw new InvalidOperationException(T("A category named '{0}' already exists.", dto.Name.Trim()));
 
         category.Name  = dto.Name.Trim();
         category.Color = string.IsNullOrWhiteSpace(dto.Color) ? null : dto.Color.Trim();

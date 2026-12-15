@@ -2,13 +2,13 @@
 @model InventoryStore.App.Pages.Inventory.EditModel
 @using InventoryStore.Domain.Enums
 @{
-    ViewData["Title"] = "Edit Item";
+    ViewData["Title"] = T("Edit Item");
     ViewData["ActivePage"] = "Inventory";
 }
 
 <div class="d-flex align-items-center mb-4">
     <a href="/Inventory" class="btn btn-sm btn-outline-secondary me-3"><i class="bi bi-arrow-left"></i></a>
-    <h1 class="h3 mb-0">Edit Item</h1>
+    <h1 class="h3 mb-0">@T("Edit Item")</h1>
 </div>
 
 <div class="card" style="max-width: 620px;">
@@ -17,45 +17,45 @@
             <input type="hidden" asp-for="ItemId" />
             <div class="row g-3">
                 <div class="col-12">
-                    <label asp-for="Input.Name" class="form-label">Name <span class="text-danger">*</span></label>
+                    <label asp-for="Input.Name" class="form-label">@T("Name") <span class="text-danger">*</span></label>
                     <input asp-for="Input.Name" class="form-control" />
                     <span asp-validation-for="Input.Name" class="text-danger small"></span>
                 </div>
                 <div class="col-12">
-                    <label class="form-label">Item Type</label>
+                    <label class="form-label">@T("Item Type")</label>
                     <div>
                         @if (Model.DisplayItemType == ItemType.Reusable)
                         {
-                            <span class="badge bg-info fs-6"><i class="bi bi-arrow-repeat me-1"></i>Reusable</span>
+                            <span class="badge bg-info fs-6"><i class="bi bi-arrow-repeat me-1"></i>@T("Reusable")</span>
                         }
                         else
                         {
-                            <span class="badge bg-secondary fs-6"><i class="bi bi-box me-1"></i>Consumable</span>
+                            <span class="badge bg-secondary fs-6"><i class="bi bi-box me-1"></i>@T("Consumable")</span>
                         }
-                        <p class="text-muted small mt-1 mb-0">Item type cannot be changed after creation.</p>
+                        <p class="text-muted small mt-1 mb-0">@T("Item type cannot be changed after creation.")</p>
                     </div>
                 </div>
                 <div class="col-md-6">
                     <label asp-for="Input.Quantity" class="form-label">
-                        @(Model.DisplayItemType == ItemType.Reusable ? "Total Quantity" : "In Stock") <span class="text-danger">*</span>
+                        @(Model.DisplayItemType == ItemType.Reusable ? T("Total Quantity") : T("In Stock")) <span class="text-danger">*</span>
                     </label>
                     <input asp-for="Input.Quantity" class="form-control" type="number" min="0" />
                     <span asp-validation-for="Input.Quantity" class="text-danger small"></span>
                 </div>
                 <div class="col-md-6">
-                    <label asp-for="Input.MinimumQuantity" class="form-label">Minimum Quantity <span class="text-muted small">(low-stock alert)</span></label>
+                    <label asp-for="Input.MinimumQuantity" class="form-label">@T("Minimum Quantity") <span class="text-muted small">@T("(low-stock alert)")</span></label>
                     <input asp-for="Input.MinimumQuantity" class="form-control" type="number" min="0" />
                 </div>
                 <div class="col-md-6">
-                    <label asp-for="Input.SKU" class="form-label">SKU / Barcode</label>
+                    <label asp-for="Input.SKU" class="form-label">@T("SKU / Barcode")</label>
                     <div class="input-group">
                         <input asp-for="Input.SKU" id="sku-input" class="form-control" />
-                        <button type="button" class="btn btn-outline-secondary" id="sku-scan-btn" title="Scan barcode">
+                        <button type="button" class="btn btn-outline-secondary" id="sku-scan-btn" title="@T("Scan barcode")">
                             <i class="bi bi-upc-scan"></i>
                         </button>
                         <button type="button" class="btn btn-outline-secondary"
                                 onclick="openUpcLookup('sku-input','Input_Name')"
-                                title="Lookup product metadata">
+                                title="@T("Lookup product metadata")">
                             <i class="bi bi-search"></i>
                         </button>
                     </div>
@@ -64,14 +64,14 @@
                             <video id="sku-scanner-video" autoplay muted playsinline></video>
                         </div>
                         <div class="d-flex gap-2 mt-1">
-                            <small class="text-muted flex-grow-1" id="sku-scan-hint">Point the camera at the barcode</small>
-                            <button type="button" class="btn btn-sm btn-outline-danger" id="sku-scan-cancel">Cancel</button>
+                            <small class="text-muted flex-grow-1" id="sku-scan-hint">@T("Point the camera at the barcode")</small>
+                            <button type="button" class="btn btn-sm btn-outline-danger" id="sku-scan-cancel">@T("Cancel")</button>
                         </div>
                     </div>
                     <input type="file" id="sku-capture-input" accept="image/*" capture="environment" class="d-none" />
                 </div>
                 <div class="col-md-6">
-                    <label asp-for="Input.Location" class="form-label">Location</label>
+                    <label asp-for="Input.Location" class="form-label">@T("Location")</label>
                     <input asp-for="Input.Location" class="form-control"
                            list="location-suggestions" autocomplete="off" />
                     <datalist id="location-suggestions">
@@ -82,29 +82,29 @@
                     </datalist>
                 </div>
                 <div class="col-md-6">
-                    <label class="form-label">Category</label>
+                    <label class="form-label">@T("Category")</label>
                     <div class="d-flex gap-2">
                         <select name="Input.CategoryId" id="category-select" class="form-select">
-                            <option value="" selected="@(Model.Input.CategoryId == null)">-- None --</option>
+                            <option value="" selected="@(Model.Input.CategoryId == null)">@T("-- None --")</option>
                             @foreach (var cat in Model.Categories)
                             {
                                 <option value="@cat.Id" selected="@(Model.Input.CategoryId == cat.Id)">@cat.Name</option>
                             }
                         </select>
-                        <button type="button" class="btn btn-outline-secondary" id="new-cat-btn" title="Create new category">
+                        <button type="button" class="btn btn-outline-secondary" id="new-cat-btn" title="@T("Create new category")">
                             <i class="bi bi-plus-lg"></i>
                         </button>
                     </div>
                     <div id="new-cat-form" class="mt-2 border rounded p-2 d-none">
                         <div class="mb-2">
-                            <label class="form-label small mb-1">Name <span class="text-danger">*</span></label>
-                            <input type="text" id="new-cat-name" class="form-control form-control-sm" placeholder="Category name" />
+                            <label class="form-label small mb-1">@T("Name") <span class="text-danger">*</span></label>
+                            <input type="text" id="new-cat-name" class="form-control form-control-sm" placeholder="@T("Category name")" />
                         </div>
                         <div class="mb-2">
-                            <label class="form-label small mb-1">Color <span class="text-muted small">(optional)</span></label>
+                            <label class="form-label small mb-1">@T("Color") <span class="text-muted small">@T("(optional)")</span></label>
                             <input type="hidden" id="new-cat-color" value="" />
                             <div class="d-flex flex-wrap gap-1" id="new-cat-swatches">
-                                <button type="button" class="swatch-btn" data-color="" title="None"
+                                <button type="button" class="swatch-btn" data-color="" title="@T("None")"
                                         style="width:28px;height:28px;border-radius:4px;background:#f8f9fa;border:2px solid #dee2e6;"></button>
                                 @foreach (var c in new[]{"#0d6efd","#198754","#dc3545","#ffc107","#fd7e14","#6f42c1","#d63384","#0dcaf0","#20c997","#6c757d","#212529"})
                                 {
@@ -114,8 +114,8 @@
                             </div>
                         </div>
                         <div class="d-flex gap-2">
-                            <button type="button" class="btn btn-sm btn-primary" id="new-cat-save">Create</button>
-                            <button type="button" class="btn btn-sm btn-outline-secondary" id="new-cat-cancel">Cancel</button>
+                            <button type="button" class="btn btn-sm btn-primary" id="new-cat-save">@T("Create")</button>
+                            <button type="button" class="btn btn-sm btn-outline-secondary" id="new-cat-cancel">@T("Cancel")</button>
                         </div>
                         <div id="new-cat-error" class="text-danger small mt-1 d-none"></div>
                     </div>
@@ -125,24 +125,24 @@
                 @if (Model.DisplayItemType != ItemType.Reusable || Model.Input.ExpiryDate.HasValue)
                 {
                     <div class="col-md-6">
-                        <label asp-for="Input.ExpiryDate" class="form-label">Expiry Date <span class="text-muted small">(optional)</span></label>
+                        <label asp-for="Input.ExpiryDate" class="form-label">@T("Expiry Date") <span class="text-muted small">@T("(optional)")</span></label>
                         <input asp-for="Input.ExpiryDate" class="form-control" type="date" />
                     </div>
                 }
                 <div class="col-12">
                     <label asp-for="Input.ScanWarning" class="form-label">
-                        Scan Warning <span class="text-muted small">(shown when this item is scanned)</span>
+                        @T("Scan Warning") <span class="text-muted small">@T("(shown when this item is scanned)")</span>
                     </label>
                     <input asp-for="Input.ScanWarning" class="form-control"
-                           placeholder="e.g. Requires PPE, Handle with care, Check expiry date" />
+                           placeholder="@T("e.g. Requires PPE, Handle with care, Check expiry date")" />
                 </div>
                 <div class="col-12">
-                    <label asp-for="Input.Description" class="form-label">Description</label>
+                    <label asp-for="Input.Description" class="form-label">@T("Description")</label>
                     <textarea asp-for="Input.Description" class="form-control" rows="3"></textarea>
                 </div>
                 <div class="col-12 d-flex gap-2 pt-2">
-                    <button type="submit" class="btn btn-primary">Save Changes</button>
-                    <a href="/Inventory" class="btn btn-outline-secondary">Cancel</a>
+                    <button type="submit" class="btn btn-primary">@T("Save Changes")</button>
+                    <a href="/Inventory" class="btn btn-outline-secondary">@T("Cancel")</a>
                 </div>
             </div>
         </form>
@@ -204,7 +204,7 @@ initSkuScanner('sku-input', 'sku-scan-btn', 'sku-scan-cancel', 'sku-scanner-area
     saveBtn.addEventListener('click', async function () {
         var name = nameInput.value.trim();
         if (!name) {
-            errorEl.textContent = 'Name is required.';
+            errorEl.textContent = t('Name is required.');
             errorEl.classList.remove('d-none');
             return;
         }
@@ -229,11 +229,11 @@ initSkuScanner('sku-input', 'sku-scan-btn', 'sku-scan-cancel', 'sku-scanner-area
                     s.style.border = s.dataset.color === '' ? '2px solid #dee2e6' : '2px solid transparent';
                 });
             } else {
-                errorEl.textContent = await res.text() || 'Failed to create category.';
+                errorEl.textContent = await res.text() || t('Failed to create category.');
                 errorEl.classList.remove('d-none');
             }
         } catch {
-            errorEl.textContent = 'Network error. Please try again.';
+            errorEl.textContent = t('Network error. Please try again.');
             errorEl.classList.remove('d-none');
         } finally {
             saveBtn.disabled = false;

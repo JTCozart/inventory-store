@@ -1,21 +1,21 @@
 @page
 @model InventoryStore.App.Pages.Clients.IndexModel
 @{
-    ViewData["Title"] = "Clients";
+    ViewData["Title"] = T("Clients");
     ViewData["ActivePage"] = "Clients";
 
 }
 
 <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
-    <h1 class="h3 mb-0">Clients</h1>
+    <h1 class="h3 mb-0">@T("Clients")</h1>
     @if (Model.CanManage)
     {
         <div class="d-flex gap-2">
             <button type="button" class="btn btn-outline-secondary btn-sm" data-bs-toggle="modal" data-bs-target="#clientImportModal">
-                <i class="bi bi-upload me-1"></i> Import
+                <i class="bi bi-upload me-1"></i> @T("Import")
             </button>
             <button class="btn btn-primary btn-sm" onclick="openClientEdit(null)">
-                <i class="bi bi-person-plus me-1"></i> Add Client
+                <i class="bi bi-person-plus me-1"></i> @T("Add Client")
             </button>
         </div>
     }
@@ -25,7 +25,7 @@
 {
     <div class="alert alert-success alert-dismissible fade show">
         @Model.ImportSummary
-        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="@T("Close")"></button>
     </div>
 }
 @if (Model.ImportProblems is not null)
@@ -40,25 +40,25 @@
         <div class="modal-dialog">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h5 class="modal-title"><i class="bi bi-upload me-2"></i>Import clients from CSV</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    <h5 class="modal-title"><i class="bi bi-upload me-2"></i>@T("Import clients from CSV")</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="@T("Close")"></button>
                 </div>
                 <form method="post" asp-page-handler="ImportCsv" enctype="multipart/form-data">
                     <div class="modal-body">
                         <p class="text-muted small mb-3">
-                            CSV columns (header row required):<br />
+                            @T("CSV columns (header row required):")<br />
                             <code>FirstName, LastName, Phone, Email, DateOfBirth, Address, Notes</code><br />
-                            Only a name is needed, and a single <code>Name</code> column also works.
-                            Dates look like 1990-04-02 or 4/2/1990. Clients whose name is already on file are skipped.
+                            @THtml("Only a name is needed, and a single <code>Name</code> column also works.")
+                            @T("Dates look like 1990-04-02 or 4/2/1990.") @T("Clients whose name is already on file are skipped.")
                         </p>
                         <div class="mb-3">
-                            <label class="form-label" for="client-csv">CSV File <span class="text-danger">*</span></label>
+                            <label class="form-label" for="client-csv">@T("CSV File") <span class="text-danger">*</span></label>
                             <input type="file" id="client-csv" name="csvFile" class="form-control" accept=".csv,text/csv" required />
                         </div>
                     </div>
                     <div class="modal-footer">
-                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
-                        <button type="submit" class="btn btn-primary">Import</button>
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">@T("Cancel")</button>
+                        <button type="submit" class="btn btn-primary">@T("Import")</button>
                     </div>
                 </form>
             </div>
@@ -69,7 +69,7 @@
 <div class="card mb-3">
     <div class="card-body py-2">
         <form method="get" class="d-flex gap-2">
-            <input type="search" name="q" value="@Model.Query" class="form-control" style="max-width:300px" placeholder="Search by name or phone…" />
+            <input type="search" name="q" value="@Model.Query" class="form-control" style="max-width:300px" placeholder="@T("Search by name or phone…")" />
             <button type="submit" class="btn btn-outline-secondary"><i class="bi bi-search"></i></button>
             @if (!string.IsNullOrEmpty(Model.Query))
             {
@@ -83,7 +83,7 @@
 {
     <div class="text-center py-5 text-muted">
         <i class="bi bi-people display-4"></i>
-        <p class="mt-2">No clients found.</p>
+        <p class="mt-2">@T("No clients found.")</p>
     </div>
 }
 else
@@ -93,10 +93,10 @@ else
             <table class="table table-hover mb-0">
                 <thead class="table-light">
                     <tr>
-                        <th>Name</th>
-                        <th class="d-none d-md-table-cell">Phone</th>
-                        <th class="d-none d-lg-table-cell">Date of Birth</th>
-                        <th class="d-none d-lg-table-cell">Address</th>
+                        <th>@T("Name")</th>
+                        <th class="d-none d-md-table-cell">@T("Phone")</th>
+                        <th class="d-none d-lg-table-cell">@T("Date of Birth")</th>
+                        <th class="d-none d-lg-table-cell">@T("Address")</th>
                         <th></th>
                     </tr>
                 </thead>
@@ -111,12 +111,12 @@ else
                                 </div>
                             </td>
                             <td class="text-muted small d-none d-md-table-cell align-middle">@(c.Phone ?? "-")</td>
-                            <td class="text-muted small d-none d-lg-table-cell align-middle">@(c.DateOfBirth?.ToString("MMM d, yyyy") ?? "-")</td>
+                            <td class="text-muted small d-none d-lg-table-cell align-middle">@(c.DateOfBirth is { } birth ? ShortDate(birth) : "-")</td>
                             <td class="text-muted small d-none d-lg-table-cell align-middle">@(c.Address ?? "-")</td>
                             <td class="text-end align-middle" onclick="event.stopPropagation()">
                                 @if (Model.CanManage)
                                 {
-                                    <button class="btn btn-sm btn-outline-danger" onclick="confirmDeleteClient(@c.Id, '@Html.Raw(c.DisplayName.Replace("'","\\\'"))')" title="Delete"><i class="bi bi-trash"></i></button>
+                                    <button class="btn btn-sm btn-outline-danger" onclick="confirmDeleteClient(@c.Id, '@Html.Raw(c.DisplayName.Replace("'","\\\'"))')" title="@T("Delete")"><i class="bi bi-trash"></i></button>
                                 }
                             </td>
                         </tr>
@@ -125,7 +125,7 @@ else
             </table>
         </div>
     </div>
-    <div class="text-muted small mt-2">@Model.Clients.Count() client@(Model.Clients.Count() == 1 ? "" : "s")</div>
+    <div class="text-muted small mt-2">@Tn(Model.Clients.Count(), "{0} client", "{0} clients")</div>
 }
 
 <!-- View Modal (contact card style) -->
@@ -134,7 +134,7 @@ else
         <div class="modal-content overflow-hidden">
             <div class="modal-body p-0" id="view-modal-body">
                 <div>
-                    <div class="d-flex justify-content-end p-2"><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button></div>
+                    <div class="d-flex justify-content-end p-2"><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="@T("Close")"></button></div>
                     <div class="text-center pb-5"><span class="spinner-border spinner-border-sm text-muted"></span></div>
                 </div>
             </div>
@@ -142,10 +142,10 @@ else
                 @if (Model.CanManage)
                 {
                     <button class="btn btn-sm btn-outline-primary" id="view-edit-btn">
-                        <i class="bi bi-pencil me-1"></i>Edit
+                        <i class="bi bi-pencil me-1"></i>@T("Edit")
                     </button>
                 }
-                <button class="btn btn-sm btn-secondary" data-bs-dismiss="modal">Close</button>
+                <button class="btn btn-sm btn-secondary" data-bs-dismiss="modal">@T("Close")</button>
             </div>
         </div>
     </div>
@@ -156,48 +156,48 @@ else
     <div class="modal-dialog">
         <div class="modal-content">
             <div class="modal-header py-2">
-                <h5 class="modal-title fs-6" id="edit-modal-title">Client</h5>
+                <h5 class="modal-title fs-6" id="edit-modal-title">@T("Client")</h5>
                 <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
             </div>
             <div class="modal-body">
                 <div id="edit-alert" class="d-none alert py-2 px-3 mb-3" role="alert"></div>
                 <div class="row g-2">
                     <div class="col-6">
-                        <label class="form-label small mb-1">First Name <span class="text-danger">*</span></label>
+                        <label class="form-label small mb-1">@T("First Name") <span class="text-danger">*</span></label>
                         <input id="edit-firstname" type="text" class="form-control form-control-sm" />
-                        <div id="edit-firstname-err" class="text-danger small d-none mt-1">Required.</div>
+                        <div id="edit-firstname-err" class="text-danger small d-none mt-1">@T("Required.")</div>
                     </div>
                     <div class="col-6">
-                        <label class="form-label small mb-1">Last Name</label>
+                        <label class="form-label small mb-1">@T("Last Name")</label>
                         <input id="edit-lastname" type="text" class="form-control form-control-sm" />
                     </div>
                     <div class="col-6">
-                        <label class="form-label small mb-1">Phone</label>
+                        <label class="form-label small mb-1">@T("Phone")</label>
                         <input id="edit-phone" type="tel" class="form-control form-control-sm" />
                     </div>
                     <div class="col-6">
-                        <label class="form-label small mb-1">Email</label>
+                        <label class="form-label small mb-1">@T("Email")</label>
                         <input id="edit-email" type="email" class="form-control form-control-sm" />
                     </div>
                     <div class="col-6">
-                        <label class="form-label small mb-1">Date of Birth</label>
+                        <label class="form-label small mb-1">@T("Date of Birth")</label>
                         <input id="edit-dob" type="date" class="form-control form-control-sm" />
                     </div>
                     <div class="col-12">
-                        <label class="form-label small mb-1">Address</label>
+                        <label class="form-label small mb-1">@T("Address")</label>
                         <input id="edit-address" type="text" class="form-control form-control-sm" />
                     </div>
                     <div class="col-12">
-                        <label class="form-label small mb-1">Notes</label>
+                        <label class="form-label small mb-1">@T("Notes")</label>
                         <textarea id="edit-notes" class="form-control form-control-sm" rows="3"></textarea>
                     </div>
                 </div>
             </div>
             <div class="modal-footer py-2">
                 <button class="btn btn-sm btn-primary" id="btn-save-client" onclick="saveClient()">
-                    <i class="bi bi-floppy me-1"></i>Save
+                    <i class="bi bi-floppy me-1"></i>@T("Save")
                 </button>
-                <button class="btn btn-sm btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button class="btn btn-sm btn-secondary" data-bs-dismiss="modal">@T("Cancel")</button>
             </div>
         </div>
     </div>
@@ -208,15 +208,15 @@ else
     <div class="modal-dialog modal-sm">
         <div class="modal-content">
             <div class="modal-header py-2">
-                <h5 class="modal-title fs-6">Delete Client</h5>
+                <h5 class="modal-title fs-6">@T("Delete Client")</h5>
                 <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
             </div>
             <div class="modal-body small">
-                Delete <strong id="delete-client-name"></strong>? This cannot be undone.
+                @THtml("Delete <strong id='delete-client-name'></strong>?") @T("This cannot be undone.")
             </div>
             <div class="modal-footer py-2">
-                <button class="btn btn-sm btn-danger" onclick="deleteClient()">Delete</button>
-                <button class="btn btn-sm btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button class="btn btn-sm btn-danger" onclick="deleteClient()">@T("Delete")</button>
+                <button class="btn btn-sm btn-secondary" data-bs-dismiss="modal">@T("Cancel")</button>
             </div>
         </div>
     </div>
@@ -264,7 +264,7 @@ function contactField(icon, label, value, isHtml) {
         '</div>';
 }
 
-var _closeRow = '<div class="d-flex justify-content-end p-2"><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button></div>';
+var _closeRow = '<div class="d-flex justify-content-end p-2"><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="' + escHtml(t('Close')) + '"></button></div>';
 
 window.openClientView = function(id) {
     document.getElementById('view-modal-body').innerHTML =
@@ -283,7 +283,7 @@ window.openClientView = function(id) {
             var ini   = mkInitials(name);
             var color = avatarColor(name);
             var dob   = c.dateOfBirth
-                ? new Date(c.dateOfBirth + 'T00:00:00').toLocaleDateString('en-US', {year:'numeric',month:'long',day:'numeric'})
+                ? new Date(c.dateOfBirth + 'T00:00:00').toLocaleDateString(APP_LOCALE, {year:'numeric',month:'long',day:'numeric'})
                 : null;
             var emailHtml = c.email
                 ? '<a href="mailto:' + escHtml(c.email) + '">' + escHtml(c.email) + '</a>'
@@ -295,48 +295,48 @@ window.openClientView = function(id) {
             var historyHtml = '';
             if (history.length) {
                 var rows = history.map(function(r) {
-                    var date   = new Date(r.checkedOutAt).toLocaleDateString('en-US', {month:'short', day:'numeric', year:'numeric'});
+                    var date   = new Date(r.checkedOutAt).toLocaleDateString(APP_LOCALE, {month:'short', day:'numeric', year:'numeric'});
                     var status = r.isLost
-                        ? '<span class="badge bg-danger">Lost</span>'
+                        ? '<span class="badge bg-danger">' + t('Lost') + '</span>'
                         : r.checkedInAt
-                            ? '<span class="badge bg-secondary">Returned</span>'
-                            : '<span class="badge bg-success">Active</span>';
+                            ? '<span class="badge bg-secondary">' + t('Returned') + '</span>'
+                            : '<span class="badge bg-success">' + t('Active') + '</span>';
                     return '<tr><td class="small fw-semibold">' + escHtml(r.itemName) + '</td>' +
                            '<td class="small text-muted">' + date + '</td>' +
                            '<td>' + status + '</td></tr>';
                 }).join('');
                 historyHtml =
                     '<div class="border-top px-3 pt-3 pb-2">' +
-                    '<div class="small fw-semibold text-muted text-uppercase mb-2" style="letter-spacing:.05em">Checkout History</div>' +
+                    '<div class="small fw-semibold text-muted text-uppercase mb-2" style="letter-spacing:.05em">' + t('Checkout History') + '</div>' +
                     '<table class="table table-sm mb-0"><thead><tr>' +
-                    '<th class="small">Item</th><th class="small">Date</th><th class="small">Status</th>' +
+                    '<th class="small">' + t('Item') + '</th><th class="small">' + t('Date') + '</th><th class="small">' + t('Status') + '</th>' +
                     '</tr></thead><tbody>' + rows + '</tbody></table></div>';
             }
 
             document.getElementById('view-modal-body').innerHTML =
                 '<div class="contact-card-hero" style="--cc-accent:' + color + '">' +
-                    '<button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>' +
+                    '<button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="' + escHtml(t('Close')) + '"></button>' +
                     '<div class="contact-card-hero-avatar">' + escHtml(ini) + '</div>' +
                     '<div class="contact-card-hero-name">' + escHtml(name) + '</div>' +
                 '</div>' +
                 '<div class="contact-card-fields">' +
-                    contactField('telephone', 'Phone', c.phone, false) +
-                    contactField('envelope', 'Email', emailHtml, true) +
-                    contactField('geo-alt', 'Address', mapsHtml, true) +
-                    contactField('cake', 'Date of Birth', dob, false) +
-                    contactField('journal-text', 'Notes', c.notes, false) +
+                    contactField('telephone', t('Phone'), c.phone, false) +
+                    contactField('envelope', t('Email'), emailHtml, true) +
+                    contactField('geo-alt', t('Address'), mapsHtml, true) +
+                    contactField('cake', t('Date of Birth'), dob, false) +
+                    contactField('journal-text', t('Notes'), c.notes, false) +
                 '</div>' +
                 historyHtml;
         })
         .catch(function() {
             document.getElementById('view-modal-body').innerHTML =
-                _closeRow + '<p class="text-danger small p-3">Failed to load client.</p>';
+                _closeRow + '<p class="text-danger small p-3">' + t('Failed to load client.') + '</p>';
         });
 };
 
 window.openClientEdit = function(id) {
     _editClientId = id;
-    document.getElementById('edit-modal-title').textContent = id ? 'Edit Client' : 'Add Client';
+    document.getElementById('edit-modal-title').textContent = id ? t('Edit Client') : t('Add Client');
     document.getElementById('edit-alert').classList.add('d-none');
     document.getElementById('edit-firstname-err').classList.add('d-none');
     ['edit-firstname','edit-lastname','edit-phone','edit-email','edit-dob','edit-address','edit-notes'].forEach(function(x) {
@@ -380,18 +380,18 @@ window.saveClient = function() {
     var method = _editClientId ? 'PUT' : 'POST';
     fetch(url, { method: method, headers: {'Content-Type':'application/json', 'X-Requested-With':'XMLHttpRequest'}, credentials:'include', body: JSON.stringify(body) })
         .then(function(r) {
-            if (r.status === 403) throw 'You do not have permission to perform this action.';
-            if (r.status === 404) throw 'Client not found.';
+            if (r.status === 403) throw t('You do not have permission to perform this action.');
+            if (r.status === 404) throw t('Client not found.');
             if (!r.ok) return r.json()
-                .then(function(j) { throw j.error || j.title || ('Server error ' + r.status); })
-                .catch(function(e) { if (typeof e === 'string') throw e; throw 'Server error ' + r.status; });
+                .then(function(j) { throw j.error || j.title || t('Server error {0}', r.status); })
+                .catch(function(e) { if (typeof e === 'string') throw e; throw t('Server error {0}', r.status); });
             return r;
         })
-        .then(function() { getEditModal().hide(); showFlashToast(_editClientId ? 'Client saved.' : 'Client added.'); location.reload(); })
+        .then(function() { getEditModal().hide(); showFlashToast(_editClientId ? t('Client saved.') : t('Client added.')); location.reload(); })
         .catch(function(msg) {
             var al = document.getElementById('edit-alert');
             al.className = 'alert alert-danger py-2 px-3 mb-3';
-            al.textContent = (typeof msg === 'string' ? msg : (msg && msg.message) || 'Failed to save.');
+            al.textContent = (typeof msg === 'string' ? msg : (msg && msg.message) || t('Failed to save.'));
             al.classList.remove('d-none');
         })
         .finally(function() { btn.disabled = false; });
@@ -406,7 +406,7 @@ window.confirmDeleteClient = function(id, name) {
 window.deleteClient = function() {
     if (!_deleteClientId) return;
     fetch('/api/clients/' + _deleteClientId, { method: 'DELETE', credentials: 'include' })
-        .then(function() { getDeleteModal().hide(); showFlashToast('Client deleted.', 'secondary'); location.reload(); })
+        .then(function() { getDeleteModal().hide(); showFlashToast(t('Client deleted.'), 'secondary'); location.reload(); })
         .catch(function() {});
 };
 

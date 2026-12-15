@@ -25,7 +25,7 @@ function initSkuScanner(skuInputId, scanBtnId, cancelBtnId, areaId,
         captureInput.value = '';
         if (!file) return;
         area.classList.remove('d-none');
-        if (hintEl) hintEl.textContent = 'Reading barcode…';
+        if (hintEl) hintEl.textContent = t('Reading barcode…');
         scanBtn.disabled = true;
         BarcodeScanner.scanFromImageFile(file)
             .then(function (text) {
@@ -37,7 +37,7 @@ function initSkuScanner(skuInputId, scanBtnId, cancelBtnId, areaId,
             })
             .catch(function () {
                 area.classList.add('d-none');
-                if (hintEl) hintEl.textContent = 'Could not read barcode — try again in better light.';
+                if (hintEl) hintEl.textContent = t('Could not read barcode — try again in better light.');
             })
             .finally(function () {
                 scanBtn.disabled = false;
@@ -59,7 +59,7 @@ function initSkuScanner(skuInputId, scanBtnId, cancelBtnId, areaId,
             },
             onError: function (err) {
                 stopLive();
-                if (hintEl) hintEl.textContent = 'Camera unavailable: ' + (err.message || err);
+                if (hintEl) hintEl.textContent = t('Camera unavailable: {0}', err.message || err);
             }
         });
     }

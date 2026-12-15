@@ -39,9 +39,9 @@ internal static class ApiKeyEndpoints
             if (!await modules.IsEnabledAsync("api")) return Results.NotFound();
             var name = body.Name?.Trim();
             if (string.IsNullOrEmpty(name))
-                return Results.BadRequest(new { error = "Give the key a name so you can tell it apart later." });
+                return Results.BadRequest(new { error = T("Give the key a name so you can tell it apart later.") });
             if (name.Length > MaxNameLength)
-                return Results.BadRequest(new { error = $"Name must be {MaxNameLength} characters or fewer." });
+                return Results.BadRequest(new { error = T("Name must be {0} characters or fewer.", MaxNameLength) });
 
             var (key, hash, prefix) = ApiKeyCrypto.Generate();
             var created = await repo.CreateAsync(new ApiKey
@@ -59,7 +59,7 @@ internal static class ApiKeyEndpoints
 
             var (key, hash, prefix) = ApiKeyCrypto.Generate();
             if (!await repo.RotateAsync(id, hash, prefix, grace))
-                return Results.NotFound(new { error = "Key not found." });
+                return Results.NotFound(new { error = T("Key not found.") });
             return Results.Ok(new
             {
                 success = true, id, key,

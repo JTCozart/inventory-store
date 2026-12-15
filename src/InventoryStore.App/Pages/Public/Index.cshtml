@@ -4,17 +4,19 @@
 @inject InventoryStore.App.Services.AppTimeZone AppTimeZone
 @{
     Layout = null;
+    var now = DateTime.UtcNow;
     var byCategory = Model.Items
         .GroupBy(i => i.CategoryName ?? "")
         .OrderBy(g => g.Key == "" ? 1 : 0).ThenBy(g => g.Key)
         .ToList();
 }
 <!DOCTYPE html>
-<html lang="en">
+<html lang="@Texts.Current.Code">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Inventory – Public View</title>
+  <title>@T("Inventory – Public View")</title>
+  <partial name="_LanguageScripts" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
   <style>
@@ -63,27 +65,30 @@
 <body>
 
 <div class="pub-header">
-  <div class="pub-brand">
+  <div class="pub-brand flex-shrink-0">
     <span class="pub-badge-box">IS</span>
     Inventory Store
   </div>
-  <span class="pub-updated">Updated <utc-time value="@DateTime.UtcNow" fmt="datetime-short" /></span>
+  <span class="pub-updated text-end">
+    @THtml("Updated {0}", Html.Raw($"<time class=\"js-dt\" datetime=\"{now:O}\" data-fmt=\"datetime-short\">{now:u}</time>"))
+    <partial name="_LanguageLinks" model='"text-reset text-decoration-none text-nowrap ms-2"' />
+  </span>
 </div>
 
 @if (!Model.IsEnabled)
 {
   <div class="disabled-msg">
     <i class="bi bi-eye-slash fs-1 mb-2 opacity-25"></i>
-    <div class="fw-semibold">Public view is not enabled.</div>
-    <div class="small mt-1">An administrator can enable it in Settings.</div>
+    <div class="fw-semibold">@T("Public view is not enabled.")</div>
+    <div class="small mt-1">@T("An administrator can enable it in Settings.")</div>
   </div>
 }
 else if (!Model.Items.Any())
 {
   <div class="disabled-msg">
     <i class="bi bi-boxes fs-1 mb-2 opacity-25"></i>
-    <div class="fw-semibold">No items are marked as public yet.</div>
-    <div class="small mt-1">An administrator can select items in Settings &rarr; Public View.</div>
+    <div class="fw-semibold">@T("No items are marked as public yet.")</div>
+    <div class="small mt-1">@T("An administrator can select items in Settings → Public View.")</div>
   </div>
 }
 else
@@ -102,7 +107,7 @@ else
         }
         else
         {
-          <span style="color:#cbd5e1">Uncategorized</span>
+          <span style="color:#cbd5e1">@T("Uncategorized")</span>
         }
       </div>
       @foreach (var item in group)
@@ -111,11 +116,11 @@ else
                      : item.IsLowStock        ? "qty-low"
                                               : "qty-ok";
         var qtyLabel = item.ItemType == ItemType.Reusable
-            ? $"{item.AvailableQuantity} available"
-            : $"{item.AvailableQuantity} in stock";
+            ? T("{0} available", item.AvailableQuantity)
+            : T("{0} in stock", item.AvailableQuantity);
         <div class="item-row">
           <span class="type-dot @(item.ItemType == ItemType.Reusable ? "type-reusable" : "type-consumable")"
-                title="@item.ItemType"></span>
+                title="@T(item.ItemType.ToString())"></span>
           <div class="flex-grow-1 min-width-0">
             <div class="item-name" title="@item.Name">@item.Name</div>
             @if (!string.IsNullOrEmpty(item.Location))
@@ -133,10 +138,10 @@ else
     <span id="pub-range"></span>
     <div style="display:flex;align-items:center;gap:.35rem;">
       <select id="pub-size" style="font-size:.75rem;padding:.15rem .3rem;border:1px solid #cbd5e1;border-radius:4px;background:#fff;" onchange="pubPgSz(this.value)">
-        <option value="5">5 / page</option>
-        <option value="10">10 / page</option>
-        <option value="50" selected>50 / page</option>
-        <option value="100">100 / page</option>
+        <option value="5">@T("{0} / page", 5)</option>
+        <option value="10">@T("{0} / page", 10)</option>
+        <option value="50" selected>@T("{0} / page", 50)</option>
+        <option value="100">@T("{0} / page", 100)</option>
       </select>
       <button id="pub-prev" onclick="pubPgGo(-1)" style="border:1px solid #cbd5e1;background:#fff;border-radius:4px;padding:.1rem .45rem;cursor:pointer;font-size:.9rem;">&#8249;</button>
       <span id="pub-lbl" style="min-width:40px;text-align:center;"></span>
@@ -145,13 +150,13 @@ else
   </div>
 
   <div class="pub-footer">
-    <span class="me-1">@Model.Items.Count() item@(Model.Items.Count() == 1 ? "" : "s")</span>
+    <span class="me-1">@Tn(Model.Items.Count(), "{0} item", "{0} items")</span>
     &middot;
     <span class="mx-1">
-      <span class="type-dot type-reusable d-inline-block" style="width:7px;height:7px;border-radius:50%;vertical-align:middle"></span> Reusable
+      <span class="type-dot type-reusable d-inline-block" style="width:7px;height:7px;border-radius:50%;vertical-align:middle"></span> @T("Reusable")
     </span>
     <span class="mx-1">
-      <span class="type-dot type-consumable d-inline-block" style="width:7px;height:7px;border-radius:50%;vertical-align:middle"></span> Consumable
+      <span class="type-dot type-consumable d-inline-block" style="width:7px;height:7px;border-radius:50%;vertical-align:middle"></span> @T("Consumable")
     </span>
   </div>
 }
@@ -161,6 +166,8 @@ else
 <script>window.APP_TZ = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(AppTimeZone.Id));</script>
 <script src="~/js/site.js" asp-append-version="true"></script>
 <script>
+// Embedded in another site, the browser does not keep the language cookie, so the link would do nothing.
+if (window.self !== window.top) document.querySelectorAll('a[hreflang]').forEach(function (a) { a.remove(); });
 (function(){
   var _rows = Array.from(document.querySelectorAll('.item-row'));
   var _page = 1, _size = 50;
@@ -180,7 +187,7 @@ else
       var any = Array.from(card.querySelectorAll('.item-row')).some(function(r){ return r.style.display !== 'none'; });
       card.style.display = any ? '' : 'none';
     });
-    document.getElementById('pub-range').textContent = 'Showing ' + (s+1) + '–' + e + ' of ' + total;
+    document.getElementById('pub-range').textContent = t('Showing {0}–{1} of {2}', s + 1, e, total);
     document.getElementById('pub-lbl').textContent = pages > 1 ? (_page + ' / ' + pages) : '';
     document.getElementById('pub-prev').disabled = _page <= 1;
     document.getElementById('pub-next').disabled = _page >= pages;

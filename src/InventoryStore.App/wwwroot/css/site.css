@@ -137,6 +137,11 @@ html, body {
 }
 #topnav-toggle:hover { color: #fff; }
 
+/* Longer words, as in German, do not fit next to the icons on a tablet */
+@media (max-width: 899px) {
+    .topnav-link i   { display: none; }
+}
+
 @media (max-width: 767px) {
     #topnav-links    { display: none !important; }
     .topnav-username { display: none; }
@@ -164,6 +169,7 @@ html, body {
     font-size: 0.9rem;
     margin-bottom: 2px;
 }
+#mobile-nav a .bi     { margin-right: 0 !important; }
 #mobile-nav a:hover  { color: #fff; background: var(--topnav-hover-bg); text-decoration: none; }
 #mobile-nav a.active { color: #fff; background: var(--topnav-active-bg); }
 
@@ -222,6 +228,8 @@ html, body {
 
 @media (max-width: 767px) {
     .page-layout { flex-direction: column; gap: 0; }
+    /* Keeps wide tables scrolling in their own box instead of widening the page */
+    .page-content { width: 100%; }
     .page-sidenav {
         width: 100%;
         position: static;

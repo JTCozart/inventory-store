@@ -10,11 +10,17 @@ public class FakeInventoryRepository : IInventoryRepository
     public Task<InventoryItem?> GetByIdAsync(int id) => Task.FromResult(Items.FirstOrDefault(i => i.Id == id));
     public Task UpdateAsync(InventoryItem item) => Task.CompletedTask;
 
+    public Task<InventoryItem> CreateAsync(InventoryItem item)
+    {
+        item.Id = Items.Count + 1;
+        Items.Add(item);
+        return Task.FromResult(item);
+    }
+
     public Task<IEnumerable<InventoryItem>> GetAllAsync() => Task.FromResult<IEnumerable<InventoryItem>>(Items);
     public Task<IEnumerable<InventoryItem>> SearchAsync(string query) => throw new NotSupportedException();
     public Task<IEnumerable<InventoryItem>> GetLowStockAsync() => throw new NotSupportedException();
     public Task<IEnumerable<InventoryItem>> GetPublicAsync() => throw new NotSupportedException();
-    public Task<InventoryItem> CreateAsync(InventoryItem item) => throw new NotSupportedException();
     public Task DeleteAsync(int id) => throw new NotSupportedException();
     public Task<int> CountAsync() => throw new NotSupportedException();
     public Task<int> TotalQuantityAsync() => throw new NotSupportedException();

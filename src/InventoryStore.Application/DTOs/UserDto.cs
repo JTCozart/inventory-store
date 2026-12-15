@@ -19,17 +19,14 @@ public record UserDto(
 {
     // The locked system account is shown as "SYSTEM USER" regardless of its real name, and as
     // "SYSTEM" where the login name would appear.
-    public const string SystemDisplayName = "SYSTEM USER";
-    public const string SystemUsername = "SYSTEM";
-
     public string DisplayName => IsSystemLocked
-        ? SystemDisplayName
+        ? T("SYSTEM USER")
         : !string.IsNullOrWhiteSpace(FirstName) || !string.IsNullOrWhiteSpace(LastName)
             ? $"{FirstName} {LastName}".Trim()
             : Username;
 
     // Login name to show in the UI (real name hidden for the locked system account).
-    public string DisplayUsername => IsSystemLocked ? SystemUsername : Username;
+    public string DisplayUsername => IsSystemLocked ? T("SYSTEM") : Username;
 
     // Email to show in the UI (hidden for the locked system account).
     public string? DisplayEmail => IsSystemLocked ? null : Email;

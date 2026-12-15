@@ -1,6 +1,7 @@
 using System.Text;
 using InventoryStore.Application.DTOs;
 using InventoryStore.Application.Interfaces.Services;
+using InventoryStore.Application.Localization;
 using InventoryStore.Domain.Entities;
 using InventoryStore.Domain.Enums;
 using InventoryStore.Domain.Interfaces.Repositories;
@@ -95,8 +96,9 @@ public class InventoryService : IInventoryService
             ?? throw new KeyNotFoundException($"Inventory item {id} not found.");
 
         if (item is ReusableItem reusable && dto.Quantity < reusable.CheckedOutCount)
-            throw new InvalidOperationException(
-                $"Cannot set Quantity to {dto.Quantity}: {reusable.CheckedOutCount} unit(s) are currently checked out.");
+            throw new InvalidOperationException(Tn(reusable.CheckedOutCount,
+                "Cannot set Quantity to {1}: {0} unit is currently checked out.",
+                "Cannot set Quantity to {1}: {0} units are currently checked out.", dto.Quantity));
 
         // A kit holds no stock of its own; only its AllowPartial flag is editable here.
         if (item is KitItem kit)
@@ -225,7 +227,7 @@ public class InventoryService : IInventoryService
             .OrderBy(c => c.ComponentItem?.Name)
             .Select(c => new KitComponentDto(
                 c.ComponentItemId,
-                c.ComponentItem?.Name ?? "Unknown",
+                c.ComponentItem?.Name ?? T("Unknown"),
                 c.ComponentItem?.SKU,
                 ComponentItemType(c.ComponentItem),
                 c.Quantity,
@@ -269,7 +271,7 @@ public class InventoryService : IInventoryService
     public async Task SetItemLocationAsync(int itemId, string? location, int userId, string username)
     {
         var item = await _inventoryRepository.GetByIdAsync(itemId)
-            ?? throw new KeyNotFoundException($"Item {itemId} not found.");
+            ?? throw new KeyNotFoundException(T("Item {0} not found.", itemId));
 
         var oldLocation = item.Location;
         item.Location  = string.IsNullOrWhiteSpace(location) ? null : location.Trim();
@@ -287,7 +289,7 @@ public class InventoryService : IInventoryService
     public async Task SetItemCategoryAsync(int itemId, int? categoryId, int userId, string username)
     {
         var item = await _inventoryRepository.GetByIdAsync(itemId)
-            ?? throw new KeyNotFoundException($"Item {itemId} not found.");
+            ?? throw new KeyNotFoundException(T("Item {0} not found.", itemId));
 
         var oldName = item.Category?.Name ?? "none";
         item.CategoryId = categoryId;
@@ -309,7 +311,7 @@ public class InventoryService : IInventoryService
     public async Task SetItemTagAsync(int itemId, int tagId, bool assigned, int userId, string username)
     {
         var item = await _inventoryRepository.GetByIdAsync(itemId)
-            ?? throw new KeyNotFoundException($"Item {itemId} not found.");
+            ?? throw new KeyNotFoundException(T("Item {0} not found.", itemId));
 
         var ids = item.Tags.Select(t => t.Id).ToHashSet();
         if (assigned) ids.Add(tagId);
@@ -390,7 +392,7 @@ public class InventoryService : IInventoryService
             var cols = ParseCsvLine(line);
             if (cols.Length < 2)
             {
-                errors.Add($"Row {lineNum}: too few columns.");
+                errors.Add(T("Row {0}: too few columns.", lineNum));
                 failed++;
                 continue;
             }
@@ -411,13 +413,9 @@ public class InventoryService : IInventoryService
                 ? new List<string>()
                 : tagsStr.Split(new[] { ';', ',' }, StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).ToList();
 
-            DateOnly? expiryDate = null;
-            if (!string.IsNullOrWhiteSpace(expiryStr) && DateOnly.TryParse(expiryStr, out var parsedExpiry))
-                expiryDate = parsedExpiry;
-
             if (string.IsNullOrWhiteSpace(name))
             {
-                errors.Add($"Row {lineNum}: Name is required.");
+                errors.Add(T("Row {0}: Name is required.", lineNum));
                 failed++;
                 continue;
             }
@@ -429,25 +427,33 @@ public class InventoryService : IInventoryService
                 itemType = ItemType.Consumable;
             else if (string.Equals(typeStr, "Kit", StringComparison.OrdinalIgnoreCase))
             {
-                errors.Add($"Row {lineNum}: Kits can't be imported from CSV; build them in the app.");
+                errors.Add(T("Row {0}: Kits can't be imported from CSV; build them in the app.", lineNum));
                 failed++;
                 continue;
             }
             else
             {
-                errors.Add($"Row {lineNum}: Type must be 'Reusable' or 'Consumable' (got '{typeStr}').");
+                errors.Add(T("Row {0}: Type must be 'Reusable' or 'Consumable' (got '{1}').", lineNum, typeStr));
                 failed++;
                 continue;
             }
 
             if (!int.TryParse(qtyStr, out var qty) || qty < 0)
             {
-                errors.Add($"Row {lineNum}: Quantity must be a non-negative integer.");
+                errors.Add(T("Row {0}: Quantity must be a non-negative integer.", lineNum));
                 failed++;
                 continue;
             }
 
             int.TryParse(minStr, out var minQty);
+
+            var expiryDate = DateInput.Parse(expiryStr);
+            if (!string.IsNullOrWhiteSpace(expiryStr) && expiryDate is null)
+            {
+                errors.Add(T("Row {0}: ExpiryDate must look like 2026-12-31 (got '{1}').", lineNum, expiryStr));
+                failed++;
+                continue;
+            }
 
             // Resolve category by name, creating it if needed
             int? categoryId = null;
@@ -476,7 +482,7 @@ public class InventoryService : IInventoryService
             }
             catch (Exception ex)
             {
-                errors.Add($"Row {lineNum}: {ex.Message}");
+                errors.Add(T("Row {0}: {1}", lineNum, ex.Message));
                 failed++;
             }
         }
@@ -490,7 +496,7 @@ public class InventoryService : IInventoryService
             ?? throw new KeyNotFoundException($"Inventory item {id} not found.");
 
         if (item is KitItem)
-            throw new InvalidOperationException("Kits cannot be converted to another item type.");
+            throw new InvalidOperationException(T("Kits cannot be converted to another item type."));
 
         string oldType, newType;
         int newTypeValue;
@@ -498,11 +504,13 @@ public class InventoryService : IInventoryService
         if (item is ReusableItem reusable)
         {
             if (reusable.CheckedOutCount > 0)
-                throw new InvalidOperationException(
-                    $"Cannot convert: {reusable.CheckedOutCount} unit(s) are currently checked out.");
+                throw new InvalidOperationException(Tn(reusable.CheckedOutCount,
+                    "Cannot convert: {0} unit is currently checked out.",
+                    "Cannot convert: {0} units are currently checked out."));
             if (reusable.LostCount > 0)
-                throw new InvalidOperationException(
-                    $"Cannot convert: {reusable.LostCount} unit(s) are marked as lost.");
+                throw new InvalidOperationException(Tn(reusable.LostCount,
+                    "Cannot convert: {0} unit is marked as lost.",
+                    "Cannot convert: {0} units are marked as lost."));
             oldType = "Reusable";
             newType = "Consumable";
             newTypeValue = (int)ItemType.Consumable;

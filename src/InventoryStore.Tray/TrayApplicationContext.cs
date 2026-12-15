@@ -29,10 +29,10 @@ public class TrayApplicationContext : ApplicationContext
     {
         _http = new HttpClient { Timeout = TimeSpan.FromSeconds(4) };
 
-        _openItem    = new ToolStripMenuItem("Open Inventory Store",    null, (_, _) => OpenBrowser());
-        _networkItem = new ToolStripMenuItem($"Local: {BaseUrl}")         { Enabled = false };
-        _tunnelItem  = new ToolStripMenuItem("Tunnel: checking…")         { Enabled = false };
-        _resetItem   = new ToolStripMenuItem("Reset Admin Password",      null, (_, _) => ResetAdminPassword());
+        _openItem    = new ToolStripMenuItem(T("Open Inventory Store"), null, (_, _) => OpenBrowser());
+        _networkItem = new ToolStripMenuItem(T("Local: {0}", BaseUrl)) { Enabled = false };
+        _tunnelItem  = new ToolStripMenuItem(T("Tunnel: checking…")) { Enabled = false };
+        _resetItem   = new ToolStripMenuItem(T("Reset Admin Password"), null, (_, _) => ResetAdminPassword());
 
         var menu = new ContextMenuStrip();
         menu.Items.Add(_openItem);
@@ -42,12 +42,12 @@ public class TrayApplicationContext : ApplicationContext
         menu.Items.Add(new ToolStripSeparator());
         menu.Items.Add(_resetItem);
         menu.Items.Add(new ToolStripSeparator());
-        menu.Items.Add("Exit", null, (_, _) => ExitApp());
+        menu.Items.Add(T("Exit"), null, (_, _) => ExitApp());
 
         _tray = new NotifyIcon
         {
             Icon             = BuildIcon(running: false),
-            Text             = "Inventory Store - connecting…",
+            Text             = T("Inventory Store - connecting…"),
             Visible          = true,
             ContextMenuStrip = menu,
         };
@@ -86,7 +86,7 @@ public class TrayApplicationContext : ApplicationContext
         _tray.Icon = BuildIcon(running: true);
 
         var netLabel = networkUrl ?? BaseUrl;
-        _networkItem.Text = $"Local: {netLabel}";
+        _networkItem.Text = T("Local: {0}", netLabel);
 
         if (tunnelState == "Running" && !string.IsNullOrEmpty(tunnelUrl))
         {
@@ -95,21 +95,21 @@ public class TrayApplicationContext : ApplicationContext
             _tunnelItem.Enabled = true;
             _tunnelItem.Click  -= CopyTunnelUrl;
             _tunnelItem.Click  += CopyTunnelUrl;
-            _tray.Text = "Inventory Store - tunnel active";
+            _tray.Text = T("Inventory Store - tunnel active");
         }
         else
         {
             _tunnelUrl = string.Empty;
             _tunnelItem.Text    = tunnelState switch
             {
-                "Starting"    => "Tunnel: starting…",
-                "Downloading" => "Tunnel: downloading…",
-                "Error"       => "Tunnel: error",
-                _             => "Tunnel: not running",
+                "Starting"    => T("Tunnel: starting…"),
+                "Downloading" => T("Tunnel: downloading…"),
+                "Error"       => T("Tunnel: error"),
+                _             => T("Tunnel: not running"),
             };
             _tunnelItem.Enabled = false;
             _tunnelItem.Click  -= CopyTunnelUrl;
-            _tray.Text = "Inventory Store - running";
+            _tray.Text = T("Inventory Store - running");
         }
 
         _resetItem.Enabled = true;
@@ -120,9 +120,9 @@ public class TrayApplicationContext : ApplicationContext
     {
         _serviceUp = false;
         _tray.Icon          = BuildIcon(running: false);
-        _tray.Text          = "Inventory Store - service not running";
-        _networkItem.Text   = "Service not running";
-        _tunnelItem.Text    = "Tunnel: unavailable";
+        _tray.Text          = T("Inventory Store - service not running");
+        _networkItem.Text   = T("Service not running");
+        _tunnelItem.Text    = T("Tunnel: unavailable");
         _tunnelItem.Enabled = false;
         _resetItem.Enabled  = false;
         _openItem.Enabled   = false;
@@ -142,7 +142,7 @@ public class TrayApplicationContext : ApplicationContext
         }
         catch (Exception ex)
         {
-            MessageBox.Show($"Could not open browser:\n{ex.Message}",
+            MessageBox.Show(T("Could not open browser:") + "\n" + ex.Message,
                 "Inventory Store", MessageBoxButtons.OK, MessageBoxIcon.Warning);
         }
     }
@@ -162,19 +162,19 @@ public class TrayApplicationContext : ApplicationContext
             {
                 var body     = await resp.Content.ReadFromJsonAsync<JsonElement>();
                 var username = body.TryGetProperty("username", out var u) ? u.GetString() : "admin";
-                MessageBox.Show($"Password for '{username}' has been reset successfully.",
+                MessageBox.Show(T("Password for '{0}' has been reset successfully.", username),
                     "Inventory Store", MessageBoxButtons.OK, MessageBoxIcon.Information);
             }
             else
             {
                 var body = await resp.Content.ReadAsStringAsync();
-                MessageBox.Show($"Reset failed: {body}",
+                MessageBox.Show(T("Reset failed: {0}", body),
                     "Inventory Store", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
         catch (Exception ex)
         {
-            MessageBox.Show($"Could not reach service:\n{ex.Message}",
+            MessageBox.Show(T("Could not reach service:") + "\n" + ex.Message,
                 "Inventory Store", MessageBoxButtons.OK, MessageBoxIcon.Error);
         }
     }
@@ -183,7 +183,7 @@ public class TrayApplicationContext : ApplicationContext
     {
         _timer.Stop();
         _tray.Visible = false;
-        Application.Exit();
+        System.Windows.Forms.Application.Exit();
     }
 
     protected override void Dispose(bool disposing)

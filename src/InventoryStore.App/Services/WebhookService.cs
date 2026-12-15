@@ -96,7 +96,7 @@ public class WebhookService : IWebhookService
     public async Task<(bool ok, int status, string? error)> SendTestAsync(int endpointId)
     {
         var ep = await _repo.GetByIdAsync(endpointId);
-        if (ep is null) return (false, 0, "Endpoint not found.");
+        if (ep is null) return (false, 0, T("Endpoint not found."));
 
         var body = JsonSerializer.Serialize(new
         {

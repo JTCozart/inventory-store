@@ -55,7 +55,7 @@ public class ForgotPasswordModel : PageModel
 
     public class InputModel
     {
-        [Required]
+        [Required(ErrorMessage = "This field is required.")]
         public string UsernameOrEmail { get; set; } = string.Empty;
     }
 }

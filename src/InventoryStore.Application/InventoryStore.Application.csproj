@@ -4,6 +4,11 @@
     <ProjectReference Include="..\InventoryStore.Domain\InventoryStore.Domain.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Using Include="InventoryStore.Application.Localization.Texts" Static="true" />
+    <EmbeddedResource Include="Localization\*.json" LogicalName="InventoryStore.Application.Localization.%(Filename)%(Extension)" WithCulture="false" />
+  </ItemGroup>
+
   <PropertyGroup>
     <TargetFramework>net9.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>

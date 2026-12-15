@@ -58,6 +58,17 @@ public class ClientImportServiceTests
         Assert.Equal(2, result.Skipped);
     }
 
+    [Theory]
+    [InlineData("1990-04-02")]
+    [InlineData("4/2/1990")]
+    [InlineData("2.4.1990")]
+    public async Task DatesAreReadInTheUsualForms(string date)
+    {
+        await Import($"Name,DateOfBirth\nSam Reed,{date}\n");
+
+        Assert.Equal(new DateOnly(1990, 4, 2), Assert.Single(_clients.Clients).DateOfBirth);
+    }
+
     [Fact]
     public async Task ABadRowIsReportedByNumber_AndTheRestStillImport()
     {

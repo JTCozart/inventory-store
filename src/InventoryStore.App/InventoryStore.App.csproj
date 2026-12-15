@@ -43,6 +43,12 @@
     <PackageReference Include="Swashbuckle.AspNetCore" Version="9.0.6" />
   </ItemGroup>
 
+  <!-- T("…") and its siblings everywhere, see Texts.cs. -->
+  <ItemGroup>
+    <Using Include="InventoryStore.Application.Localization.Texts" Static="true" />
+    <Using Include="InventoryStore.App.Infrastructure.HtmlTexts" Static="true" />
+  </ItemGroup>
+
   <ItemGroup>
     <None Include="log4net.config" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
   </ItemGroup>

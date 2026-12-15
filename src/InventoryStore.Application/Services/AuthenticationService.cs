@@ -45,10 +45,10 @@ public class AuthenticationService : IUserAuthService
             ? (await _userRepository.GetAdminAsync())?.Id
             : null;
 
-    private async Task GuardLockedAccountAsync(int id, string action)
+    private async Task GuardLockedAccountAsync(int id, string message)
     {
         if (await GetLockedAdminIdAsync() == id)
-            throw new InvalidOperationException($"This is a protected system account and cannot be {action}.");
+            throw new InvalidOperationException(message);
     }
 
     public async Task<bool> IsSetupRequiredAsync() => !await _userRepository.AnyAsync();
@@ -138,7 +138,7 @@ public class AuthenticationService : IUserAuthService
         dto = dto with { Username = dto.Username.Trim() };
         var existing = await _userRepository.GetByUsernameAsync(dto.Username);
         if (existing is not null)
-            throw new InvalidOperationException($"Username '{dto.Username}' is already taken.");
+            throw new InvalidOperationException(T("Username '{0}' is already taken.", dto.Username));
 
         var user = new User
         {
@@ -169,9 +169,9 @@ public class AuthenticationService : IUserAuthService
 
     public async Task UpdateUserAsync(int id, UpdateUserDto dto)
     {
-        await GuardLockedAccountAsync(id, "modified");
+        await GuardLockedAccountAsync(id, T("This is a protected system account and cannot be modified."));
         var user = await _userRepository.GetByIdAsync(id)
-            ?? throw new KeyNotFoundException($"User {id} not found.");
+            ?? throw new KeyNotFoundException(T("User {0} not found.", id));
 
         user.FirstName = dto.FirstName?.Trim();
         user.LastName = dto.LastName?.Trim();
@@ -184,7 +184,7 @@ public class AuthenticationService : IUserAuthService
     public async Task ResetUserPasswordAsync(int id, string newPassword)
     {
         var user = await _userRepository.GetByIdAsync(id)
-            ?? throw new KeyNotFoundException($"User {id} not found.");
+            ?? throw new KeyNotFoundException(T("User {0} not found.", id));
 
         user.PasswordHash = _passwordHasher.Hash(newPassword);
         await _userRepository.UpdateAsync(user);
@@ -200,9 +200,11 @@ public class AuthenticationService : IUserAuthService
 
     public async Task SetUserSuspendedAsync(int id, bool suspended)
     {
-        await GuardLockedAccountAsync(id, suspended ? "suspended" : "changed");
+        await GuardLockedAccountAsync(id, suspended
+            ? T("This is a protected system account and cannot be suspended.")
+            : T("This is a protected system account and cannot be changed."));
         var user = await _userRepository.GetByIdAsync(id)
-            ?? throw new KeyNotFoundException($"User {id} not found.");
+            ?? throw new KeyNotFoundException(T("User {0} not found.", id));
 
 
         user.IsActive = !suspended;
@@ -221,9 +223,9 @@ public class AuthenticationService : IUserAuthService
 
     public async Task DeleteUserAsync(int id)
     {
-        await GuardLockedAccountAsync(id, "deleted");
+        await GuardLockedAccountAsync(id, T("This is a protected system account and cannot be deleted."));
         var user = await _userRepository.GetByIdAsync(id)
-            ?? throw new KeyNotFoundException($"User {id} not found.");
+            ?? throw new KeyNotFoundException(T("User {0} not found.", id));
 
 
         await _userRepository.DeleteAsync(id);
@@ -258,17 +260,17 @@ public class AuthenticationService : IUserAuthService
         var link = $"{resetBaseUrl.TrimEnd('/')}/Auth/ResetPassword?token={Uri.EscapeDataString(rawToken)}";
         var html = $"""
             <div style="font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;max-width:520px;margin:auto;color:#111;">
-              <h2 style="font-weight:600;">Reset your password</h2>
-              <p>We received a request to reset the password for your Inventory Store account ({System.Net.WebUtility.HtmlEncode(user.Username)}). This link expires in 30 minutes.</p>
+              <h2 style="font-weight:600;">{T("Reset your password")}</h2>
+              <p>{T("We received a request to reset the password for your Inventory Store account ({0}).", System.Net.WebUtility.HtmlEncode(user.Username))} {T("This link expires in 30 minutes.")}</p>
               <p style="margin:24px 0;"><a href="{System.Net.WebUtility.HtmlEncode(link)}"
-                 style="background:#2563eb;color:#fff;padding:10px 18px;border-radius:6px;text-decoration:none;">Reset password</a></p>
-              <p>If the button doesn't work, paste this link into your browser:</p>
+                 style="background:#2563eb;color:#fff;padding:10px 18px;border-radius:6px;text-decoration:none;">{T("Reset password")}</a></p>
+              <p>{T("If the button doesn't work, paste this link into your browser:")}</p>
               <p style="word-break:break-all;"><a href="{System.Net.WebUtility.HtmlEncode(link)}">{System.Net.WebUtility.HtmlEncode(link)}</a></p>
-              <p style="color:#666;">If you didn't request this, you can safely ignore this email -- your password won't change.</p>
+              <p style="color:#666;">{T("If you didn't request this, you can safely ignore this email -- your password won't change.")}</p>
             </div>
             """;
 
-        var result = await _emailSender.SendAsync(user.Email, "Reset your password", html);
+        var result = await _emailSender.SendAsync(user.Email, T("Reset your password"), html);
         if (result.Succeeded)
         {
             await _activityLogRepository.CreateAsync(new ActivityLog

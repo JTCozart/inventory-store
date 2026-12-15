@@ -1,5 +1,6 @@
 using InventoryStore.Application.DTOs;
 using InventoryStore.Application.Interfaces.Services;
+using InventoryStore.Application.Localization;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
@@ -123,9 +124,9 @@ public class IndexModel : PageModel
                 BarcodeItems = StockReport.AllItems.Where(i => !string.IsNullOrWhiteSpace(i.SKU));
                 break;
             case "activity":
-                if (DateTime.TryParse(Request.Query["from"], out var fromLocal))
+                if (DateInput.Parse(Request.Query["from"])?.ToDateTime(TimeOnly.MinValue) is { } fromLocal)
                     ActivityFrom = fromLocal;
-                if (DateTime.TryParse(Request.Query["to"], out var toLocal))
+                if (DateInput.Parse(Request.Query["to"])?.ToDateTime(TimeOnly.MinValue) is { } toLocal)
                     ActivityTo = toLocal;
                 ActivityLogs = await _reportService.GetActivityReportAsync(
                     ActivityFrom?.ToUniversalTime(),

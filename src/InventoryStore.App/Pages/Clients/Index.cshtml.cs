@@ -43,16 +43,18 @@ public class IndexModel : PageModel
 
         if (csvFile is null || csvFile.Length == 0 || csvFile.Length > MaximumImportBytes)
         {
-            ImportProblems = "Choose a CSV file no larger than 2 MB.";
+            ImportProblems = T("Choose a CSV file no larger than 2 MB.");
             return RedirectToPage();
         }
 
         using var reader = new StreamReader(csvFile.OpenReadStream());
         var result = await _clientImport.ImportAsync(reader);
 
-        ImportSummary = $"{result.Imported} client(s) imported, {result.Skipped} skipped because the name is already on file.";
+        ImportSummary = Tn(result.Imported,
+            "{0} client imported, {1} skipped because the name is already on file.",
+            "{0} clients imported, {1} skipped because the name is already on file.", result.Skipped);
         if (result.Errors.Count > 0)
-            ImportProblems = $"{result.Errors.Count} problem(s). " + string.Join(" ", result.Errors.Take(5));
+            ImportProblems = Tn(result.Errors.Count, "{0} problem.", "{0} problems.") + " " + string.Join(" ", result.Errors.Take(5));
         return RedirectToPage();
     }
 }
