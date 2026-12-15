@@ -7,6 +7,7 @@ public abstract class InventoryItem
     public int Quantity { get; set; }
     public string? Description { get; set; }
     public string? Location { get; set; }
+    public bool LocationRequired { get; set; }
     public string? SKU { get; set; }
     public int MinimumQuantity { get; set; }
     public string? ScanWarning { get; set; }

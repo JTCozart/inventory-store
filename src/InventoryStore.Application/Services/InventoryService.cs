@@ -50,6 +50,20 @@ public class InventoryService : IInventoryService
         return item is null ? null : MapToDto(item);
     }
 
+    // Called before an item is changed: the context tracks it, so a later save would store a refused change.
+    private async Task EnsureLocationAsync(InventoryItem item, string? location, int? categoryId, bool locationRequired)
+    {
+        // Kits hold no stock of their own, so they never need a location.
+        if (item is KitItem || !string.IsNullOrWhiteSpace(location)) return;
+
+        if (locationRequired)
+            throw new InvalidOperationException("Location is required for this item.");
+
+        if (categoryId.HasValue
+            && await _categoryRepository.GetByIdAsync(categoryId.Value) is { LocationRequired: true } category)
+            throw new InvalidOperationException($"Location is required for items in category '{category.Name}'.");
+    }
+
     public async Task<InventoryItemDto> CreateItemAsync(CreateInventoryItemDto dto, int userId, string username)
     {
         InventoryItem item = dto.ItemType switch
@@ -59,10 +73,13 @@ public class InventoryService : IInventoryService
             _                 => new ConsumableItem()
         };
 
+        await EnsureLocationAsync(item, dto.Location, dto.CategoryId, dto.LocationRequired);
+
         item.Name            = dto.Name.Trim();
         item.Quantity        = dto.Quantity;
         item.Description     = string.IsNullOrWhiteSpace(dto.Description) ? null : dto.Description.Trim();
         item.Location        = string.IsNullOrWhiteSpace(dto.Location) ? null : dto.Location.Trim();
+        item.LocationRequired = dto.LocationRequired;
         item.SKU             = string.IsNullOrWhiteSpace(dto.SKU) ? null : dto.SKU.Trim();
         item.MinimumQuantity = dto.MinimumQuantity;
         item.ScanWarning        = string.IsNullOrWhiteSpace(dto.ScanWarning) ? null : dto.ScanWarning.Trim();
@@ -98,6 +115,9 @@ public class InventoryService : IInventoryService
             throw new InvalidOperationException(
                 $"Cannot set Quantity to {dto.Quantity}: {reusable.CheckedOutCount} unit(s) are currently checked out.");
 
+        var locationRequired = dto.LocationRequired ?? item.LocationRequired;
+        await EnsureLocationAsync(item, dto.Location, dto.CategoryId, locationRequired);
+
         // A kit holds no stock of its own; only its AllowPartial flag is editable here.
         if (item is KitItem kit)
             kit.AllowPartial = dto.AllowPartial;
@@ -111,6 +131,7 @@ public class InventoryService : IInventoryService
         item.ScanWarning        = string.IsNullOrWhiteSpace(dto.ScanWarning) ? null : dto.ScanWarning.Trim();
         item.CategoryId         = dto.CategoryId;
         item.ExpiryDate         = dto.ExpiryDate;
+        item.LocationRequired   = locationRequired;
         item.UpdatedAt          = DateTime.UtcNow;
 
         // Only relink product metadata when a fresh lookup was applied; a normal
@@ -211,7 +232,8 @@ public class InventoryService : IInventoryService
             item.IsPublic, item.Category?.Color,
             item.Tags.OrderBy(t => t.Name).Select(t => new TagDto(t.Id, t.Name)).ToList(),
             item.SelectedMetadata?.ImageUrl, item.SelectedMetadata?.Brand, item.SelectedMetadata?.Category, item.SelectedMetadata?.Description,
-            AllowPartial: allowPartial, BuildableQuantity: buildable, Components: components
+            AllowPartial: allowPartial, BuildableQuantity: buildable, Components: components,
+            LocationRequired: item.LocationRequired
         );
     }
 
@@ -248,6 +270,10 @@ public class InventoryService : IInventoryService
         return locations.Select(l => new LocationSummaryDto(l.Location, l.Count));
     }
 
+    public async Task<int> CountItemsWithoutLocationAsync(int categoryId)
+        => (await _inventoryRepository.GetAllAsync()).Count(i =>
+            i is not KitItem && i.CategoryId == categoryId && string.IsNullOrWhiteSpace(i.Location));
+
     public async Task RenameLocationAsync(string from, string to, int userId, string username)
     {
         from = from.Trim();
@@ -271,6 +297,8 @@ public class InventoryService : IInventoryService
         var item = await _inventoryRepository.GetByIdAsync(itemId)
             ?? throw new KeyNotFoundException($"Item {itemId} not found.");
 
+        await EnsureLocationAsync(item, location, item.CategoryId, item.LocationRequired);
+
         var oldLocation = item.Location;
         item.Location  = string.IsNullOrWhiteSpace(location) ? null : location.Trim();
         item.UpdatedAt = DateTime.UtcNow;
@@ -288,6 +316,8 @@ public class InventoryService : IInventoryService
     {
         var item = await _inventoryRepository.GetByIdAsync(itemId)
             ?? throw new KeyNotFoundException($"Item {itemId} not found.");
+
+        await EnsureLocationAsync(item, item.Location, categoryId, item.LocationRequired);
 
         var oldName = item.Category?.Name ?? "none";
         item.CategoryId = categoryId;
@@ -329,6 +359,17 @@ public class InventoryService : IInventoryService
     public async Task ClearLocationAsync(string location, int userId, string username)
     {
         location = location.Trim();
+
+        var needLocation = (await _inventoryRepository.GetAllAsync())
+            .Where(i => i is not KitItem && i.Location == location
+                     && (i.LocationRequired || i.Category?.LocationRequired == true))
+            .Select(i => $"'{i.Name}'")
+            .ToList();
+        if (needLocation.Count > 0)
+            throw new InvalidOperationException(
+                $"Location '{location}' was not removed. These items need one: {string.Join(", ", needLocation.Take(5))}"
+                + (needLocation.Count > 5 ? $" and {needLocation.Count - 5} more." : "."));
+
         await _inventoryRepository.BulkUpdateLocationAsync(location, null);
 
         await _activityLogRepository.CreateAsync(new ActivityLog

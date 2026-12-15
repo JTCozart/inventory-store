@@ -54,6 +54,8 @@ public class DatabaseInitializer
         await AddColumnIfMissingAsync(conn, "InventoryItems", "CategoryId",   "INTEGER NULL");
         await AddColumnIfMissingAsync(conn, "InventoryItems", "ExpiryDate",   "TEXT NULL");
         await AddColumnIfMissingAsync(conn, "InventoryItems", "IsPublic",     "INTEGER NOT NULL DEFAULT 0");
+        await AddColumnIfMissingAsync(conn, "InventoryItems", "LocationRequired", "INTEGER NOT NULL DEFAULT 0");
+        await AddColumnIfMissingAsync(conn, "Categories",     "LocationRequired", "INTEGER NOT NULL DEFAULT 0");
         await EnsureClientsTableAsync(conn);
         await AddColumnIfMissingAsync(conn, "CheckoutRecords", "ClientId",           "INTEGER NULL");
         await AddColumnIfMissingAsync(conn, "Clients",         "Email",              "TEXT NULL");
@@ -230,10 +232,10 @@ public class DatabaseInitializer
     private static readonly HashSet<string> _allowedTables = new(StringComparer.OrdinalIgnoreCase)
         { "Users", "InventoryItems", "CheckoutRecords", "Clients", "ProductMetadata", "SafetyDataSheets",
           "ItemCosts", "StockMovements", "WebhookEndpoints", "KitComponents", "KitCheckouts",
-          "KitConsumableAllocations", "Vendors", "MaintenanceSchedules", "MaintenanceVisits" };
+          "KitConsumableAllocations", "Vendors", "MaintenanceSchedules", "MaintenanceVisits", "Categories" };
 
     private static readonly HashSet<string> _allowedColumns = new(StringComparer.OrdinalIgnoreCase)
-        { "FirstName", "LastName", "ItemType", "CheckedOutCount", "LostCount", "ScanWarning", "CategoryId", "ExpiryDate", "IsPublic", "ClientId", "Email", "IsMetadataMatched", "MetadataSource", "SelectedMetadataId", "Size", "Weight", "AllowPartial", "KitCheckoutId", "OutForMaintenanceCount", "NeedsReconciliation", "ReconciledAt", "JobNumber" };
+        { "FirstName", "LastName", "ItemType", "CheckedOutCount", "LostCount", "ScanWarning", "CategoryId", "ExpiryDate", "IsPublic", "ClientId", "Email", "IsMetadataMatched", "MetadataSource", "SelectedMetadataId", "Size", "Weight", "AllowPartial", "KitCheckoutId", "OutForMaintenanceCount", "NeedsReconciliation", "ReconciledAt", "JobNumber", "LocationRequired" };
 
     private static async Task AddColumnIfMissingAsync(
         SqliteConnection conn, string table, string column, string definition)

@@ -58,10 +58,19 @@ public class EditModel : PageModel
         }
 
         var (userId, username) = User.GetIdentity();
-        await _inventoryService.UpdateItemAsync(ItemId, new UpdateInventoryItemDto(
-            Input.Name, Input.Quantity, Input.Description, Input.Location,
-            Input.SKU, Input.MinimumQuantity, Input.ScanWarning, Input.CategoryId, Input.ExpiryDate
-        ), userId, username);
+        try
+        {
+            await _inventoryService.UpdateItemAsync(ItemId, new UpdateInventoryItemDto(
+                Input.Name, Input.Quantity, Input.Description, Input.Location,
+                Input.SKU, Input.MinimumQuantity, Input.ScanWarning, Input.CategoryId, Input.ExpiryDate
+            ), userId, username);
+        }
+        catch (InvalidOperationException ex)
+        {
+            ModelState.AddModelError(string.Empty, ex.Message);
+            Categories = await _categoryService.GetAllAsync();
+            return Page();
+        }
 
         return RedirectToPage("./Index");
     }

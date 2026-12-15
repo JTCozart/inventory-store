@@ -31,7 +31,8 @@ public record InventoryItemDto(
     // Kit-only fields (ignored for Consumable/Reusable items).
     bool AllowPartial = false,
     int BuildableQuantity = 0,
-    IReadOnlyList<KitComponentDto>? Components = null
+    IReadOnlyList<KitComponentDto>? Components = null,
+    bool LocationRequired = false
 );
 
 public record CreateInventoryItemDto(
@@ -47,7 +48,8 @@ public record CreateInventoryItemDto(
     DateOnly? ExpiryDate,
     int? SelectedMetadataId = null,
     IReadOnlyList<string>? Tags = null,
-    bool AllowPartial = false
+    bool AllowPartial = false,
+    bool LocationRequired = false
 );
 
 public record LocationSummaryDto(string Name, int Count);
@@ -65,5 +67,7 @@ public record UpdateInventoryItemDto(
     DateOnly? ExpiryDate,
     int? SelectedMetadataId = null,
     IReadOnlyList<string>? Tags = null,
-    bool AllowPartial = false
+    bool AllowPartial = false,
+    // Null leaves the setting as it is, so a caller that does not know the field cannot switch it off.
+    bool? LocationRequired = null
 );

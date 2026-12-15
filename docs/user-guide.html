@@ -400,6 +400,9 @@ sudo systemctl restart inventorystore</code></pre>
       <h2><i class="fa-solid fa-location-dot"></i> Locations</h2>
       <p>The <strong>Location</strong> field on an item is free text (e.g. "Shelf A3", "Bin 12", "Office Closet"). When typing a location on the Add Item or Edit Item form, existing locations appear as suggestions - select one to keep naming consistent.</p>
       <p>Manage all locations in one place from <strong>Settings → Locations</strong>. See <a href="#manage-locations">Managing Locations</a> for bulk rename, clear, and item assignment.</p>
+      <h3>Making the location required</h3>
+      <p>Tick <strong>Location required</strong> below the Location field to require one for a single item, or tick <strong>Items need a location</strong> in a category under <strong>Settings → Categories</strong> to require one for all its items. A red star then marks the field. The item cannot be saved or moved into the category without a location, and its location cannot be removed. Kits never need a location.</p>
+      <p>Items that already have no location can still be checked out and returned. You are asked for the location the next time you edit them. The CSV export does not include the <strong>Location required</strong> checkbox.</p>
     </section>
 
     <section id="adding-items">
@@ -412,7 +415,7 @@ sudo systemctl restart inventorystore</code></pre>
         <tr><td>Quantity</td><td>Yes</td><td>Total units you own</td></tr>
         <tr><td>Minimum Quantity</td><td>No</td><td>Triggers Low Stock warning on dashboard when available stock reaches this level</td></tr>
         <tr><td>SKU / Barcode</td><td>No</td><td>Scan with camera or type; used for barcode labels and scan-to-checkout</td></tr>
-        <tr><td>Location</td><td>No</td><td>Shelf, bin, room - appears in reports and search results</td></tr>
+        <tr><td>Location</td><td>No</td><td>Shelf, bin, room - appears in reports and search results. Can be <a href="#locations">made required</a></td></tr>
         <tr><td>Category</td><td>No</td><td>Color-coded group (create categories first in Settings)</td></tr>
         <tr><td>Expiry Date</td><td>No</td><td>Shows Expired / Expiring Soon badges; drives the Expiry report</td></tr>
         <tr><td>Scan Warning</td><td>No</td><td>Message shown in a yellow alert whenever this item is scanned</td></tr>
@@ -849,7 +852,7 @@ sudo systemctl restart inventorystore</code></pre>
         <tr><td>Quantity</td><td>Yes</td><td>Whole number, 0 or higher</td></tr>
         <tr><td>MinimumQuantity</td><td>No</td><td>Defaults to 0</td></tr>
         <tr><td>SKU</td><td>No</td><td>Leave blank to skip</td></tr>
-        <tr><td>Location</td><td>No</td><td>Free text</td></tr>
+        <tr><td>Location</td><td>No</td><td>Free text. A row without one fails if its category needs a location</td></tr>
         <tr><td>Category</td><td>No</td><td>Category name - created automatically if it doesn't exist</td></tr>
         <tr><td>ExpiryDate</td><td>No</td><td>Format: <code>YYYY-MM-DD</code> (e.g. <code>2027-06-01</code>)</td></tr>
         <tr><td>Description</td><td>No</td><td>Free text</td></tr>
@@ -887,10 +890,11 @@ sudo systemctl restart inventorystore</code></pre>
       <ol>
         <li>Click <strong>Add Category</strong></li>
         <li>Enter a name and choose a color from the swatch palette</li>
+        <li>Tick <strong>Items need a location</strong> if its items must not be saved without one</li>
         <li>Click <strong>Create</strong></li>
       </ol>
       <h3>Editing and deleting</h3>
-      <p>Click the pencil icon on a category row to change its name or color. Click the trash icon to delete it - items in that category become uncategorized but are not deleted.</p>
+      <p>Click the pencil icon on a category row to change its name, its color or the <strong>Items need a location</strong> box. After you tick that box, the app tells you how many items in the category have no location yet. Click the trash icon to delete it - items in that category become uncategorized but are not deleted.</p>
       <h3>Assigning items to a category</h3>
       <p>Click the list icon on any category row to open the item panel. It shows all items currently in that category with a <strong>Remove</strong> button on each, and a dropdown to add other items to the category. Changes take effect immediately.</p>
     </section>
@@ -905,7 +909,7 @@ sudo systemctl restart inventorystore</code></pre>
       <h3>Renaming a location</h3>
       <p>Click the pencil icon on a location row, enter the new name, and click <strong>Rename</strong>. Every item at that location is updated at once.</p>
       <h3>Clearing a location</h3>
-      <p>Click the X icon to remove the location value from all items that use it. The items remain in inventory with no location set.</p>
+      <p>Click the X icon to remove the location value from all items that use it. The items remain in inventory with no location set. If one of them <a href="#locations">needs a location</a>, nothing is cleared and the message names the items.</p>
     </section>
 
     <section id="users">

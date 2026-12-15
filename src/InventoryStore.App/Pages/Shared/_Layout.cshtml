@@ -438,14 +438,18 @@ else
                       <input type="number" id="edit-min-quantity" class="form-control" min="0" />
                     </div>
                     <div class="col-md-6">
-                      <label class="form-label">Location</label>
+                      <label class="form-label" for="edit-location">Location <span id="edit-location-star" class="text-danger d-none">*</span></label>
                       <input type="text" id="edit-location" class="form-control" list="edit-location-list" autocomplete="off" />
                       <datalist id="edit-location-list"></datalist>
+                      <div class="form-check mt-1" id="edit-location-required-wrap">
+                        <input class="form-check-input" type="checkbox" id="edit-location-required" onchange="updateLocationRequired('edit')" />
+                        <label class="form-check-label" for="edit-location-required">Location required</label>
+                      </div>
                     </div>
                     <div class="col-md-6">
                       <label class="form-label">Category</label>
                       <div class="d-flex gap-2">
-                        <select id="edit-category" class="form-select"></select>
+                        <select id="edit-category" class="form-select" onchange="updateLocationRequired('edit')"></select>
                         <button type="button" class="btn btn-outline-secondary" id="edit-new-cat-btn" title="Create new category">
                           <i class="bi bi-plus-lg"></i>
                         </button>

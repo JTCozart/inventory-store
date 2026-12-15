@@ -35,7 +35,8 @@ public class CategoryService : ICategoryService
         var created = await _repo.CreateAsync(new Category
         {
             Name  = dto.Name.Trim(),
-            Color = string.IsNullOrWhiteSpace(dto.Color) ? null : dto.Color.Trim()
+            Color = string.IsNullOrWhiteSpace(dto.Color) ? null : dto.Color.Trim(),
+            LocationRequired = dto.LocationRequired
         });
         return ToDto(created);
     }
@@ -54,11 +55,12 @@ public class CategoryService : ICategoryService
 
         category.Name  = dto.Name.Trim();
         category.Color = string.IsNullOrWhiteSpace(dto.Color) ? null : dto.Color.Trim();
+        category.LocationRequired = dto.LocationRequired ?? category.LocationRequired;
         await _repo.UpdateAsync(category);
     }
 
     public async Task DeleteAsync(int id)
         => await _repo.DeleteAsync(id);
 
-    private static CategoryDto ToDto(Category c) => new(c.Id, c.Name, c.Color);
+    private static CategoryDto ToDto(Category c) => new(c.Id, c.Name, c.Color, c.LocationRequired);
 }
