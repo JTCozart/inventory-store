@@ -8,7 +8,8 @@ public record ModuleDescriptor(
     string Description,    // one-line blurb shown on the Modules screen
     string Icon,           // bootstrap-icon class, e.g. "bi-eyedropper"
     bool HasConfigure,     // whether a Settings > Modules > [module] > Configure screen exists
-    string RequiredRole = "Admin")
+    string RequiredRole = "Admin",
+    bool EnabledByDefault = false)
 {
     // The AppSetting key that stores whether this module is enabled.
     public string SettingKey => $"module.{Key}.enabled";

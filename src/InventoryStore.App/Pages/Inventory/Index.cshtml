@@ -11,9 +11,12 @@
     @if (canWrite)
     {
         <div class="d-flex gap-2">
-            <button type="button" class="btn btn-outline-secondary" onclick="openMetadataExplorer()">
-                <i class="bi bi-database me-1"></i> Metadata
-            </button>
+            @if (Model.LookupEnabled)
+            {
+                <button type="button" class="btn btn-outline-secondary" onclick="openMetadataExplorer()">
+                    <i class="bi bi-database me-1"></i> Metadata
+                </button>
+            }
             <button type="button" class="btn btn-outline-secondary" data-bs-toggle="modal" data-bs-target="#importModal">
                 <i class="bi bi-upload me-1"></i> Import
             </button>
@@ -353,10 +356,13 @@ else
                             </div>
                             <input type="file" id="add-sku-capture-input" accept="image/*" capture="environment" class="d-none" />
                             <div class="mt-1 d-flex align-items-center gap-2">
-                                <button type="button" class="btn btn-sm btn-outline-primary"
-                                        onclick="openUpcLookup('add-sku','add-name','add-is-matched','add-metadata-source','add-match-badge')">
-                                    <i class="bi bi-search me-1"></i>Lookup Product
-                                </button>
+                                @if (Model.LookupEnabled)
+                                {
+                                    <button type="button" class="btn btn-sm btn-outline-primary"
+                                            onclick="openUpcLookup('add-sku','add-name','add-is-matched','add-metadata-source','add-match-badge')">
+                                        <i class="bi bi-search me-1"></i>Lookup Product
+                                    </button>
+                                }
                                 <span id="add-match-badge" class="badge d-none"></span>
                             </div>
                             <input type="hidden" id="add-is-matched" value="false" />

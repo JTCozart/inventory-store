@@ -1,6 +1,7 @@
 @page
 @model InventoryStore.App.Pages.Inventory.EditModel
 @using InventoryStore.Domain.Enums
+@inject InventoryStore.App.Modules.IModuleRegistry Modules
 @{
     ViewData["Title"] = "Edit Item";
     ViewData["ActivePage"] = "Inventory";
@@ -53,11 +54,14 @@
                         <button type="button" class="btn btn-outline-secondary" id="sku-scan-btn" title="Scan barcode">
                             <i class="bi bi-upc-scan"></i>
                         </button>
-                        <button type="button" class="btn btn-outline-secondary"
-                                onclick="openUpcLookup('sku-input','Input_Name')"
-                                title="Lookup product metadata">
-                            <i class="bi bi-search"></i>
-                        </button>
+                        @if (await Modules.IsEnabledAsync("lookup"))
+                        {
+                            <button type="button" class="btn btn-outline-secondary"
+                                    onclick="openUpcLookup('sku-input','Input_Name')"
+                                    title="Lookup product metadata">
+                                <i class="bi bi-search"></i>
+                            </button>
+                        }
                     </div>
                     <div id="sku-scanner-area" class="mt-2 d-none">
                         <div id="sku-scanner-viewport" class="scanner-viewport">

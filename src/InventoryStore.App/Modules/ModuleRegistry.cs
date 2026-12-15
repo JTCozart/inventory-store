@@ -1,4 +1,5 @@
 using InventoryStore.Application.Interfaces.Services;
+using InventoryStore.Application.Services;
 
 namespace InventoryStore.App.Modules;
 
@@ -40,6 +41,9 @@ public class ModuleRegistry : IModuleRegistry
         new ModuleDescriptor("email", "Email Delivery",
             "Send password-reset links by email using your own Mailjet account.",
             "bi-envelope", HasConfigure: true),
+        new ModuleDescriptor("lookup", "Online Product Lookup",
+            "Look up barcodes in public product databases and show product pictures from them.",
+            "bi-search", HasConfigure: false, EnabledByDefault: true),
     };
 
     public ModuleRegistry(ISettingsService settings) => _settings = settings;
@@ -53,20 +57,20 @@ public class ModuleRegistry : IModuleRegistry
     {
         var desc = Find(key);
         if (desc is null) return false;
-        return await _settings.GetAsync(desc.SettingKey) == "true";
+        return ModuleSwitch.IsOn(await _settings.GetAsync(desc.SettingKey), desc.EnabledByDefault);
     }
 
     public async Task SetEnabledAsync(string key, bool enabled)
     {
         var desc = Find(key) ?? throw new ArgumentException($"Unknown module '{key}'.", nameof(key));
-        await _settings.SetAsync(desc.SettingKey, enabled ? "true" : null);
+        await _settings.SetAsync(desc.SettingKey, ModuleSwitch.ToStored(enabled, desc.EnabledByDefault));
     }
 
     public async Task<IReadOnlyDictionary<string, bool>> GetEnabledMapAsync()
     {
         var map = new Dictionary<string, bool>(StringComparer.OrdinalIgnoreCase);
         foreach (var m in _modules)
-            map[m.Key] = await _settings.GetAsync(m.SettingKey) == "true";
+            map[m.Key] = ModuleSwitch.IsOn(await _settings.GetAsync(m.SettingKey), m.EnabledByDefault);
         return map;
     }
 }

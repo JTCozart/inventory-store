@@ -184,7 +184,7 @@ If locked out, right-click the tray icon and choose **Reset Admin Password**.
 
 ## 15. Turn on optional modules
 
-Inventory Store has optional add-ons under **Settings → Modules** (Admin only). Each one is off by default and stays out of the way until you switch it on, then click **Configure** to manage it:
+Inventory Store has optional add-ons under **Settings → Modules** (Admin only). Each one is off by default and stays out of the way until you switch it on, then click **Configure** to manage it (only **Online Product Lookup** starts switched on):
 
 - **Safety Data Sheets** - keep chemical hazard info (signal word, GHS pictograms, CAS number) on items, looked up free from PubChem
 - **Cost & Valuation** - record a unit cost per item and see total inventory value, by category, with depreciation (also a Valuation report)

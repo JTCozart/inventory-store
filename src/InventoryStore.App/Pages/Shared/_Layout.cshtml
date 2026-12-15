@@ -161,6 +161,7 @@ else
     var _canWrite = User.IsInRole("Admin") || User.IsInRole("Manager");
     var _moduleMap = await Modules.GetEnabledMapAsync();
     var _jobsOn = _moduleMap["jobs"];
+    var _lookupOn = _moduleMap["lookup"];
     var _modulesJson = System.Text.Json.JsonSerializer.Serialize(_moduleMap);
     var _costCurrency = (await Settings.GetAsync("module.cost.currency")) ?? "$";
     // One-time, app-wide usage check-in: only the first admin who hasn't resolved it sees this.
@@ -495,9 +496,12 @@ else
                       <label class="form-label">SKU / Barcode</label>
                       <div class="input-group">
                         <input type="text" id="edit-sku" class="form-control" />
-                        <button type="button" class="btn btn-outline-secondary" onclick="openUpcLookup('edit-sku','edit-name',null,null,'edit-match-badge','edit-metadata-id')" title="Look up product by barcode">
-                          <i class="bi bi-search"></i>
-                        </button>
+                        @if (_lookupOn)
+                        {
+                          <button type="button" class="btn btn-outline-secondary" onclick="openUpcLookup('edit-sku','edit-name',null,null,'edit-match-badge','edit-metadata-id')" title="Look up product by barcode">
+                            <i class="bi bi-search"></i>
+                          </button>
+                        }
                       </div>
                       <input type="hidden" id="edit-metadata-id" value="" />
                       <span id="edit-match-badge" class="badge bg-success mt-1 d-none"><i class="bi bi-check-lg me-1"></i>Product matched</span>
@@ -931,7 +935,10 @@ else
                                 <div class="mb-2">
                                     <div class="d-flex gap-1">
                                         <input id="qa-sku" type="text" class="form-control form-control-sm" placeholder="SKU (optional)" />
-                                        <button type="button" class="btn btn-sm btn-outline-secondary" onclick="lookupQaBarcode()" title="Lookup barcode"><i class="bi bi-search"></i></button>
+                                        @if (_lookupOn)
+                                        {
+                                            <button type="button" class="btn btn-sm btn-outline-secondary" onclick="lookupQaBarcode()" title="Lookup barcode"><i class="bi bi-search"></i></button>
+                                        }
                                     </div>
                                 </div>
                                 <input type="hidden" id="qa-metadata-source" />

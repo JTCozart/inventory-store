@@ -119,7 +119,7 @@ https://unece.org/transport/dangerous-goods/ghs-pictograms
 
 ## External Data Services
 
-Inventory Store can query the following free public data services at runtime when you use the related features. These services are not bundled with the installer, and a request is only made when you perform a lookup.
+Inventory Store can query the following free public data services at runtime when you use the related features. These services are not bundled with the installer, and a request is only made when you perform a lookup. Product pictures are loaded by the browser from the servers these services link to. An admin can switch off the three barcode services and their pictures under Settings > Modules > Online Product Lookup.
 
 - **PubChem** (U.S. National Institutes of Health / National Library of Medicine) - chemical safety data for the optional Safety Data Sheets module.  
   https://pubchem.ncbi.nlm.nih.gov/

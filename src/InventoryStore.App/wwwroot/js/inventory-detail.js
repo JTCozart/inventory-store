@@ -133,7 +133,7 @@ function populateView(s) {
     const imageCol  = document.getElementById('modal-image-col');
     const infoCol   = document.getElementById('modal-info-col');
     const itemImage = document.getElementById('modal-item-image');
-    if (s.metadataImageUrl) {
+    if (window.modules && window.modules.lookup && s.metadataImageUrl) {
         itemImage.src = s.metadataImageUrl;
         imageCol.classList.remove('d-none');
         infoCol.classList.add('col-md-8');
