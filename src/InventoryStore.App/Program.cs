@@ -9,6 +9,7 @@ using InventoryStore.Infrastructure.Data;
 using InventoryStore.Infrastructure.Extensions;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authorization;
+using InventoryStore.App.Infrastructure;
 using InventoryStore.App.Middleware;
 using InventoryStore.Domain.Entities;
 using Microsoft.EntityFrameworkCore;
@@ -546,6 +547,9 @@ internal class Program
             options.Cookie.SameSite = SameSiteMode.Lax;
             options.Cookie.SecurePolicy = CookieSecurePolicy.None;
         });
+
+        // The keys of the sign-in cookies live in the data folder, so sign-ins survive restarts and updates.
+        services.AddSignInKeys(InventoryStore.App.Utilities.AppPaths.DataDir);
 
         services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
             .AddCookie(options =>
