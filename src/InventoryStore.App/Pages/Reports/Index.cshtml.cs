@@ -127,9 +127,7 @@ public class IndexModel : PageModel
                     ActivityFrom = fromLocal;
                 if (DateTime.TryParse(Request.Query["to"], out var toLocal))
                     ActivityTo = toLocal;
-                ActivityLogs = await _reportService.GetActivityReportAsync(
-                    ActivityFrom?.ToUniversalTime(),
-                    ActivityTo?.ToUniversalTime());
+                ActivityLogs = await _reportService.GetActivityReportAsync(ActivityFrom, ActivityTo);
                 break;
             default:
                 StockReport = await _reportService.GetStockReportAsync();

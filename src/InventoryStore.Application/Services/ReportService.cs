@@ -8,6 +8,9 @@ namespace InventoryStore.Application.Services;
 
 public class ReportService : IReportService
 {
+    /// <summary>How many of the newest entries the Activity Log shows when no date range is set.</summary>
+    public const int ActivityLimit = 500;
+
     private readonly IInventoryRepository  _inventoryRepo;
     private readonly IActivityLogRepository _activityRepo;
     private readonly ICheckoutRepository   _checkoutRepo;
@@ -274,18 +277,19 @@ public class ReportService : IReportService
             DateTime.UtcNow);
     }
 
-    public async Task<IEnumerable<ActivityLogDto>> GetActivityReportAsync(DateTime? fromUtc = null, DateTime? toUtc = null)
+    public async Task<IEnumerable<ActivityLogDto>> GetActivityReportAsync(DateTime? fromDay = null, DateTime? toDay = null)
     {
         IEnumerable<ActivityLog> logs;
-        if (fromUtc.HasValue || toUtc.HasValue)
+        if (fromDay.HasValue || toDay.HasValue)
         {
-            var start = fromUtc ?? DateTime.MinValue;
-            var end   = toUtc   ?? DateTime.UtcNow;
+            // The last day counts in full
+            var start = fromDay?.Date.ToUniversalTime() ?? DateTime.MinValue;
+            var end   = toDay?.Date.AddTicks(TimeSpan.TicksPerDay - 1).ToUniversalTime() ?? DateTime.UtcNow;
             logs = await _activityRepo.GetByDateRangeAsync(start, end);
         }
         else
         {
-            logs = await _activityRepo.GetAllAsync(pageSize: 500);
+            logs = await _activityRepo.GetAllAsync(pageSize: ActivityLimit);
         }
         var lockedAdminId = await GetLockedAdminIdAsync();
         return logs.Where(l => lockedAdminId is null || l.UserId != lockedAdminId).Select(MapLog);

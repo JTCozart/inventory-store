@@ -467,7 +467,7 @@ html, body {
 
 /* ── Reports / Print ────────────────────────���────────────────────────────── */
 
-.print-title { font-size: 1.1rem; font-weight: 700; margin-bottom: 1rem; display: none; }
+.print-title { font-size: 1.1rem; font-weight: 700; margin-bottom: .5rem; display: none; }
 
 /* Take inventory fill-in boxes */
 .print-input-box {
@@ -475,7 +475,7 @@ html, body {
     min-height: 20px;
     width: 80px;
 }
-.print-input-box.wide { width: 100%; }
+.print-input-box.wide { width: 100%; min-width: 100px; }
 
 /* Barcode grid */
 .barcode-grid {
@@ -502,16 +502,30 @@ html, body {
 .barcode-sku      { font-size: 0.75rem; color: #6c757d; font-family: monospace; margin-top: 2px; }
 
 @media print {
-    .no-print           { display: none !important; }
+    .no-print, #topnav, #mobile-nav, #content-wrapper > footer, #toast-container,
+    .modal, .modal-backdrop, .ai-chat-widget { display: none !important; }
     .print-title        { display: block !important; }
-    #sidebar            { display: none !important; }
-    #topbar             { display: none !important; }
-    #content-wrapper    { margin-left: 0 !important; width: 100% !important; }
-    #app-wrapper        { display: block !important; }
+    /* Fixed height, scrolling and flex boxes would cut the report off after one page */
+    html, body, #app-wrapper, #content-wrapper, .page-layout {
+        display: block !important;
+        height: auto !important;
+        overflow: visible !important;
+        background: #fff !important;
+    }
+    .table-responsive   { overflow: visible !important; }
+    /* 1px, or the right border of cards at the paper edge is cut off */
+    #content-wrapper > main { padding: 0 1px !important; }
     .card               { border: 1px solid #dee2e6 !important; box-shadow: none !important; }
+    .table              { font-size: 0.8rem; }
+    /* Browsers leave out background colors, and white text alone would be unreadable */
+    .badge              { color: #000 !important; background: none !important; border: 1px solid #999 !important; }
+    /* Paper is narrower than the screen sizes that show these columns */
+    th[class*="-table-cell"], td[class*="-table-cell"] { display: table-cell !important; }
+    tr, .barcode-card   { break-inside: avoid; }
+    .card-header, h5, h6, .job-card .card-body > .d-flex { break-after: avoid; }
     .barcode-grid       { grid-template-columns: repeat(4, 1fr); gap: 8px; }
-    .barcode-card       { break-inside: avoid; }
-    .take-inventory-table td, .take-inventory-table th { font-size: 0.8rem; padding: 4px 6px; }
+    .take-inventory-table td, .take-inventory-table th { padding: 4px 6px; }
+    .take-inventory-table th:first-child { min-width: 9rem; }
 }
 
 /* ── Scanner modal: full-screen on small screens ─ */
