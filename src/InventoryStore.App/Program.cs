@@ -9,7 +9,7 @@ using InventoryStore.Infrastructure.Data;
 using InventoryStore.Infrastructure.Extensions;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.DataProtection;
+using InventoryStore.App.Infrastructure;
 using InventoryStore.App.Middleware;
 using InventoryStore.Domain.Entities;
 using Microsoft.EntityFrameworkCore;
@@ -548,8 +548,8 @@ internal class Program
             options.Cookie.SecurePolicy = CookieSecurePolicy.None;
         });
 
-        // Without a name, sign-ins are tied to the folder the app runs from, and an update that moves it signs everybody out.
-        services.AddDataProtection().SetApplicationName("InventoryStore");
+        // The keys of the sign-in cookies live in the data folder, so sign-ins survive restarts and updates.
+        services.AddSignInKeys(InventoryStore.App.Utilities.AppPaths.DataDir);
 
         services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
             .AddCookie(options =>
