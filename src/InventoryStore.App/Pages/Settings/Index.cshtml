@@ -888,7 +888,7 @@ else if (Model.Tab == "network" && User.IsInRole("Admin"))
                                         <i class="bi bi-list-ul"></i>
                                     </button>
                                     <button class="btn btn-sm btn-outline-secondary me-1"
-                                            onclick="openEditCategoryModal(@cat.Id, '@cat.Name.Replace("'","\\'")', '@(cat.Color ?? "")')"
+                                            onclick="openEditCategoryModal(@cat.Id, '@cat.Name.Replace("'","\\'")', '@(cat.Color ?? "")', @(cat.LocationRequired ? "true" : "false"))"
                                             title="Edit">
                                         <i class="bi bi-pencil"></i>
                                     </button>
@@ -976,6 +976,10 @@ else if (Model.Tab == "network" && User.IsInRole("Admin"))
                                 }
                             </div>
                         </div>
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" name="locationRequired" value="true" id="addCatLocationRequired" />
+                            <label class="form-check-label" for="addCatLocationRequired">Items need a location</label>
+                        </div>
                     </div>
                     <div class="modal-footer">
                         <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
@@ -1012,6 +1016,11 @@ else if (Model.Tab == "network" && User.IsInRole("Admin"))
                                             style="width:28px;height:28px;border-radius:4px;background:@c;border:2px solid transparent;"></button>
                                 }
                             </div>
+                        </div>
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" name="locationRequired" value="true" id="editCatLocationRequired" />
+                            <input type="hidden" name="locationRequired" value="false" />
+                            <label class="form-check-label" for="editCatLocationRequired">Items need a location</label>
                         </div>
                     </div>
                     <div class="modal-footer">
@@ -1431,6 +1440,7 @@ else if (Model.Tab == "network" && User.IsInRole("Admin"))
             } else {
                 document.getElementById('mgr-error').textContent = data.error || 'Action failed.';
                 document.getElementById('mgr-error').classList.remove('d-none');
+                document.getElementById('mgr-error').scrollIntoView({ block: 'nearest' });
             }
         } catch {
             document.getElementById('mgr-error').textContent = 'Network error.';
@@ -3094,6 +3104,7 @@ async function mgrCatPost(itemId, newCategoryId) {
         } else {
             document.getElementById('mgr-cat-error').textContent = data.error || 'Action failed.';
             document.getElementById('mgr-cat-error').classList.remove('d-none');
+            document.getElementById('mgr-cat-error').scrollIntoView({ block: 'nearest' });
         }
     } catch {
         document.getElementById('mgr-cat-error').textContent = 'Network error.';
@@ -3105,9 +3116,10 @@ function escHtml(str) {
     return String(str || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 }
 
-function openEditCategoryModal(id, name, color) {
+function openEditCategoryModal(id, name, color, locationRequired) {
     document.getElementById('editCatId').value = id;
     document.getElementById('editCatName').value = name;
+    document.getElementById('editCatLocationRequired').checked = locationRequired;
     selectSwatch('editCatSwatches', 'editCatColor', color || '');
     new bootstrap.Modal(document.getElementById('editCategoryModal')).show();
 }

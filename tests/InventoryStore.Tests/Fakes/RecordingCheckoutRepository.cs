@@ -16,8 +16,9 @@ public class RecordingCheckoutRepository : ICheckoutRepository
     public Task<IEnumerable<CheckoutRecord>> GetWithJobNumberAsync() =>
         Task.FromResult<IEnumerable<CheckoutRecord>>(Records.Where(r => r.JobNumber is not null).ToList());
 
-    public Task<CheckoutRecord?> GetByIdAsync(int id) => throw new NotSupportedException();
-    public Task UpdateAsync(CheckoutRecord record) => throw new NotSupportedException();
+    public Task<CheckoutRecord?> GetByIdAsync(int id) => Task.FromResult(Records.FirstOrDefault(r => r.Id == id));
+    public Task UpdateAsync(CheckoutRecord record) => Task.CompletedTask;
+
     public Task<IEnumerable<CheckoutRecord>> GetActiveByItemAsync(int inventoryItemId) => throw new NotSupportedException();
     public Task<IEnumerable<CheckoutRecord>> GetLostByItemAsync(int inventoryItemId) => throw new NotSupportedException();
     public Task<IEnumerable<CheckoutRecord>> GetAllByItemAsync(int inventoryItemId) => throw new NotSupportedException();

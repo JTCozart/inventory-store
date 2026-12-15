@@ -573,24 +573,27 @@ public class IndexModel : PageModel
         return new JsonResult(locations.Select(l => l.Name));
     }
 
-    public async Task<IActionResult> OnPostAddCategoryAsync(string name, string? color)
+    public async Task<IActionResult> OnPostAddCategoryAsync(string name, string? color, bool locationRequired = false)
     {
         if (!User.IsInRole("Admin") && !User.IsInRole("Manager")) return Forbid();
         try
         {
-            await _categoryService.CreateAsync(new Application.DTOs.CreateCategoryDto(name, color));
+            await _categoryService.CreateAsync(new Application.DTOs.CreateCategoryDto(name, color, locationRequired));
             return RedirectWithMessage("categories", success: $"Category '{name}' created.");
         }
         catch (Exception ex) { return RedirectWithMessage("categories", error: ex.Message); }
     }
 
-    public async Task<IActionResult> OnPostEditCategoryAsync(int categoryId, string name, string? color)
+    public async Task<IActionResult> OnPostEditCategoryAsync(int categoryId, string name, string? color, bool? locationRequired = null)
     {
         if (!User.IsInRole("Admin") && !User.IsInRole("Manager")) return Forbid();
         try
         {
-            await _categoryService.UpdateAsync(categoryId, new Application.DTOs.UpdateCategoryDto(name, color));
-            return RedirectWithMessage("categories", success: "Category updated.");
+            await _categoryService.UpdateAsync(categoryId, new Application.DTOs.UpdateCategoryDto(name, color, locationRequired));
+            var missing = locationRequired == true ? await _inventoryService.CountItemsWithoutLocationAsync(categoryId) : 0;
+            return RedirectWithMessage("categories", success: missing == 0
+                ? "Category updated."
+                : $"Category updated. {missing} of its items {(missing == 1 ? "has" : "have")} no location yet.");
         }
         catch (Exception ex) { return RedirectWithMessage("categories", error: ex.Message); }
     }

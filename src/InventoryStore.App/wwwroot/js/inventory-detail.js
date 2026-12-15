@@ -874,14 +874,28 @@ function populateEditForm(data) {
     const catSel = document.getElementById('edit-category');
     catSel.innerHTML = '<option value="">-- None --</option>' +
         (data.categories || []).map(c =>
-            `<option value="${c.id}"${item.categoryId === c.id ? ' selected' : ''}>${esc(c.name)}</option>`
+            `<option value="${c.id}"${item.categoryId === c.id ? ' selected' : ''}${c.locationRequired ? ' data-location-required="true"' : ''}>${esc(c.name)}</option>`
         ).join('');
+
+    document.getElementById('edit-location-required').checked = !!item.locationRequired;
+    document.getElementById('edit-location-required-wrap').classList.toggle('d-none', isKit);
+    updateLocationRequired('edit');
 
     initEditCategoryWidget();
     _editTagInput = initTagInput('edit-tags', data.tags || [], item.tags || []);
     setupEditSds(item);
     setupEditCost(item);
     setupEditMaintenance(item);
+}
+
+// Shows the star when the item or its category needs a location. Kits hide the checkbox and never need one.
+function updateLocationRequired(prefix) {
+    const isKit = document.getElementById(`${prefix}-location-required-wrap`).classList.contains('d-none');
+    const category = document.getElementById(`${prefix}-category`).selectedOptions[0];
+    const required = !isKit && (document.getElementById(`${prefix}-location-required`).checked
+        || !!category?.dataset.locationRequired);
+    document.getElementById(`${prefix}-location-star`).classList.toggle('d-none', !required);
+    document.getElementById(`${prefix}-location`).required = required;
 }
 
 function initEditCategoryWidget() {
@@ -957,6 +971,7 @@ function initEditCategoryWidget() {
                 const cat = await res.json();
                 select.appendChild(new Option(cat.name, cat.id, true, true));
                 select.value = cat.id;
+                updateLocationRequired('edit');
                 resetCatForm();
             } else {
                 errorEl.textContent = await res.text() || 'Failed to create category.';
@@ -1092,6 +1107,7 @@ async function saveEditItem() {
                 minimumQuantity:   document.getElementById('edit-min-quantity').value,
                 sku:               document.getElementById('edit-sku').value.trim(),
                 location:          document.getElementById('edit-location').value.trim(),
+                locationRequired:  document.getElementById('edit-location-required').checked,
                 categoryId:        document.getElementById('edit-category').value,
                 expiryDate:        document.getElementById('edit-expiry').value,
                 scanWarning:       document.getElementById('edit-scan-warning').value.trim(),
@@ -1128,6 +1144,7 @@ function showEditAlert(msg, type) {
     el.className = `alert alert-${type} mb-3`;
     el.textContent = msg;
     el.classList.remove('d-none');
+    el.scrollIntoView({ block: 'nearest' });
 }
 
 // ── Safety Data Sheets module ─────────────────────────────────────────────────

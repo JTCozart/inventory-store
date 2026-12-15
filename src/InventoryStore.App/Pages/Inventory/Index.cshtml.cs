@@ -97,7 +97,7 @@ public class IndexModel : PageModel
 
     public async Task<IActionResult> OnGetAddItemDataAsync()
     {
-        var categories = (await _categoryService.GetAllAsync()).Select(c => new { c.Id, c.Name, c.Color });
+        var categories = (await _categoryService.GetAllAsync()).Select(c => new { c.Id, c.Name, c.Color, c.LocationRequired });
         var locations  = (await _inventoryService.GetAllLocationsAsync()).Select(l => l.Name);
         var tags       = (await _tagService.GetAllAsync()).Select(t => t.Name);
         return new JsonResult(new { categories, locations, tags }, AppJsonOptions.Web);
@@ -106,7 +106,8 @@ public class IndexModel : PageModel
     public async Task<IActionResult> OnPostCreateItemAsync(
         string name, int quantity, int minimumQuantity, string itemType,
         string? sku, string? location, int? categoryId, string? expiryDate,
-        string? scanWarning, string? description, string? tags = null, bool allowPartial = false)
+        string? scanWarning, string? description, string? tags = null, bool allowPartial = false,
+        bool locationRequired = false)
     {
         if (!CanWrite()) return new JsonResult(new { success = false, error = "Insufficient permissions." }) { StatusCode = 403 };
         if (string.IsNullOrWhiteSpace(name))
@@ -124,9 +125,13 @@ public class IndexModel : PageModel
         {
             var created = await _inventoryService.CreateItemAsync(new CreateInventoryItemDto(
                 name, quantity, description, location, sku, minimumQuantity, type, scanWarning, categoryId, expiry,
-                null, SplitTags(tags), allowPartial
+                null, SplitTags(tags), allowPartial, locationRequired
             ), uid, uname);
             return new JsonResult(new { success = true, id = created.Id });
+        }
+        catch (InvalidOperationException ex)
+        {
+            return new JsonResult(new { success = false, error = ex.Message });
         }
         catch (Exception)
         {
@@ -147,7 +152,7 @@ public class IndexModel : PageModel
         var item = await _inventoryService.GetItemAsync(id);
         if (item is null) return new JsonResult(new { success = false, error = "Item not found." });
         var categories = (await _categoryService.GetAllAsync())
-            .Select(c => new { c.Id, c.Name, c.Color });
+            .Select(c => new { c.Id, c.Name, c.Color, c.LocationRequired });
         var locations = (await _inventoryService.GetAllLocationsAsync())
             .Select(l => l.Name);
         var tags = (await _tagService.GetAllAsync()).Select(t => t.Name);
@@ -158,7 +163,7 @@ public class IndexModel : PageModel
         int id, string name, int quantity, int minimumQuantity,
         string? sku, string? location, int? categoryId, string? expiryDate,
         string? scanWarning, string? description, int? selectedMetadataId = null, string? tags = null,
-        bool allowPartial = false)
+        bool allowPartial = false, bool? locationRequired = null)
     {
         if (!CanWrite()) return new JsonResult(new { success = false, error = "Insufficient permissions." }) { StatusCode = 403 };
         var (uid, uname) = GetUser();
@@ -169,9 +174,13 @@ public class IndexModel : PageModel
         {
             await _inventoryService.UpdateItemAsync(id, new UpdateInventoryItemDto(
                 name, quantity, description, location, sku, minimumQuantity, scanWarning, categoryId, expiry,
-                selectedMetadataId, SplitTags(tags) ?? [], allowPartial
+                selectedMetadataId, SplitTags(tags) ?? [], allowPartial, locationRequired
             ), uid, uname);
             return new JsonResult(new { success = true });
+        }
+        catch (InvalidOperationException ex)
+        {
+            return new JsonResult(new { success = false, error = ex.Message });
         }
         catch (Exception)
         {
@@ -250,11 +259,18 @@ public class IndexModel : PageModel
         if (!CanWrite()) return new JsonResult(new { success = false, error = "Insufficient permissions." }) { StatusCode = 403 };
         var (uid, uname) = GetUser();
         var existing = await _inventoryService.GetItemAsync(id);
-        await _inventoryService.UpdateItemAsync(id, new UpdateInventoryItemDto(
-            name, quantity, description, location, sku, minimumQuantity, scanWarning,
-            existing?.CategoryId, existing?.ExpiryDate
-        ), uid, uname);
-        return new JsonResult(new { success = true });
+        try
+        {
+            await _inventoryService.UpdateItemAsync(id, new UpdateInventoryItemDto(
+                name, quantity, description, location, sku, minimumQuantity, scanWarning,
+                existing?.CategoryId, existing?.ExpiryDate
+            ), uid, uname);
+            return new JsonResult(new { success = true });
+        }
+        catch (InvalidOperationException ex)
+        {
+            return new JsonResult(new { success = false, error = ex.Message });
+        }
     }
 
     public async Task<IActionResult> OnPostImportCsvAsync(IFormFile? csvFile)

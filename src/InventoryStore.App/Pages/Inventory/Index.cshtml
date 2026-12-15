@@ -363,15 +363,19 @@ else
                             <input type="hidden" id="add-metadata-source" value="" />
                         </div>
                         <div class="col-md-6">
-                            <label class="form-label">Location</label>
+                            <label class="form-label" for="add-location">Location <span id="add-location-star" class="text-danger d-none">*</span></label>
                             <input type="text" id="add-location" class="form-control" placeholder="e.g. Shelf A3, Bin 12"
                                    list="add-location-list" autocomplete="off" />
                             <datalist id="add-location-list"></datalist>
+                            <div class="form-check mt-1" id="add-location-required-wrap">
+                                <input class="form-check-input" type="checkbox" id="add-location-required" onchange="updateLocationRequired('add')" />
+                                <label class="form-check-label" for="add-location-required">Location required</label>
+                            </div>
                         </div>
                         <div class="col-md-6">
                             <label class="form-label">Category</label>
                             <div class="d-flex gap-2">
-                                <select id="add-category" class="form-select"></select>
+                                <select id="add-category" class="form-select" onchange="updateLocationRequired('add')"></select>
                                 <button type="button" class="btn btn-outline-secondary" id="add-new-cat-btn" title="Create new category">
                                     <i class="bi bi-plus-lg"></i>
                                 </button>
@@ -615,6 +619,7 @@ async function openAddItemModal() {
     document.getElementById('add-min-quantity').value = '0';
     document.getElementById('add-sku').value = '';
     document.getElementById('add-location').value = '';
+    document.getElementById('add-location-required').checked = false;
     document.getElementById('add-expiry').value = '';
     document.getElementById('add-scan-warning').value = '';
     document.getElementById('add-description').value = '';
@@ -640,7 +645,8 @@ async function openAddItemModal() {
             const data = await res.json();
             const sel = document.getElementById('add-category');
             sel.innerHTML = '<option value="">— None —</option>' +
-                (data.categories || []).map(c => `<option value="${c.id}">${escHtml(c.name)}</option>`).join('');
+                (data.categories || []).map(c => `<option value="${c.id}"${c.locationRequired ? ' data-location-required="true"' : ''}>${escHtml(c.name)}</option>`).join('');
+            updateLocationRequired('add');
             const dl = document.getElementById('add-location-list');
             dl.innerHTML = (data.locations || []).map(l => `<option value="${escHtml(l)}"></option>`).join('');
             initAddCatSwatches(data.categories || []);
@@ -673,6 +679,8 @@ function applyAddItemType() {
     document.getElementById('add-quantity').closest('.col-md-6').classList.toggle('d-none', isKit);
     document.getElementById('add-expiry-col').classList.toggle('d-none', isReusable || isKit);
     document.getElementById('add-kit-options').classList.toggle('d-none', !isKit);
+    document.getElementById('add-location-required-wrap').classList.toggle('d-none', isKit);
+    updateLocationRequired('add');
 }
 
 function initAddCatSwatches() {
@@ -730,6 +738,7 @@ function selectAddSwatch(btn) {
                 var sel = document.getElementById('add-category');
                 sel.appendChild(new Option(cat.name, cat.id, true, true));
                 sel.value = cat.id;
+                updateLocationRequired('add');
                 document.getElementById('add-new-cat-form').classList.add('d-none');
                 document.getElementById('add-new-cat-name').value = '';
                 document.getElementById('add-new-cat-color').value = '';
@@ -764,6 +773,7 @@ async function saveAddItem() {
             itemType: document.querySelector('input[name="add-item-type"]:checked').value,
             sku: document.getElementById('add-sku').value.trim(),
             location: document.getElementById('add-location').value.trim(),
+            locationRequired: document.getElementById('add-location-required').checked,
             categoryId: document.getElementById('add-category').value || '',
             expiryDate: document.getElementById('add-expiry').value,
             scanWarning: document.getElementById('add-scan-warning').value.trim(),
@@ -792,6 +802,7 @@ async function saveAddItem() {
             alertEl.className = 'alert alert-danger mb-3';
             alertEl.textContent = data.error || 'Failed to save item.';
             alertEl.classList.remove('d-none');
+            alertEl.scrollIntoView({ block: 'nearest' });
         }
     } catch {
         alertEl.className = 'alert alert-danger mb-3';
